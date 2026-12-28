@@ -7,7 +7,7 @@ interface Props {
   lang?: 'zh-CN' | 'en';
 }
 
-const { title = 'Flow2Spec — 代码改完，知识库自动同步', description = 'Flow2Spec 让 AI 编程助手在代码验证通过后自动生成摘要、同步知识库，提交时只检查未同步的变更。', lang = 'zh-CN' } = Astro.props;
+const { title = 'Flow2Spec — 代码改完，知识库自动同步', description = '代码验证通过后，AI 编程助手自动生成摘要并同步知识库。提交时只检查未同步的变更。', lang = 'zh-CN' } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://double-coding-lab.github.io');
 const base = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
 ---
@@ -37,7 +37,7 @@ const base = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
       document.querySelectorAll('[data-copy]').forEach((button) => button.addEventListener('click', async () => {
         await navigator.clipboard?.writeText(button.dataset.copy ?? '');
         const label = button.querySelector('[data-copy-label]');
-        if (label) { const original = label.textContent; label.textContent = '已复制'; setTimeout(() => { label.textContent = original; }, 1400); }
+        if (label) { const original = label.textContent; label.textContent = label.dataset.copyLabel; setTimeout(() => { label.textContent = original; }, 1400); }
       }));
     document.querySelectorAll('[data-scroll-nav]').forEach((nav) => {
         const links = [...nav.querySelectorAll('a[href^="#"]')];

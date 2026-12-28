@@ -20,12 +20,11 @@ const sections = [
       <div class="hero-inner">
         <div class="hero-copy">
           <h1>代码改完，<br />知识库<em>自动同步</em>。</h1>
-          <p class="hero-lead">验证通过后，自动生成项目规则摘要。</p>
+          <p class="hero-lead">验证通过后，自动生成变更摘要。</p>
           <div class="hero-actions">
             <a class="button button-primary" href="#quick-start">开始使用 <span aria-hidden="true">↓</span></a>
             <a class="button button-outline" href="https://github.com/double-coding-lab/Flow2Spec" target="_blank" rel="noreferrer">查看 GitHub <span aria-hidden="true">↗</span></a>
           </div>
-
         </div>
         <div id="why" class="hero-art" aria-label="失败重试上限从 5 次改为 3 次，知识库已更新">
           <div class="art-sun"></div>
@@ -33,8 +32,8 @@ const sections = [
             <div class="window-bar"><span></span><span></span><span></span><b>retry-policy.ts</b></div>
             <div class="window-body"><div class="code-line wide"></div><div class="code-line short"></div><div class="code-line medium"></div><div class="code-line accent"></div><div class="code-line wide"></div><div class="code-line short"></div></div>
           </div>
-          <div class="art-card card-route"><span class="card-icon">↗</span><b>验证通过</b><small>5 次 → 3 次</small></div>
-          <div class="art-card card-fact"><span class="card-icon">✓</span><b>摘要已更新</b><small>最多重试 3 次</small></div>
+          <div class="art-card card-route"><span class="card-icon">↗</span><b>重试 5 → 3 次</b></div>
+          <div class="art-card card-fact"><span class="card-icon">✓</span><b>摘要已更新</b></div>
 
         </div>
       </div>
@@ -59,14 +58,14 @@ const sections = [
         <FlowDiagram />
       </section>
 
-      <section class="loop-section section-pad" id="development-loop"><div class="loop-copy"><h2>提交时只查<br /><em>未同步的变更</em></h2></div><div class="loop-visual"><img src={`${base}images/knowledge-loop.jpg`} alt="Flow2Spec development knowledge loop" /></div></section>
+      <section class="loop-section section-pad" id="development-loop"><div class="loop-copy"><h2>提交时只查<br /><em>未同步的变更</em></h2></div><div class="loop-visual"><img src={`${base}images/knowledge-loop.jpg`} alt="开发时同步知识库，提交前检查遗漏的变更" /></div></section>
 
-      <section class="team-section section-pad" id="collaboration"><div class="team-art"><div class="team-person person-one">LC</div><div class="team-person person-two">Q7</div><div class="team-thread"><b>topic revision +1</b></div></div><div class="team-copy"><h2>团队共享知识库</h2><a class="text-link" href={`${base}docs/collaboration/`}>了解团队协作 <span aria-hidden="true">→</span></a></div></section>
+      <section class="team-section section-pad" id="collaboration"><div class="team-art"><div class="team-person person-one">LC</div><div class="team-person person-two">Q7</div><div class="team-thread"><b>topic revision +1</b></div></div><div class="team-copy"><h2>团队共享知识库</h2><a class="text-link" href={`${base}docs/collaboration/`}>团队协作指南 <span aria-hidden="true">→</span></a></div></section>
 
       <section class="quick-section section-pad" id="quick-start">
-        <div class="quick-heading"><div><h2>快速开始</h2></div></div>
+        <div class="quick-heading"><h2>快速开始</h2></div>
         <div class="quick-steps">
-          <article class="quick-step"><h3>初始化项目</h3><button class="install-command" type="button" data-copy="npm i -g @double-coding/flow2spec && flow2spec init"><code>npm i -g @double-coding/flow2spec && flow2spec init</code><span data-copy-label>复制</span></button></article>
+          <article class="quick-step"><h3>初始化项目</h3><button class="install-command" type="button" data-copy="npm i -g @double-coding/flow2spec && flow2spec init"><code>npm i -g @double-coding/flow2spec && flow2spec init</code><span data-copy-label="已复制">复制</span></button></article>
           <article class="quick-step"><h3>描述需求</h3><div class="quick-example">“订单分页，每页最多 50 条。”</div></article>
           <article class="quick-step"><h3>新会话提问</h3><div class="quick-example">“每页最多几条？”<br /><b>50 条。</b></div></article>
         </div>

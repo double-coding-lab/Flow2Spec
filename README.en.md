@@ -4,7 +4,7 @@
   <strong>Automatic knowledge sync for AI coding agents.</strong>
 </p>
 
-Flow2Spec stores project rules in `.Knowledge/`. After verifying a code change, your agent summarizes the new behavior and updates the index.
+Flow2Spec gives coding agents a shared knowledge base in `.Knowledge/`. Once a change passes verification, the agent updates the affected topics and index.
 
 <p align="center">
   <a href="./README.md">中文</a> ·
@@ -24,41 +24,40 @@ Flow2Spec stores project rules in `.Knowledge/`. After verifying a code change, 
 
 ## Quick start
 
+Run these commands in the project root.
+
 ```bash
 npm install -g @double-coding/flow2spec
 flow2spec init
-
-# Without a global install
-# npx @double-coding/flow2spec@latest init
-
-# DeepSeek Harness · https://github.com/double-coding-lab/Flow2Spec-DeepSeek-Harness
-# Project-level adapter without the plugin:
-flow2spec init dsh
 ```
 
-> Limit order export retries to three and test the boundary cases.
+For a one-off setup, run `npx @double-coding/flow2spec@latest init`.
+
+DeepSeek Harness supports a [native plugin](https://github.com/double-coding-lab/Flow2Spec-DeepSeek-Harness). Without it, run `flow2spec init dsh`.
+
+> **Example** Limit order export retries to three and test the boundary cases.
 
 ## Features
 
 | Task | Behavior |
 | --- | --- |
-| Development | Load the relevant topics and dependencies. Update affected topics after verification. |
+| Development | Load the relevant topics and their dependencies. |
 | Questions | Read the latest summary without writing to the repository. |
 | Commits | `/f2s-git-commit` uses file fingerprints to check only unsynced changes. |
-| Collaboration | Share topics. Enable `collaboration.syncActiveTasks` to resume active tasks across devices. |
+| Collaboration | Resume committed tasks on another device. `collaboration.syncActiveTasks` is on by default. |
 
 ## Common skills
 
 | Command | Purpose |
 | --- | --- |
-| `/f2s-req-clarify` | Clarify missing requirements until the change is unambiguous. |
-| `/f2s-req-tech` | Turn confirmed requirements into an implementation-ready technical proposal. |
+| `/f2s-req-clarify` | Resolve open requirements. |
+| `/f2s-req-tech` | Draft a technical design. |
 | `/f2s-kb-feat` | Add a capability and update project knowledge. |
 | `/f2s-kb-fix` | Fix behavior and correct the matching knowledge. |
-| `/f2s-kb-sync` | Backfill existing functionality in `.Knowledge/`. |
+| `/f2s-kb-sync` | Document existing behavior in `.Knowledge/`. |
 | `/f2s-kb-add <path>` | Import an existing module or document set. |
 
-Run `/f2s-doc-arch` to map the repository, or import specific modules.
+Use `/f2s-doc-arch` for an architecture overview or import selected modules directly.
 
 ```text
 /f2s-kb-add src/services/product-review src/functions/batch-rescore

@@ -11,29 +11,25 @@ flow2spec init [cursor|claude|codex|dsh ...] --locale en-US
 flow2spec init [cursor|claude|codex|dsh ...] --reset-knowledge
 ```
 
-| What `init` does | What `init` does NOT do |
-|---|---|
-| Fills in missing directories and template files | Write or update business document content |
-| Writes agent config root `rules/` `skills/` | Update `includeAny` business terms |
-| Aligns `manifest-routing` + `matchers/` package-level structure | Replace `f2s-*` skills for writing business semantics |
+`init` creates missing directories and templates, installs `rules/` and `skills/` for each client and updates the structure of `manifest-routing` and `matchers/`. Use `f2s-*` skills to maintain project documents and `includeAny` terms.
 
 > **Reset warning**　`--reset-knowledge` overwrites template-managed knowledge files. Omit it to keep existing content.
 
 ### Template language
 
-The default is `zh-CN`. Use `--locale en-US` for English templates. This setting does not translate project documents.
+`flow2spec init` defaults to `zh-CN`. Use `--locale en-US` for English. `locale` applies to rules, skills, knowledge templates, hooks and AGENTS files. Existing project documents stay in their original language. `f2s-kb-upgrade` uses `flow2spec.config.json.locale` and falls back to `zh-CN`.
 
 ### Client configuration
 
-Read the project’s `flow2spec.config.json` before running a skill. Session hints only summarize these settings.
+Run `Read(flow2spec.config.json)` at the project root before each skill.
 
-| Client | `init` Output & Behavior | Description |
+| Client | Files and entry points | Behavior |
 | --- | --- | --- |
-| **Cursor** | `.cursor/rules/f2s-config-check.mdc` (`alwaysApply`) | Config reading remains rule-based: **Read(`flow2spec.config.json`)** before entering skill body. Cursor hooks are used for update checks only, not automatic config reads. |
-| **Claude Code** | `.claude/hooks/f2s-config-session.js` + `.claude/hooks/f2s-config-inject.js` + `.claude/settings.json` | `SessionStart` injects one config summary; `PreToolUse` only guards **`f2s-*` Skill** calls by reminding the agent that the first skill-body action must be **Read**. Neither replaces the disk read. |
-| **Codex** | root `AGENTS.md` mandatory step + `.codex/topics/f2s-config-check.md` + `{{FLOW2SPEC_PROJECT_CONFIG}}` field-semantics table + `.codex/hooks/f2s-config-session.js` | `SessionStart` injects one configuration summary; config reading still relies on text rules and **Read** as a hard requirement; the table explains field semantics only, does not write current values, and disk Read is authoritative. Codex has no Claude-style `PreToolUse` guard, so when `subAgent=true` the skill body must explicitly decide whether to split; even when it does not split, it must output the no-split reason. |
-| **DeepSeek Harness** | native plugin `@double-coding/flow2spec-deepseek-harness`; or `flow2spec init dsh` writing root `AGENTS.md` (generated only when absent) + `.dsh/skills/` + `.dsh/topics/` | Prefer the [Flow2Spec-DeepSeek-Harness](https://github.com/double-coding-lab/Flow2Spec-DeepSeek-Harness) native Cordis plugin. Without the plugin, Harness loads project instructions from repository-root `AGENTS.md` and discovers project skills from `.dsh/skills/<name>/SKILL.md`; Flow2Spec mirrors long-form rules to `.dsh/topics/`. |
-| **Knowledge Base (optional)** | When `.Knowledge/manifest-routing` hits **`config-precheck`** | `.Knowledge/topics/f2s-config-precheck.md` is a **routing summary** that links to the Codex long-form article; Flow2Spec does **not** maintain a second full copy in `.Knowledge`, nor does it replace a `Read` of the JSON. |
+| **Cursor** | `.cursor/rules/f2s-config-check.mdc` (`alwaysApply`) | The rule requires a config read. The hook only checks for updates. |
+| **Claude Code** | `.claude/hooks/f2s-config-session.js` + `.claude/hooks/f2s-config-inject.js` + `.claude/settings.json` | `SessionStart` supplies one summary. `PreToolUse` prompts for a config read only on `f2s-*` skill calls. |
+| **Codex** | root `AGENTS.md` mandatory step + `.codex/topics/f2s-config-check.md` + `{{FLOW2SPEC_PROJECT_CONFIG}}` field-semantics table + `.codex/hooks/f2s-config-session.js` | `SessionStart` supplies a summary. The table defines the fields. Codex has no `PreToolUse` reminder. With `subAgent=true`, the agent must state whether it will delegate and why at the start of the skill. |
+| **DeepSeek Harness** | `@double-coding/flow2spec-deepseek-harness` or `flow2spec init dsh` | Prefer the [native Cordis plugin](https://github.com/double-coding-lab/Flow2Spec-DeepSeek-Harness). Without it, `init` creates the root `AGENTS.md` if missing, installs skills under `.dsh/skills/` (`.dsh/skills/<name>/SKILL.md`) and mirrors rules in `.dsh/topics/`. |
+| **Knowledge base (optional)** | `.Knowledge/manifest-routing` matches `config-precheck` | `.Knowledge/topics/f2s-config-precheck.md` summarizes the rule and links to the Codex version. |
 
 [Commands Reference § 6) Sub-Agent Configuration](./commands-reference.md) · [Design Principles § 4.5.1](./design-principles.md)
 

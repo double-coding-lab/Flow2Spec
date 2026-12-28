@@ -140,7 +140,7 @@ Check roles, scenarios, flows, boundaries, exceptions and non-goals. Resolve gap
 - **Next Step**: `f2s-req-tech` (generates a technical proposal after clarification)
 - **Output**: Requirement clarification record (optionally saved to `.Knowledge/req-docs/`)
 
- None (clarification relies on continuous dialogue and immediate user feedback throughout; no sub-agent splitting)
+The main agent handles this step without delegation.
 
 ### `f2s-req-tech`
 
@@ -187,34 +187,14 @@ The agent parses the request, breaks down work, checks the plan and saves it in 
 
 ### `f2s-git-commit`
 
-Before committing, the agent checks only changes with unmatched fingerprints against KB content and automatically fills missing or outdated facts. Quick commit skips coverage checks. Both modes check conflicts, show the subject, stage precise changes and run Git hooks.
+The main agent creates a local commit after tasks such as `implement-tech-design`, `f2s-kb-fix` or `f2s-kb-feat`.
 
-**Use Cases**:
-- Committing code after each feature implementation or bug fix
-- Automatically filling gaps in implementation knowledge at commit time
-- Explicitly wanting to skip this commit's coverage check with a quick commit
-- Needing AI help to generate meaningful commit messages
-
-**Relationships**:
-- **Prerequisite**: Code has been written (after `implement-tech-design`, `f2s-kb-fix`, `f2s-kb-feat`, etc.)
-- **Next Step**: None (ends when commit completes; does not auto-push)
-- Continue the commit directly after validating backfilled facts.
-
-**Execution Flow**:
-1. `git status --short` + `git diff HEAD` to classify files into staged / unstaged / untracked; immediately terminates if merge conflict markers are found
-2. Run `kb pending`. If all paths match and no deltas need attention, proceed to step 4. Skip coverage checks for quick commits, docs-only changes and uninitialized projects.
-3. Automatically backfill, refresh the diff and include relevant KB files. Stop on unresolved conflicts or validation failures.
-4. Generate and display the subject from the actual diff.
-5. `git add <specific files>` + `git commit`; if a hook fails, prompt for fix, do not skip
-6. Report the commit hash and sync result.
-
-**Constraints**:
-- `git add -A` / `git add .` is forbidden; only add confirmed changed files
-- `--no-verify` is forbidden; hook failures must be fixed and retried
-- Auto-push is forbidden
-- The commit message subject must be displayed before committing; an extra user confirmation round is not required
-
-The main agent handles the commit.
+1. Use `git status --short` and `git diff HEAD` to review staged, unstaged and untracked files. Stop on conflict markers.
+2. Run `kb pending`. Skip to step 4 if all fingerprints match and no deltas are pending. Quick commits, docs-only changes and uninitialized projects also skip the knowledge check.
+3. Update missing or stale facts and refresh the diff. Stop on unresolved conflicts or failed validation.
+4. Show the commit subject. No additional confirmation is required.
+5. Stage only the intended files with `git add <specific files>` and run `git commit`. Never use `git add -A` or `git add .`. Fix hook failures and retry without `--no-verify`.
+6. Return the commit hash and sync result. Do not push automatically.
 
 ## 4) Knowledge Base Maintenance
 
@@ -299,7 +279,7 @@ On explicit request, verify facts from the conversation and add or extend topics
 - **Next Step**: None (ends when ingestion is complete)
 - **Feature**: Only maintains `.Knowledge/`; does not touch `rules/skills` config root
 
- None (single-round focused task; completed by the main agent end-to-end)
+The main agent handles this step without delegation.
 
 ### `f2s-kb-sync`
 
@@ -395,33 +375,35 @@ Implement the design in `req-docs/`. List tasks and resolve open questions befor
 5. Implement per task list
 6. **Output the remaining checklist and post-implementation reminders** (required)
 
- None (rule-driven coding; the main agent completes the full workflow)
+The main agent handles this step without delegation.
 
 ## 6) Sub-Agent Configuration
 
-Controlled via `flow2spec.config.json` at the project root. Defaults: `subAgent=false`, `switchAgentVerification=false`, `changeTracking.feat=true`, `changeTracking.fix=false`, `changeTracking.implement=true`.
+The tables show defaults for new projects. Existing projects use the settings in `flow2spec.config.json`.
 
 ### How Different Products "See" the Configuration (use with the field table below)
 
-`subAgent` and similar fields are written to the **on-disk JSON**; products do not guarantee automatic file opening. Therefore, multi-layered hints are provided via **Cursor rules / Claude SessionStart summary + PreToolUse guard / Codex SessionStart summary + AGENTS field-semantics table / knowledge base `config-precheck` summary**, but **the authoritative source remains `Read("flow2spec.config.json")`** (design rationale in [design-principles.md — Agent Orchestration § 5.1](./design-principles.md); talk / deck pacing in [intro deck HTML](../../presentations/flow2spec-intro-public-en/index.html) (internal); Chinese source in `flow2spec-intro-draft`, config section). **The full path and table are maintained in one place**: [usage-guide.md Sec. 1, `f2s-*` and `flow2spec.config.json`](./usage-guide.md).
+Run `Read("flow2spec.config.json")` before each skill. Cursor rules, Claude’s `SessionStart` and `PreToolUse`, Codex’s `SessionStart` and `AGENTS.md`, and the `config-precheck` topic provide reminders.
+
+[design-principles.md — Agent Orchestration § 5.1](./design-principles.md) · [intro deck HTML](https://double-coding-lab.github.io/Flow2Spec/presentations/flow2spec-intro-public-en/index.html) · [usage-guide.md Sec. 1, `f2s-*` and `flow2spec.config.json`](./usage-guide.md)
 
 ### `subAgent` Field
 
 | Value | Behavior |
 | --- | --- |
-| `false` (default) | All `f2s-*` skills complete within the main agent |
-| `true` | Certain skills may use sub-agents per their documentation (large-scale parallel processing scenarios) |
+| `false` | The main agent runs all `f2s-*` skills. |
+| `true` (default) | Skills may delegate tasks when their own criteria are met. |
 
 ### `switchAgentVerification` Field
 
 | Value | Behavior |
 | --- | --- |
-| `false` (default) | Self-verification on the persisting side: whoever persists verifies |
-| `true` | When a skill explicitly states this step, enables cross-verification: sub-agent persists -> main agent verifies; main agent persists -> sub-agent verifies (requires `subAgent: true` and sub-tasks actually dispatched) |
+| `false` | The writer verifies its own changes. |
+| `true` (default) | The other agent verifies changes only when a skill requires it, `subAgent: true` and work has been delegated. |
 
 ### `changeTracking` Field
 
-A nested object, with each skill independently controlled:
+Each setting applies independently. Defaults are shown below.
 
 ```json
 {
@@ -461,7 +443,11 @@ All commands support `--json`. `status` and `check` use exit codes `0` for healt
 
 ### File fingerprints and incremental sync
 
-After verifying the code, the agent runs `flow2spec kb pending --json -- src/a.js src/b.js`. The result lists paths to review in `pending` and previously verified ones in `covered`. If only B needs review, the agent checks B, updates and validates the KB if needed and runs `flow2spec kb record <token> -- src/b.js`. Core exposes these operations as `knowledge.pending` and `knowledge.record`.
+```bash
+flow2spec kb pending --json -- src/a.js src/b.js
+```
+
+`covered` lists verified files. Check only the files in `pending`. If the only pending file is `src/b.js`, review it, update and validate the knowledge base as needed, then run `flow2spec kb record <token> -- src/b.js`. Core exposes these operations as `knowledge.pending` and `knowledge.record`.
 
 - The default view is the working tree. For index-only commits use `--staged` on both commands and stage the required KB edits. List project-relative paths after `--`. Renames use deletion and addition.
 - The token binds the pending paths, baseline, contents and modes. Changes during sync invalidate the batch. A restored or switched KB and missing or corrupt caches trigger a fresh comparison.

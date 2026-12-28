@@ -86,11 +86,11 @@ h1 em, h2 em { font-style: normal; color: var(--coral); }
 .window-bar { display: flex; align-items: center; gap: 6px; height: 33px; padding: 0 12px; border-bottom: 1.5px solid var(--ink); background: var(--cream); }
 .window-bar span { width: 7px; height: 7px; border: 1px solid var(--ink); border-radius: 50%; background: var(--coral); }
 .window-bar span:nth-child(2) { background: var(--yellow); }.window-bar span:nth-child(3) { background: var(--green); }
-.window-bar b { margin-left: auto; font-family: 'DM Mono', monospace; font-size: 9px; font-weight: 500; }
+.window-bar b { margin-left: 4px; font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500; }
 .window-body { display: grid; gap: 16px; padding: 27px 22px 30px; }
 .code-line { height: 8px; border-radius: 99px; background: #d8cec4; }.code-line.wide { width: 88%; }.code-line.medium { width: 67%; }.code-line.short { width: 38%; }.code-line.accent { width: 74%; background: var(--coral); }
 .art-card { position: absolute; display: grid; grid-template-columns: 32px auto; column-gap: 9px; align-items: center; width: 190px; padding: 12px; border: 2px solid var(--ink); border-radius: 9px; background: var(--paper); box-shadow: 5px 6px 0 var(--ink); transform: rotate(4deg); }
-.art-card b { font-family: 'Space Grotesk', sans-serif; font-size: 13px; }.art-card small { grid-column: 2; color: var(--muted); font-size: 10px; }.card-icon { display: grid; grid-row: span 2; place-items: center; width: 28px; height: 28px; border-radius: 6px; background: var(--coral); font-weight: 700; }.card-fact { right: 2%; bottom: 56px; transform: rotate(-4deg); }.card-fact .card-icon { background: var(--green); }.card-route { right: 13%; top: 46px; }.art-sticker { position: absolute; bottom: 6px; left: 4%; padding: 9px 13px; border: 1.5px solid var(--ink); border-radius: 6px 17px 7px 13px; background: var(--cream); font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 700; line-height: 1.12; transform: rotate(-8deg); }
+.art-card b { font-family: 'Space Grotesk', sans-serif; font-size: 15px; line-height: 1.3; }.card-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; background: var(--coral); font-weight: 700; }.card-fact { right: 2%; bottom: 56px; transform: rotate(-4deg); }.card-fact .card-icon { background: var(--green); }.card-route { right: 13%; top: 46px; }.art-sticker { position: absolute; bottom: 6px; left: 4%; padding: 9px 13px; border: 1.5px solid var(--ink); border-radius: 6px 17px 7px 13px; background: var(--cream); font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 700; line-height: 1.12; transform: rotate(-8deg); }
 
 /* Keep the illustration lively without adding a runtime animation library. */
 @media (prefers-reduced-motion: no-preference) {
@@ -175,11 +175,18 @@ html[lang="zh-CN"] .home-main h1 { font-size: min(12.7cqw, 84px); line-height: 1
 .home-main .install-command code { text-align: left; white-space: normal; overflow-wrap: anywhere; padding: 0; background: transparent; font-size: 14px; }
 .home-main .install-command [data-copy-label] { font-size: 14px; text-decoration: underline; }
 .home-main .docs-grid > a { min-height: 0; padding: 22px; }
-.home-main .art-card small { font-size: 13px; }
+@media (min-width: 761px) {
+  .home-main .card-route { top: 16px; }
+  .home-main .card-fact { top: 278px; bottom: auto; }
+}
 @media (max-width: 760px) {
   .home-main .hero { min-height: auto; }
-  .home-main .hero-inner { padding-block: 48px 64px; }
-  .home-main .hero-art { margin-inline: 6px; }
-  .home-main .art-card { right: 6px; width: 154px; }
+  .home-main .hero-inner { min-height: auto; padding-block: 48px 64px; }
+  .home-main .hero-art { margin: 44px 6px 0; }
+  .home-main .card-route { top: 0; }
+  .home-main .art-card { right: 6px; width: fit-content; max-width: 100%; }
   .home-main .quick-step h3 { margin-bottom: 12px; }
+}
+@media (max-width: 430px) {
+  .home-main .card-route { top: -16px; }
 }

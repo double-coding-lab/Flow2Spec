@@ -10,7 +10,7 @@
 | Project knowledge | `.Knowledge/` | Everyone who pulls the repository | Delta merge and Git review |
 | Implementation and formal docs | Source code and `docs/` | Everyone who pulls the repository | Branches, PRs, and commits |
 
-An active task can contain unverified assumptions, half-finished checklists, and user todos. Those details help the current session but are not team facts. `.Knowledge/` is different: the Agent uses it to decide business rules, implementation boundaries, and reading paths, so the team must share one version.
+Keep unverified assumptions and unfinished checklists in `.task/`. Record verified rules and implementation constraints in the shared `.Knowledge/` directory.
 
 ```text
 .task/alice/active/...  --produces delta--\
@@ -20,9 +20,9 @@ An active task can contain unverified assumptions, half-finished checklists, and
 personal process (isolated)                   team facts (shared)
 ```
 
-The two deltas do not merge inside `.task/`. Each developer works only within their own task root; the results meet in the Git diff for `.Knowledge/`.
-
 ## 2. Task isolation and TASK_ROOT
+
+Example `flow2spec.config.json` at the repository root
 
 ```json
 {
@@ -33,7 +33,7 @@ The two deltas do not merge inside `.task/`. Each developer works only within th
 }
 ```
 
-Alice receives `.task/alice/`; Bob receives `.task/bob/`. The `f2s-task` rule permits the Agent to read and write only the current `TASK_ROOT`. Scanning other developers' directories to find resumable work crosses that boundary.
+Alice uses `.task/alice/` and Bob uses `.task/bob/`. Even after a sync, `f2s-task` restricts the agent to the current `TASK_ROOT`. It cannot scan other developers’ directories for tasks to resume.
 
 ### developerId resolution
 

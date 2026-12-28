@@ -2,7 +2,7 @@
 
 # Flow2Spec overview
 
-Flow2Spec stores APIs, limits and business rules in `.Knowledge/`. Coding clients share the same topics and read only those relevant to the request.
+A rule in a previous chat can go stale after a code change. Flow2Spec keeps API contracts and business rules in `.Knowledge/` alongside the code in Git. Each session reads the relevant rules from the current checkout.
 
 ## Automatic sync
 
@@ -14,7 +14,7 @@ Flow2Spec stores APIs, limits and business rules in `.Knowledge/`. Coding client
 
 ## Knowledge routing
 
-Matchers select topics. `topicDependencies` adds prerequisite rules. If the summary lacks detail, the agent checks the source documents or code.
+`topicDependencies` lists prerequisite rules. The agent checks source documents or code when the summaries lack detail.
 
 ```mermaid
 flowchart LR
@@ -65,10 +65,9 @@ flowchart TD
 ## Maintenance
 
 - **Resume on another device** Both machines must resolve the same `developerId`. With `collaboration.syncActiveTasks` enabled, you can commit active tasks. Archives stay local.
-- **Concurrent edits** `flow2spec kb plan` compares `baseRevision` with the topic on disk. If they differ, reread the topic, reconcile changes and regenerate the delta. See [Team collaboration](./team-collaboration.md).
+- **Concurrent edits** `flow2spec kb plan` compares `baseRevisions` with the topic on disk. If they differ, reread the topic, reconcile changes and regenerate the delta. See [Team collaboration](./team-collaboration.md).
 - **Large topics** Split by feature and link dependencies with `topicDependencies`. Store reference material in `stock-docs/` and technical designs in `req-docs/`.
 - **Missing modules** Import existing code with `/f2s-kb-add <path>`. Explicitly run `/f2s-kb-distill` to save facts from a conversation.
-
 - **Existing projects** Use `/f2s-doc-arch` to scan the architecture. After a template update, run `f2s-kb-upgrade` if `projectRev` and `pkgRev` differ.
 
 ## Quick start

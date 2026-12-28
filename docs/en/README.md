@@ -6,11 +6,11 @@
 
 | Document | Chinese counterpart |
 | --- | --- |
-| [team-collaboration.md](./team-collaboration.md) | [团队协作.md](../团队协作.md) |
-| [usage-guide.md](./usage-guide.md) | [使用说明.md](../使用说明.md) |
-| [commands-reference.md](./commands-reference.md) | [命令说明.md](../命令说明.md) |
-| [directory-conventions.md](./directory-conventions.md) | [目录与路径约定.md](../目录与路径约定.md) |
-| [architecture.md](./architecture.md) | [体系与原理.md](../体系与原理.md) |
-| [usage-scenarios.md](./usage-scenarios.md) | [使用案例-模拟对话.md](../使用案例-模拟对话.md) |
-| [design-principles.md](./design-principles.md) | [设计说明.md](../设计说明.md) |
-| [milestones.md](./milestones.md) | [项目里程碑.md](../项目里程碑.md) |
+| [Team collaboration](./team-collaboration.md) | [团队协作](../团队协作.md) |
+| [Usage guide](./usage-guide.md) | [使用说明](../使用说明.md) |
+| [Command reference](./commands-reference.md) | [命令说明](../命令说明.md) |
+| [Directory conventions](./directory-conventions.md) | [目录与路径约定](../目录与路径约定.md) |
+| [Architecture](./architecture.md) | [体系与原理](../体系与原理.md) |
+| [Example conversations](./usage-scenarios.md) | [使用案例·模拟对话](../使用案例-模拟对话.md) |
+| [Design principles](./design-principles.md) | [设计说明](../设计说明.md) |
+| [Milestones](./milestones.md) | [项目里程碑](../项目里程碑.md) |
