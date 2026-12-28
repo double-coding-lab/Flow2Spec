@@ -1,0 +1,108 @@
+docs/命令说明.md
+  s_9d02786f4cf3a7::t_4eeaced42132e7 801
+docs/en/architecture.md
+  s_9d02786f4cf3a7::t_4eeaced42132e7 101,104,110,128
+docs/en/design-principles.md
+  s_9d02786f4cf3a7::t_4eeaced42132e7 160,165
+packages/core/lib/init.js
+  s_9d02786f4cf3a7::t_4eeaced42132e7 51-52,57,60-64,66,69-72,78,80,93,1287-1289
+  s_e85366da32395f::t_13506ce293d8cc 58-59,65,67-68,73-75,79,90
+packages/core/lib/flow2specConfig.js
+  s_9d02786f4cf3a7::t_4eeaced42132e7 24,28,93-99,208-211
+packages/core/templates/en-US/rules/f2s-task.md
+  s_9d02786f4cf3a7::t_4eeaced42132e7 85-100,224
+packages/cli/README.md
+  s_9d02786f4cf3a7::t_4eeaced42132e7 64,68
+scripts/test-init-gitignore.js
+  s_e85366da32395f::t_6f72a25f0a0299 75-76
+  s_9d02786f4cf3a7::t_4eeaced42132e7 22,96-122
+docs/en/usage-guide.md
+  s_9d02786f4cf3a7::t_4eeaced42132e7 72,75
+docs/目录与路径约定.md
+  s_9d02786f4cf3a7::t_4eeaced42132e7 27,34,46,61-62,76,80
+packages/core/templates/zh-CN/flow2spec.config.json
+  s_9d02786f4cf3a7::t_4eeaced42132e7 16-17
+scripts/test-package-install.js
+  s_9d02786f4cf3a7::t_4eeaced42132e7 28-33
+.Knowledge/stock-docs/Flow2Spec-任务清单与变更追踪.md
+  s_e85366da32395f::t_0a89c6bd29da05 53,55
+  s_9d02786f4cf3a7::t_4eeaced42132e7 54
+packages/core/templates/en-US/skills/f2s-git-commit/SKILL.md
+  s_9d02786f4cf3a7::t_4eeaced42132e7 52-57,74,181-183,197
+.Knowledge/topics/f2s-task.md
+  s_e85366da32395f::t_0f6b5e748e891c 3,54,56,58
+  s_9d02786f4cf3a7::t_4eeaced42132e7 4,57
+docs/体系与原理.md
+  s_9d02786f4cf3a7::t_4eeaced42132e7 103,106,110,112-113,117-118,121,140
+scripts/test-doctor.js
+  s_9d02786f4cf3a7::t_4eeaced42132e7 21,43,71-93,141
+packages/core/templates/zh-CN/rules/f2s-task.md
+  s_9d02786f4cf3a7::t_4eeaced42132e7 85-100,226
+README.en.md
+  s_9d02786f4cf3a7::t_4eeaced42132e7 65,69
+.Knowledge/topics/flow2spec-collaboration.md
+  s_e85366da32395f::t_0f6b5e748e891c 3,20
+  s_9d02786f4cf3a7::t_4eeaced42132e7 23
+packages/core/templates/zh-CN/skills/f2s-git-commit/SKILL.md
+  s_9d02786f4cf3a7::t_4eeaced42132e7 52-57,74,181-183,197
+docs/en/Flow2Spec-Introduction.md
+  s_9d02786f4cf3a7::t_4eeaced42132e7 291
+docs/Flow2Spec基础介绍.md
+  s_9d02786f4cf3a7::t_4eeaced42132e7 273
+docs/团队协作.md
+  s_e85366da32395f::t_0f6b5e748e891c 7,233,272
+  s_9d02786f4cf3a7::t_4eeaced42132e7 10-11,230,268-270
+packages/cli/cli.js
+  s_9d02786f4cf3a7::t_4eeaced42132e7 401,1031-1039
+packages/core/templates/en-US/flow2spec.config.json
+  s_9d02786f4cf3a7::t_4eeaced42132e7 16-17
+scripts/test-core-api.js
+  s_9d02786f4cf3a7::t_4eeaced42132e7 47-50
+docs/en/directory-conventions.md
+  s_9d02786f4cf3a7::t_4eeaced42132e7 27,34,46,61-62,76
+docs/使用说明.md
+  s_9d02786f4cf3a7::t_4eeaced42132e7 141,143,151-152,157-159,190
+docs/en/commands-reference.md
+  s_9d02786f4cf3a7::t_4eeaced42132e7 690
+docs/设计说明.md
+  s_9d02786f4cf3a7::t_4eeaced42132e7 217,222
+presentations/flow2spec-intro-public/演讲稿.md
+  s_9d02786f4cf3a7::t_4eeaced42132e7 225
+.Knowledge/manifest-routing.json
+  s_9d02786f4cf3a7::t_4eeaced42132e7 78
+packages/core/lib/doctor.js
+  s_9d02786f4cf3a7::t_4eeaced42132e7 275,277,295-301,304-311,316-322
+flow2spec.config.json
+  s_9d02786f4cf3a7::t_4eeaced42132e7 16-17
+docs/en/team-collaboration.md
+  s_9d02786f4cf3a7::t_4eeaced42132e7 10-11,184,216-218
+  s_e85366da32395f::t_0f6b5e748e891c 7,187,220
+packages/core/lib/codexAgentsAdapter.js
+  s_9d02786f4cf3a7::t_4eeaced42132e7 35-36
+README.md
+  s_9d02786f4cf3a7::t_4eeaced42132e7 64,68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.57-trip",
+  "base_commit_sha": "7bb5e06d1b698d3404e434dd1e6e6d282d8ddcfa",
+  "prompts": {},
+  "sessions": {
+    "s_9d02786f4cf3a7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ba94-472a-75c0-94dc-b2d08748f6a9",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "兰涛 <550947002@qq.com>"
+    },
+    "s_e85366da32395f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a143a8-e3cb-7f23-9cf3-de28d623ab02",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "兰涛 <550947002@qq.com>"
+    }
+  }
+}
