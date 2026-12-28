@@ -105,6 +105,7 @@
 - `f2s-doc-final`：将 PDF 或 MD 转为《终稿模版》规范格式，便于后续用 f2s-kb-build 同步 topics/index/manifest；触发：f2s-doc-final、转成概述模板、终稿模版
 - `f2s-doc-milestone`：据 req-docs、git log、.task 与知识库主题语义生成里程碑（《项目里程碑模版》）；触发：f2s-doc-milestone、生成项目里程碑、里程碑。命令后可附语义化范围。本技能固定子 agent 生成、主 agent 验证，不受 flow2spec.config 编排开关影响
 - `f2s-doc-pdf`：将 PDF 技术方案转为 Markdown 并保存到 req-docs，可补全流程说明；触发：PDF转MD、按方案实现前的 PDF
+- `f2s-doc-polish`：撰写和润色对外展示材料及用户阅读的文档，改善相关页面排版，保留全部有效信息，知识库只读；触发：写用户指南、润色对外 README、写客户报告、优化宣传页、调整文档页布局
 - `f2s-git-commit`：提交前按文件指纹仅补录未同步变更，快捷提交跳过覆盖检查，展示首行后直接提交，拉取需授权；触发：f2s-git-commit、提交代码、快捷提交、git commit、帮我提交
 - `f2s-kb-add`：工作中把已落地能力解析进知识库（多文件聚合）：初稿→终稿→topics/index/manifest；触发：f2s-kb-add、已有能力进知识库、多文件生成上下文
 - `f2s-kb-addRules`：把用户口述的规则沉淀进知识库，自动判定「新建主题 / 并入存量主题」并同步路由；不写代码、不创建 .task/；触发：f2s-kb-addRules、新增规则、口述规则、把这条记到知识库
