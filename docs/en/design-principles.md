@@ -2,43 +2,9 @@
 
 # Flow2Spec Design Principles
 
-## Problem Statement
+## Design constraints
 
-```
-❌ Current State                      ✅ After Flow2Spec
-
-Architecture conventions  ──┐         .Knowledge/
-Technical designs       ──┼──►  scattered     ├── manifest-routing.json
-Module boundaries       ──┤    unstructured   ├── matchers/
-Team experience         ──┘    reinterpreted  ├── topics/
-                               every time      ├── stock-docs/
-                                               └── req-docs/
-
-                                               AI can read the project anytime
-```
-
----
-
-## Core Design
-
-### 0. Memory Coding and Four Rings
-
-**Memory Coding**: encode durable context into the **committed repository** (PR-reviewable), not private model memory or chat-only context.
-
-Four rings in the repo (rules ring and skills ring are separate—do not merge):
-
-| Ring | Location | Role |
-| --- | --- | --- |
-| Knowledge | `.Knowledge/` | Routing, topics, stock/req docs |
-| Task | `.task/` | Cross-session continuation, user todos |
-| Rules | Tool `rules` / `AGENTS.md` | How to read and act |
-| Skills | `f2s-*` / `skills/` | Maintain KB, trigger workflows |
-
-Flow2Spec delivers the **Memory Coding persistence and maintenance loop**, not "another RAG knowledge base."
-
-### 0.1 Knowledge Ring: Multi-Layer Memory
-
-Inside the knowledge ring: **horizontal narrowing** (L0 manifest → L1 matchers → L2 topics → L3 long docs) plus **vertical chaining** (`topicDependencies`: common → subdomain → whitelist → domain). The `match → expand → verify → act` pipeline operates on these layers; see [architecture.md §4](./architecture.md).
+[Project layers and routing](./architecture.md)
 
 ### 1. Separation of Knowledge and Rules
 
@@ -81,8 +47,6 @@ Flow2Spec rules intentionally overlap in a few places: the global entry defines 
 
 Core principle: **gate rules decide whether something must be read or whether an action is allowed; focused rules then define how to execute it**. If rules overlap, apply the scenario priority above.
 
-
-
 ### 2. Progressive Routing
 
 ```mermaid
@@ -96,9 +60,7 @@ graph LR
     M -->|No match| FB[fallback-triage\nStructured triage]
 ```
 
-
-
-### 3. Skill Maintenance Loop
+### 3. Knowledge updates
 
 <p><img src="./images/process-1.png" alt="Skill maintenance loop" style="max-width:100%;" /></p>
 
@@ -130,10 +92,6 @@ graph LR
 
 </details>
 
-Seven entry points  ·  `f2s-git-commit` is the knowledge discipline gate at commit time  ·  `.Knowledge/` is the single convergence point  ·  Knowledge drives AI, AI drives the next development cycle
-
-
-
 ### 4. Task Checklist and Cross-Session Continuation
 
 ```mermaid
@@ -146,42 +104,22 @@ graph LR
     LD --> RS[Continue per original skill constraints]
 ```
 
-Tasks do not get lost when a session ends  ·  Keywords enable automatic continuation without re-explaining context  ·  Skill constraints are fully restored
-
 ### 5. Ownership of Collaboration State
 
-Early versions committed `.task/` like ordinary project files. Team use exposed its real ownership: `todo.json` and `active/` describe one developer's Agent session, not project truth.
-
-```text
-Old
-  .task/ -> Git -> everyone shares one todo.json
-
-Current
-  .task/alice/ -> Alice resumes locally; with syncActiveTasks=true, active/todo can travel through Git
-  .task/bob/   -> Bob resumes locally
-  .Knowledge/  -> Git -> shared team facts
-```
-
-Cross-computer continuation does not return to a single shared `todo.json`: the `developerId` partition remains, only in-progress tasks and `todo.json` can be synced, `completed/` stays local, and both machines must resolve the same `developerId`. The behavior is controlled by `collaboration.syncActiveTasks` (default on; it can be turned off for local-only state).
-
-The current developer's `TASK_ROOT` owns progress. Code, formal documents, and `.Knowledge/` own the delivered capability. `developerId` remains useful on shared machines and as an Agent read boundary; it is not a remote identity or authorization system.
+Task paths use `developerId` to separate developers on shared machines. With `collaboration.syncActiveTasks=true`, active tasks can travel through Git. Archives stay local. The ID selects a directory and provides no authentication or access control.
 
 ### 6. Why Knowledge Merges Use Optimistic Locks
 
-`.Knowledge/` cannot be split by developer. Flow2Spec uses topic revisions as optimistic disk locks rather than introducing file locks or a remote lock service.
-
-A remote lock would require every writer to share an online service and would add leases, disconnect recovery, stale locks, and CI identities to a local-first Git workflow. A delta instead records the topic revision it read, and `plan` compares that value with the current file:
+Offline branches cannot share a file lock. Both `plan` and `apply` compare the base revision against the local topic.
 
 ```text
 baseRevision == diskRevision  -> apply and increment revision
 baseRevision != diskRevision  -> stop, reread, and merge semantics
 ```
 
-The trade-off is explicit: the lock covers a whole topic, and plan cannot see remote work that has not been pulled. Flow2Spec accepts those limits in exchange for an offline, service-free, reviewable merge path. Frequent conflicts usually indicate that a topic has too many responsibilities.
+Edits to separate paragraphs of one topic can still conflict. Remote changes become visible after a pull. Split topics that frequently conflict.
 
----
-
-## Design Highlights
+## Implementation details
 
 ### A. Routing and Context Loading
 
@@ -364,8 +302,6 @@ graph TD
     Q -->|No| CHOICE[Drill into source code\nor add req-docs]
     Q -->|Not sure| STOP[Stop execution\nwait for clear instructions]
 ```
-
-
 
 No match ≠ silent failure  ·  degradation itself has a clear procedure
 
@@ -598,45 +534,9 @@ flow2spec.config.json
 
 Change one line of config to switch execution strategy  ·  no skill files need modification  ·  new projects work out of the box, existing projects upgrade on demand
 
----
+## Scope
 
-## Strengths and Limitations
-
-```
-✅ Strengths                         ⚠️  Limitations
-
-Precise context                      Upfront investment: knowledge must be built via skills
-└─ Routing loads only relevant docs  Scale threshold: overhead > benefit for small projects
-
-Cross-tool sharing                   Requires team discipline
-└─ Write knowledge once, use in all  └─ Skills reduce friction, don't eliminate it
-
-Tool-agnostic                        Learning curve
-└─ Switch tools without rebuilding   └─ stock/req boundary, routing structure aren't intuitive
-
-Sustainable
-└─ Maintenance tied to development actions
-```
-
----
-
-## Who Is It For
-
-```
-                       Project Scale
-                 Small ◄──────────► Large
-         ┌──────────┬────────────┐
-    Short │  Not     │  Can use   │
-    Term  │  needed  │            │
-         ├──────────┼────────────┤
-    Long  │  Can use │ Highly     │
-    Term  │          │ recommended│
-         └──────────┴────────────┘
-
-Best suited when: has scale · long-term iteration · multi-tool or multi-person AI collaboration
-```
-
----
+Shared topics and routing require maintenance. They suit long-lived projects with multiple developers or clients. A README is usually enough for a one-off script.
 
 ## Related Documents
 

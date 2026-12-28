@@ -2,15 +2,13 @@
 
 # Directory and Path Conventions
 
-## Core Boundary
+## Directory boundaries
 
 - `.Knowledge/`: **Knowledge ring** — business docs and machine-readable routing ([architecture.md §2](./architecture.md))
 - `.task/`: **Task ring** — change tracking (not inside `.Knowledge/`)
 - `Config Root` (`.cursor/.claude/.codex/.dsh`): **Rules ring + skills ring**
 
 See [architecture.md §1](./architecture.md) for Memory Coding four rings.
-
----
 
 ## Directory Responsibilities
 
@@ -24,7 +22,7 @@ See [architecture.md §1](./architecture.md) for Memory Coding four rings.
 | `.Knowledge/manifest-routing.json` | **L0** Machine-readable routing skeleton (task/topic/`topicDependencies`/`topicMetadata`) |
 | `.Knowledge/matchers/*.json` | **L1** Keyword fragments (`id` plus `includeAny`/`includeAll` qualifiers and `excludeAny`/`excludeAll` vetoes); **match** reads one shard via `matcherPath` |
 | `.Knowledge/migration-report.md` | Migration comparison table and deletion path list written by the historical `f2s-kb-migrate` skill (removed from the package; existing files may be kept) |
-| `.task/` | Change-tracking task state. With `collaboration.syncActiveTasks=true` (default), only `.task/completed/` and `.task/*/completed/` are ignored, so in-progress tasks can travel through Git; with `false`, the whole directory stays local. In collaboration mode it has an extra `<developerId>/` layer; see “The two `.task/` layouts” below. It is created only when `changeTracking.*` is `true` or `f2s-req-plan` is explicitly invoked. |
+| `.task/` | Change-tracking task state. With `collaboration.syncActiveTasks=true` (default), only `.task/completed/` and `.task/*/completed/` are ignored, so in-progress tasks can travel through Git; with `false`, the whole directory stays local. In collaboration mode it has an extra `<developerId>/` layer; see “Task layouts” below. It is created only when `changeTracking.*` is `true` or `f2s-req-plan` is explicitly invoked. |
 | `Config Root/rules/` | Rule files (Cursor `.mdc`, Claude `.md`) |
 | `Config Root/skills/` | Skill definitions (`SKILL.md`) |
 | `Config Root/template/` | (Deprecated) No longer written to; historical directories may be cleaned up |
@@ -35,8 +33,6 @@ See [architecture.md §1](./architecture.md) for Memory Coding four rings.
 
 > See [Usage Guide Section 1](./usage-guide.md) for multi-platform references and path tables (detail maintained in a single table); **the authoritative source remains `Read(flow2spec.config.json)`**.
 
----
-
 ## Path Constraints
 
 1. `.Knowledge/topics` is the knowledge routing topic layer; it is allowed and encouraged to be maintained via `f2s-*` skills.
@@ -45,9 +41,7 @@ See [architecture.md §1](./architecture.md) for Memory Coding four rings.
 4. `manifest-routing.json` and `matchers/*.json` are maintained by `f2s-*` skill workflows; `.Knowledge/manifest-matchers.json` is no longer used (`flow2spec init` will delete legacy files).
 5. `.task/` is task runtime state whose Git boundary is controlled by `collaboration.syncActiveTasks`: `true` (default) ignores only completed archives and allows in-progress tasks to travel with the code; `false` keeps the whole directory local. `flow2spec init` maintains the corresponding `.gitignore` entries non-destructively. Task progress is a personal working draft; the knowledge base is the shared team record.
 
----
-
-## The two `.task/` layouts
+## Task layouts
 
 The layout depends on the resolved `collaboration` settings in `flow2spec.config.json`:
 
@@ -71,15 +65,11 @@ Flow2Spec takes the first usable value in this order:
 
 For Git-derived identities, a non-ASCII value becomes a stable `dev-<first 8 chars of sha256>` id and produces a warning. Teams should still prefer an explicit, readable id.
 
-### Why isolate local state by developer
-
-The extra layer covers shared build machines, devcontainers, and shared workspaces. It also gives the Agent a stable `TASK_ROOT` boundary: continuation logic must not scan another developer's unfinished tasks. For cross-computer continuation, it makes the path a function of the resolved identity rather than local directory state. `developerId` is a local path identity, not a remote account or permission system.
+Even on a shared machine, agents may access only the current `TASK_ROOT`. Both machines must resolve the same `developerId` to resume a task.
 
 ### Migrating from the legacy layout
 
 Flow2Spec does not move existing legacy tasks automatically because it cannot know who owns them. After the team confirms ownership, move `active/` and `completed/` into the intended `.task/<developerId>/` directory manually.
-
----
 
 ## Topic Metadata
 
@@ -105,8 +95,6 @@ Type meanings:
 ## Topic Granularity
 
 A topic is a routing summary plus key boundaries; details belong in `stock-docs/`. Consider splitting into a main topic plus independently matchable sub-topics when its stock-doc exceeds 300-500 lines, matcher `includeAny` exceeds 12 terms, or the body spans more than 3 unrelated responsibility areas.
-
----
 
 ## Related Documents
 

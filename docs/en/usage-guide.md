@@ -2,28 +2,30 @@
 
 # Flow2Spec Usage Guide
 
-## 1. What `init` Does
-
-Execute in the project root:
+## 1. Initialize the project
 
 ```bash
 flow2spec init [cursor|claude|codex|dsh ...]
-# To force reset .Knowledge from template:
+flow2spec init [cursor|claude|codex|dsh ...] --locale en-US
+# Reset template-managed files:
 flow2spec init [cursor|claude|codex|dsh ...] --reset-knowledge
 ```
 
 | What `init` does | What `init` does NOT do |
-|---------|----------|
+|---|---|
 | Fills in missing directories and template files | Write or update business document content |
 | Writes agent config root `rules/` `skills/` | Update `includeAny` business terms |
 | Aligns `manifest-routing` + `matchers/` package-level structure | Replace `f2s-*` skills for writing business semantics |
-| Overwrites `.Knowledge` template files with `--reset-knowledge` | Override existing `.Knowledge` content (without this flag) |
 
-> **`init` and "knowledge base upgrade" are two different things**: `init` only handles structural alignment — business semantics (topics content, routing terms, stock-docs/req-docs) are maintained by skills like `f2s-kb-add`, `f2s-kb-fix`, `f2s-kb-feat`, `f2s-kb-sync`, `f2s-kb-build`, etc. For cross-version upgrades, use `f2s-kb-upgrade`. **Do not treat a standalone `init` as an upgrade command.**
+> **Reset warning**　`--reset-knowledge` overwrites template-managed knowledge files. Omit it to keep existing content.
 
-### `f2s-*` and `flow2spec.config.json`: Multi-Client, Multi-Layered Reminders (Authority Remains the Disk JSON)
+### Template language
 
-Before executing any **`f2s-*` skill**, the Agent needs to obtain the actual values of **`subAgent` / `switchAgentVerification` / `changeTracking`**, etc. Flow2Spec enforces this via **different mechanisms** on **different clients**; they **complement** each other and do **not** replace one another. **Authority always** resides in the project root **`flow2spec.config.json`** (call **Read** to verify against disk before proceeding into skill body).
+The default is `zh-CN`. Use `--locale en-US` for English templates. This setting does not translate project documents.
+
+### Client configuration
+
+Read the project’s `flow2spec.config.json` before running a skill. Session hints only summarize these settings.
 
 | Client | `init` Output & Behavior | Description |
 | --- | --- | --- |
@@ -33,23 +35,17 @@ Before executing any **`f2s-*` skill**, the Agent needs to obtain the actual val
 | **DeepSeek Harness** | native plugin `@double-coding/flow2spec-deepseek-harness`; or `flow2spec init dsh` writing root `AGENTS.md` (generated only when absent) + `.dsh/skills/` + `.dsh/topics/` | Prefer the [Flow2Spec-DeepSeek-Harness](https://github.com/double-coding-lab/Flow2Spec-DeepSeek-Harness) native Cordis plugin. Without the plugin, Harness loads project instructions from repository-root `AGENTS.md` and discovers project skills from `.dsh/skills/<name>/SKILL.md`; Flow2Spec mirrors long-form rules to `.dsh/topics/`. |
 | **Knowledge Base (optional)** | When `.Knowledge/manifest-routing` hits **`config-precheck`** | `.Knowledge/topics/f2s-config-precheck.md` is a **routing summary** that links to the Codex long-form article; Flow2Spec does **not** maintain a second full copy in `.Knowledge`, nor does it replace a `Read` of the JSON. |
 
-For field semantics and default value rules, see [Commands Reference § 6) Sub-Agent Configuration](./commands-reference.md). For the design perspective, see [Design Principles § 4.5.1](./design-principles.md).
-
----
+[Commands Reference § 6) Sub-Agent Configuration](./commands-reference.md) · [Design Principles § 4.5.1](./design-principles.md)
 
 ## 2. Directory Conventions
 
-Core distinction: `stock-docs/` holds solidified documents (driving knowledge routing), `req-docs/` holds technical designs (driving coding implementation); they are not interchangeable.
+`stock-docs/` stores reference material. Implement designs in `req-docs/` only.
 
-See [Directory Conventions](./directory-conventions.md) for the full directory description.
-
----
+[Directory conventions](./directory-conventions.md)
 
 ## 3. Typical Workflows
 
-### Change Tracking and Cross-Session Continuation (Recommended)
-
-Enable `changeTracking` per skill in `flow2spec.config.json` (each sub-field is independent):
+### Resume a task
 
 ```json
 {
@@ -61,20 +57,19 @@ Enable `changeTracking` per skill in `flow2spec.config.json` (each sub-field is 
 }
 ```
 
-When enabled, `f2s-kb-feat` / `f2s-kb-fix` / `f2s-implement-tech-design` automatically create a checklist under **`TASK_ROOT/active/`** (see multi-developer below), check off steps, and archive on completion. In later sessions, the `f2s-task` rule matches related wording and resumes the remaining steps — no need to re-explain context.
+When tracking is enabled, `f2s-kb-feat`, `f2s-kb-fix` and `f2s-implement-tech-design` write active task lists. The `f2s-task` rule matches keywords in a new session and loads unfinished steps.
 
-If **`changeTracking` is off** but you still need a task checklist temporarily, call `f2s-req-plan` explicitly (always creates a checklist, ignores config) — a **fallback**, not the default path. See [Commands Reference § f2s-req-plan](./commands-reference.md).
+`f2s-req-plan` always creates a task list, even when tracking is off. [Commands Reference § f2s-req-plan](./commands-reference.md)
 
-### Team Collaboration
+### Team collaboration
 
-Flow2Spec separates personal execution state from team knowledge:
+With `collaboration.enabled=true`, tasks are isolated by `developerId`. In shared repositories, leave `collaboration.developerId` empty and use the same Git email on both machines. Check `TASK_ROOT` with `flow2spec doctor`.
 
-- `.task/` is task runtime state. With `collaboration.syncActiveTasks=true` (default), in-progress tasks can be committed while `completed/` stays local; with `false`, the whole directory stays local. Collaboration mode partitions it into `.task/<developerId>/`, and continuation logic reads only the current `TASK_ROOT`.
-- `.Knowledge/` is shared through Git. Knowledge skills produce a structured `kb-delta.json`, and the CLI checks topic revisions before merging it.
+When `collaboration.syncActiveTasks=true`, active tasks and `todo.json` can be committed. Archives under `completed/` stay local. Disable the option to keep all of `.task/` local. Check for credentials, keys and internal addresses before committing.
 
-developerId resolution follows explicit `collaboration.developerId` -> Git email prefix -> Git user name -> legacy `.task/`. Invalid explicit ids fail instead of silently changing identity. Non-ASCII Git identities use a stable `dev-xxxxxxxx` hash fallback with a warning. Setting `collaboration.enabled: false` always selects the legacy root. For cross-computer continuation, use the same `git config user.email` on both machines so the resolved `TASK_ROOT` matches; `flow2spec doctor` prints the source.
+### Check a delta manually
 
-The knowledge merge commands are:
+`kb plan` makes no changes. If `baseRevisions` is stale, run `git pull`, reread the topic and rewrite the conflicting change before retrying. Direct edits bypass the check.
 
 ```bash
 flow2spec kb status
@@ -84,23 +79,14 @@ flow2spec kb apply .task/<id>/active/<task>/kb-delta.json
 flow2spec kb build
 ```
 
-In normal work, `f2s-git-commit` runs the relevant `check -> status -> plan -> apply -> build -> check` sequence. The shell commands are useful for diagnosis and CI. When `baseRevisions` no longer matches disk, pull the latest topic, reread its meaning, and rewrite the delta; changing only the number is not a semantic merge.
-
 Existing topics without revisions require a one-time migration with `flow2spec kb build --fix-topics`, followed by review and `flow2spec kb check --strict`. The full model, same-topic conflict handling, and manager visibility are covered in [Team Collaboration](./team-collaboration.md).
 
-### New Feature Development
+### Development and commits
 
-```
-f2s-req-clarify (one-line requirement or doc) → f2s-req-tech → implement <technical design> (strictly follows implement-tech-design rule)
-After implementation, new capability → f2s-kb-feat
-After implementation, bug fix → f2s-kb-fix
-Code verified → Agent automatically syncs changed facts
-Finally → f2s-git-commit
-```
-
-When requirements are already clear, `f2s-req-clarify` can be skipped, starting directly from `f2s-req-tech`. After the technical design is written into `req-docs/`, the `implement-tech-design` rule drives coding.
-
-Direct edits, design implementations and resumed work sync before delivery. Ordinary Q&A is read-only and may flag gaps. The agent checks wording and delivers directly across all skills.
+1. Resolve open questions with `f2s-req-clarify`. Use `f2s-req-tech` to write the design to `req-docs/`.
+2. Use `implement-tech-design` for a written design, `f2s-kb-feat` for a feature, or `f2s-kb-fix` for a fix.
+3. The agent updates topic summaries after verification. Ordinary questions are read-only.
+4. Commit with `f2s-git-commit`. File fingerprints identify unsynced changes.
 
 ### Document Ingestion
 
@@ -109,16 +95,14 @@ New architecture document ingestion: f2s-doc-arch → f2s-doc-final → f2s-kb-b
 PDF/draft ingestion:               f2s-doc-final → f2s-kb-build
 ```
 
-Integrate architecture descriptions or PDF final drafts into knowledge routing (generates topics/matchers/manifest-routing). To ingest a PDF into the knowledge base, use `f2s-doc-final` then `f2s-kb-build`. `f2s-doc-pdf` only converts a PDF to Markdown under `req-docs/` for editing; it is **not** the recommended path for "PDF straight to coding."
+`f2s-doc-pdf` converts a PDF to Markdown in `req-docs/`. Verify the design before implementation.
 
-### Backfilling Existing Capabilities
+### Import existing features
 
 ```
 f2s-kb-add      # Aggregate multiple files, extract from source code / documents
 f2s-kb-sync      # Infer already-implemented capabilities from current session
 ```
-
-For historical gaps, use `f2s-kb-add` for bulk imports or `f2s-kb-sync` for a scoped backfill.
 
 ### Routine Maintenance
 
@@ -129,7 +113,7 @@ f2s-kb-sync      # Periodic sync or backfill
 f2s-kb-merge     # Resolve context conflicts after Git merges
 ```
 
-### Cross-Version Knowledge Base Upgrade
+### Upgrades
 
 ```
 Core-only update (Template Version unchanged): update Core and run one idempotent init to refresh the Hook; do not enter f2s-kb-upgrade
@@ -137,54 +121,34 @@ Template update: after init, projectRev == pkgRev takes the fast path; a differe
 Legacy layout (V1): built-in migration removed; use a historical package version (@3.4.x or earlier) for a one-time migration, or move into .Knowledge manually
 ```
 
-`flow2spec version` shows CLI, Core, Core Range, Template, and Protocol. `flow2spec update --check` checks updates; `flow2spec update --cli` refreshes the latest CLI and its compatible Core, while `flow2spec update --core` keeps the current CLI version and refreshes Core within its compatibility range. Compatible Core releases are independent; installed dependencies do not update silently and project lockfiles still fix resolved versions. SessionStart Hooks compare Core and Template independently: Core-only updates do not trigger knowledge upgrade; Template updates use `projectRev` / `pkgRev` after init to decide whether to run `f2s-kb-upgrade`. Failed checks are skipped silently; CLI self-checks do not interrupt `CI` or runs with `FLOW2SPEC_SKIP_UPDATE_CHECK=1`.
+`flow2spec version` lists CLI, Core, Core Range, Template and Protocol. Use `flow2spec update --check` to check versions, `flow2spec update --cli` to update both packages or `flow2spec update --core` to refresh only the compatible Core. Lockfiles pin resolved versions.
 
-After `flow2spec init codex`, Codex projects include `.codex/hooks.json`, `.codex/hooks/f2s-config-session.js`, and `.codex/hooks/f2s-update-check.js`. On Codex `SessionStart` for `startup|resume`, the first script injects one configuration summary and the second checks the knowledge-base version automatically. When the hook is first generated or changed, trust it through `/hooks` in Codex. Set `updateCheck.enabled=false` in `flow2spec.config.json` to skip only the version check.
+`updateCheck.enabled=false` disables version checks only. Configuration summaries still load.
 
-Prefer the native Cordis plugin `@double-coding/flow2spec-deepseek-harness` from [Flow2Spec-DeepSeek-Harness](https://github.com/double-coding-lab/Flow2Spec-DeepSeek-Harness). Without the plugin, run `flow2spec init dsh`: Flow2Spec writes project skills to `.dsh/skills/`, mirrors long-form rules to `.dsh/topics/`, and writes `.dsh/AGENTS.md` as a directory pointer. If the repository has no root `AGENTS.md`, init generates a Harness-compatible full entry; an existing root file is preserved.
+**Codex** `flow2spec init codex` registers `SessionStart` (`startup|resume`) in `.codex/hooks.json`. Trust new or changed scripts in `/hooks`. `f2s-config-session.js` supplies the configuration summary and `f2s-update-check.js` checks versions.
 
-After `flow2spec init cursor`, Cursor projects include `.cursor/hooks.json` and `.cursor/hooks/f2s-update-check.js`. The hook runs on Cursor `sessionStart` and injects upgrade reminders through `additional_context`. Set `updateCheck.enabled=false` in `flow2spec.config.json` to skip the check.
+**DeepSeek Harness** Install the [native plugin](https://github.com/double-coding-lab/Flow2Spec-DeepSeek-Harness) `@double-coding/flow2spec-deepseek-harness`. Without the plugin, `flow2spec init dsh` writes `.dsh/skills/`, `.dsh/topics/` and `.dsh/AGENTS.md`. It preserves an existing root `AGENTS.md`.
 
-After `flow2spec init claude`, Claude projects include `.claude/settings.json`, `.claude/hooks/f2s-config-session.js`, `.claude/hooks/f2s-config-inject.js`, and `.claude/hooks/f2s-update-check.js`: `SessionStart` injects the configuration summary and checks Core/Template independently, while `PreToolUse Skill` only guards `f2s-*` Skill calls. The Hook injects the relevant Core-only or Template-update action through `additional_context`; an unresolved same-day cache is reminded again, and completion clears `.Knowledge/update-check.json`.
+**Cursor** `flow2spec init cursor` registers `sessionStart` in `.cursor/hooks.json`. `.cursor/hooks/f2s-update-check.js` reports updates via `additional_context`.
 
----
+**Claude** `flow2spec init claude` registers `SessionStart` and `PreToolUse Skill` in `.claude/settings.json`. The former supplies configuration and checks Core and template versions. The latter only prompts for `f2s-*` skills. Updates clear `.Knowledge/update-check.json`.
 
 ## 4. Agent Execution Configuration
 
-Controlled via the project root `flow2spec.config.json`. For complete field rules, see [Commands Reference § 6) Sub-Agent Configuration](./commands-reference.md). **How each client is reminded to read the config, and why `Read` remains authoritative** — see **§ 1** (this § only explains **when** to toggle each switch).
+[Commands Reference § 6) Sub-Agent Configuration](./commands-reference.md)
 
-**When to enable `subAgent: true`**: When the task is large (multi-module parallel implementation, batch document ingestion, large-scale migration). When enabled, each skill decides whether to actually split based on its own size threshold; tasks below the threshold are still completed within the main agent.
-
-**When to enable `switchAgentVerification: true`**: When higher write consistency is needed (large-scale migration, critical design implementation). The trade-off is increased execution rounds; for routine maintenance, the default `false` is sufficient. Requires `subAgent: true` to trigger the "main-writes, sub-verifies" cross-check direction.
-
-**When to enable `changeTracking.*`**: When you want each skill execution to automatically leave a resumable task checklist. Each skill sub-item is independently configurable without mutual interference:
-
-```json
-{
-  "changeTracking": {
-    "feat": true,
-    "fix": false,
-    "implement": true
-  }
-}
-```
-
-Use `f2s-req-plan` only when all `changeTracking` sub-fields are off and you still need a checklist (see § 3 footnote).
-
----
+- `subAgent` lets a skill delegate work according to its size thresholds.
+- `switchAgentVerification` applies only to steps that support cross-checks and actually use a sub-agent.
+- `changeTracking.feat`, `changeTracking.fix` and `changeTracking.implement` control tracking independently.
 
 ## 5. Customization Suggestions
 
 - When customizing the "implement from technical design" logic for your project, prioritize adjusting **`f2s-implement-tech-design`**: Cursor `.cursor/rules/f2s-implement-tech-design.mdc`, Claude `.claude/rules/f2s-implement-tech-design.md`; Codex uses `.codex/AGENTS.md` and associated `skills/` as the source of truth.
 - Running `init` again by default only fills in missing templates and performs package-level structural alignment — it does **not** replace `f2s-*` skills for maintaining business content. To reset `.Knowledge` from the template, add `--reset-knowledge`.
 
----
-
 ## 6. Skill Identification
 
 Skills are triggered by matching `name` and `description`. Files are located under `config-root/skills/*/SKILL.md`.
-
----
 
 ## 7. Related Documents
 

@@ -10,7 +10,7 @@ The CLI declares a caret Core range such as `^3.8.2`, allowing compatible Core r
 
 ## Historical migration example (CLI 3.6.2 / Core 3.7.2 / Template 3.6.2)
 
-> Highlight of this release: **routing-summary recall anchors**. Every routing rule in `manifest-routing.json` now carries a `summary` semantic digest (synced automatically from topic frontmatter), which greatly improves knowledge-base hit rates for natural phrasings such as "where are the prototypes" or "which folder holds the flowcharts". `kb check` gains summary quality validation accordingly.
+Each route in `manifest-routing.json` uses the topic’s frontmatter `summary` for initial matching.
 
 ## Version matrix
 
@@ -20,8 +20,6 @@ The CLI declares a caret Core range such as `^3.8.2`, allowing compatible Core r
 | Core (`@double-coding/flow2spec-core`) | 3.7.2 | installed automatically with the CLI, no separate action needed |
 | Template Version | 3.6.2 | templates carry topic-layer changes (projectRev 3) |
 | Qoder plugin | 3.7.2 | self-built (`npm run build:qoder-plugin`), named after the Core version |
-
----
 
 ## New users (first-time setup)
 
@@ -49,9 +47,7 @@ The Qoder plugin marketplace hosts official plugins only; build the Flow2Spec pl
 2. In Qoder's plugin management, choose local install and import the zip;
 3. On first use in a project, run `flow2spec init plugin` as prompted (plugin mode: initializes only the knowledge base and config, writes no client directories).
 
-Then tell the agent things like "f2s-kb-build / f2s-kb-add" to start building the knowledge base.
-
----
+Use `f2s-kb-build` for finalized documents or `f2s-kb-add` for existing modules.
 
 ## Existing users (projects with `.Knowledge`)
 
@@ -70,7 +66,7 @@ Once on 3.6.2 or later, future upgrades can also use `flow2spec update --cli` (i
 
 **Qoder plugin users**: pull the latest code and rebuild the plugin package (`npm run build:qoder-plugin`, producing `output/flow2spec-3.7.2.zip`), then re-import it in Qoder's plugin management; no global npm package needed.
 
-### Step 2: Knowledge-base upgrade (the key step — let the agent do it)
+### Step 2: Upgrade the knowledge base
 
 In your project session, tell the agent:
 
@@ -78,11 +74,9 @@ In your project session, tell the agent:
 f2s-kb-upgrade
 ```
 
-The agent runs the full flow. The parts relevant to this release:
-
-1. Runs `flow2spec init` to align the routing manifest and templates (**incremental — it never overwrites your accumulated business knowledge**);
+1. Run `flow2spec init` to refresh templates and routes while preserving existing project knowledge.
 2. `kb build --fix-topics` fills in frontmatter skeletons for existing topics;
-3. **Summary rewrite (new in this release)**: `kb check --strict` lists every missing/placeholder topic summary; the agent reads each topic body, writes a one-line semantic summary per the authoring rules, then `kb build` syncs it into the routing manifest — only after this step does your existing knowledge base gain the first-pass recall boost;
+3. Use `kb check --strict` to locate missing or placeholder summaries. Write each `summary` from the topic body and run `kb build` to refresh routes.
 4. Writes back `projectRev` and prints an upgrade summary.
 
 No manual edits to any `.Knowledge` file are needed.
@@ -95,8 +89,6 @@ flow2spec kb check --strict   # expect: knowledge check: ok, no summary warnings
 ```
 
 Then try one natural question (e.g. "where do the prototypes / requirement docs of this project live") and confirm the agent hits the right topic.
-
----
 
 ## FAQ
 
@@ -123,7 +115,7 @@ f2s-kb-upgrade, force the full flow: run flow2spec init first, then kb build --f
 ```
 
 **Q: After upgrading, git shows lots of changes under `.cursor/` and `.codex/` — is that normal?**
-Yes. Those are real updates to rule and skill bodies in the new templates (including the wholesale removal of `f2s-kb-migrate`), not empty diffs; use `git diff -w` to verify. The upgrade only touches `.Knowledge/`, the agent config roots (`.cursor/` `.codex/` etc.), `AGENTS.md`, and `flow2spec.config.json` — **never your business source code**; commit the upgrade changes separately from business changes. Also, the manifest `version` is the Template Version (3.6.2 after upgrading) and will not equal the Core version — that is expected.
+Review rule and skill changes with `git diff -w`, including the removal of `f2s-kb-migrate`. Upgrades affect `.Knowledge/`, client configuration directories, `AGENTS.md` and `flow2spec.config.json`. Keep these changes separate from application code. The manifest `version` is the template version (3.6.2 in this example), independent of Core.
 
 **Q: After upgrading, my commit is blocked by `kb check` reporting routing drift?**
 The manifest and topics are out of sync (usually after hand-editing the manifest). Ask the agent to run `flow2spec kb build` once (idempotent) and it self-heals.

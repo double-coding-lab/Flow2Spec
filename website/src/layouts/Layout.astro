@@ -7,7 +7,7 @@ interface Props {
   lang?: 'zh-CN' | 'en';
 }
 
-const { title = 'Flow2Spec — 代码改完，知识库自动跟上', description = 'Flow2Spec 让 AI 编程助手在代码验证通过后自动生成摘要、同步知识库，提交时只检查未同步的变更。', lang = 'zh-CN' } = Astro.props;
+const { title = 'Flow2Spec — 代码改完，知识库自动同步', description = 'Flow2Spec 让 AI 编程助手在代码验证通过后自动生成摘要、同步知识库，提交时只检查未同步的变更。', lang = 'zh-CN' } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://double-coding-lab.github.io');
 const base = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
 ---
