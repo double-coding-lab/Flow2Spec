@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Header from '../components/Header.astro';
+import HomeHero from '../components/HomeHero.astro';
 import SectionNav from '../components/SectionNav.astro';
 import FlowDiagram from '../components/FlowDiagram.astro';
 const base = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
@@ -16,28 +17,7 @@ const sections = [
 <Layout>
   <Header />
   <main class="home-main">
-    <section class="hero" id="top">
-      <div class="hero-inner">
-        <div class="hero-copy">
-          <h1>代码改完，<br />知识库<em>自动同步</em>。</h1>
-          <p class="hero-lead">验证通过后，自动生成变更摘要。</p>
-          <div class="hero-actions">
-            <a class="button button-primary" href="#quick-start">开始使用 <span aria-hidden="true">↓</span></a>
-            <a class="button button-outline" href="https://github.com/double-coding-lab/Flow2Spec" target="_blank" rel="noreferrer">查看 GitHub <span aria-hidden="true">↗</span></a>
-          </div>
-        </div>
-        <div id="why" class="hero-art" aria-label="失败重试上限从 5 次改为 3 次，知识库已更新">
-          <div class="art-sun"></div>
-          <div class="art-window">
-            <div class="window-bar"><span></span><span></span><span></span><b>retry-policy.ts</b></div>
-            <div class="window-body"><div class="code-line wide"></div><div class="code-line short"></div><div class="code-line medium"></div><div class="code-line accent"></div><div class="code-line wide"></div><div class="code-line short"></div></div>
-          </div>
-          <div class="art-card card-route"><span class="card-icon">↗</span><b>重试 5 → 3 次</b></div>
-          <div class="art-card card-fact"><span class="card-icon">✓</span><b>摘要已更新</b></div>
-
-        </div>
-      </div>
-    </section>
+    <HomeHero />
 
     <div class="site-shell home-content-shell">
       <SectionNav items={sections} label="页面章节" />

@@ -1,6 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import Header from '../../components/Header.astro';
+import HomeHero from '../../components/HomeHero.astro';
 import SectionNav from '../../components/SectionNav.astro';
 import FlowDiagram from '../../components/FlowDiagram.astro';
 const base = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
@@ -16,7 +17,7 @@ const sections = [
 <Layout lang="en" title="Flow2Spec — Automatic knowledge sync" description="Your coding agent summarizes verified changes, updates project knowledge and checks only unsynced changes at commit time.">
   <Header english />
   <main class="home-main">
-    <section class="hero" id="top"><div class="hero-inner"><div class="hero-copy"><h1>Automatic<br /><em>knowledge sync</em></h1><p class="hero-lead">Your agent summarizes verified code changes.</p><div class="hero-actions"><a class="button button-primary" href="#quick-start">Get started <span aria-hidden="true">↓</span></a><a class="button button-outline" href="https://github.com/double-coding-lab/Flow2Spec" target="_blank" rel="noreferrer">View on GitHub <span aria-hidden="true">↗</span></a></div></div><div id="why" class="hero-art" aria-label="Retry limit changed from 5 to 3 and synced"><div class="art-sun"></div><div class="art-window"><div class="window-bar"><span></span><span></span><span></span><b>retry-policy.ts</b></div><div class="window-body"><div class="code-line wide"></div><div class="code-line short"></div><div class="code-line medium"></div><div class="code-line accent"></div><div class="code-line wide"></div><div class="code-line short"></div></div></div><div class="art-card card-route"><span class="card-icon">↗</span><b>Retries 5 → 3</b></div><div class="art-card card-fact"><span class="card-icon">✓</span><b>Summary updated</b></div></div></div></section>
+    <HomeHero english />
     <div class="site-shell home-content-shell">
       <SectionNav items={sections} label="Page sections" />
       <div class="home-content">
