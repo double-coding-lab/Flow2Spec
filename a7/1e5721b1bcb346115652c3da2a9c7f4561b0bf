@@ -1,0 +1,114 @@
+docs/en/usage-scenarios.md
+  s_da3c7af58180e4::t_2c8bfff68317b8 20,22-24,30-32,38,46,48,50,53,84-95,116,120,124-125
+packages/core/templates/en-US/skills/f2s-doc-polish/SKILL.md
+  s_da3c7af58180e4::t_e7f8af32a6b218 18,22,24-26,28-30,34-37,39-44,46-48,50-60,62,65-67,69-71,73,75-81,83,92,95-96,101,106,113-115
+  s_da3c7af58180e4::t_32fbddd5f6d4cd 1-2,4-5,7,9-11,15-17,19-21,23,27,72,74,82,84,86,91,93,98-100,102-104,107-109,117-119
+  s_da3c7af58180e4::t_26656b7a507dff 3,6,8,12-14,31-33,38,45,49,61,63-64,68,85,87-90,94,97,105,110-112,116,120-123
+packages/core/templates/en-US/rules/f2s-flow2spec-unified-entry.md
+  s_da3c7af58180e4::t_30d7c1624085e8 52,88
+docs/设计说明.md
+  s_da3c7af58180e4::t_d72954c1fc0d4e 22,399,401-408,410,416,418
+docs/en/README.md
+  s_da3c7af58180e4::t_984dd80c48972e 11
+packages/core/templates/en-US/knowledge/manifest-routing.json
+  s_da3c7af58180e4::t_e9c2f1de2d9ddc 2
+docs/en/team-collaboration.md
+  s_da3c7af58180e4::t_8903a4d76ea26d 213-216
+packages/cli/README.md
+  s_da3c7af58180e4::t_68aa5bd256c870 38-44,74-75,82
+docs/升级指南.md
+  s_da3c7af58180e4::t_8903a4d76ea26d 11-22,42,117
+docs/en/directory-conventions.md
+  s_da3c7af58180e4::t_8903a4d76ea26d 29-31
+.Knowledge/index.md
+  s_da3c7af58180e4::t_c026fd07d93a65 34
+.Knowledge/manifest-routing.json
+  s_da3c7af58180e4::t_152513caddb979 114
+docs/en/architecture.md
+  s_da3c7af58180e4::t_d72954c1fc0d4e 41,47-58,113
+docs/使用案例-模拟对话.md
+  s_da3c7af58180e4::t_2c8bfff68317b8 20,22-24,30-32,38,46,48,50,53,84-95,116,120,124-125
+docs/en/commands-reference.md
+  s_da3c7af58180e4::t_2f3b7299574d9a 10-11,47,50,66,82,132-142,166,227-235,411
+  s_da3c7af58180e4::t_d0761ececc01f1 34-35,39-40
+  s_da3c7af58180e4::t_d72954c1fc0d4e 433-434
+  s_da3c7af58180e4::t_7a7ef62e2da8af 31-32
+  s_da3c7af58180e4::t_30d7c1624085e8 9,33,36-38,41
+  s_da3c7af58180e4::t_92a29e19af4bf0 24-25,42,200,236-248,253,268,274,289,381,395,405
+  s_da3c7af58180e4::t_2c8bfff68317b8 439
+scripts/test-template-knowledge.js
+  s_da3c7af58180e4::t_49dea619649e52 30-32,37-39
+  s_da3c7af58180e4::t_7b56ba61b394ba 35-36
+  s_da3c7af58180e4::t_7bea0e62d1309b 28-29,33-34
+package-lock.json
+  s_da3c7af58180e4::t_4a50e8854210bd 42
+docs/命令说明.md
+  s_da3c7af58180e4::t_d72954c1fc0d4e 436-437
+  s_da3c7af58180e4::t_d0761ececc01f1 34-35,39-40
+  s_da3c7af58180e4::t_7a7ef62e2da8af 31-32
+  s_da3c7af58180e4::t_2c8bfff68317b8 442
+  s_da3c7af58180e4::t_2f3b7299574d9a 10-11,47,50,66,82,133-143,167-168,228-236,413
+  s_da3c7af58180e4::t_92a29e19af4bf0 42,202,237-249,254,269,275,290,383,397,407
+  s_da3c7af58180e4::t_30d7c1624085e8 9,33,36-38,41
+docs/en/design-principles.md
+  s_da3c7af58180e4::t_d72954c1fc0d4e 22,373,375-382,384,390,392
+README.md
+  s_da3c7af58180e4::t_984dd80c48972e 38-44,74-75,82
+.Knowledge/matchers/m-flow2spec-presentations.json
+  s_da3c7af58180e4::t_c026fd07d93a65 16-22
+  s_da3c7af58180e4::t_0355a64fba03bc 13-15
+packages/core/templates/zh-CN/skills/f2s-doc-polish/SKILL.md
+  s_da3c7af58180e4::t_bb3060a00c81bd 22,26,34-36,40-44,46-48,50-56,58,60,66-67,69-71,75-81,83,92,95,114-116
+  s_da3c7af58180e4::t_32fbddd5f6d4cd 1-2,4-5,7,9-11,15-21,23,27-28,30,72,74,82,91,93,98-100,102-104,106-109,113,117,119-121
+  s_da3c7af58180e4::t_26656b7a507dff 3,6,8,12-14,31-33,38,45,49,61,63-64,68,85,87-90,94,97,105,110-112,118,122-125
+  s_da3c7af58180e4::t_de612d9d5dd491 24-25,29,37,39,57,59,62,65,73,84,86,96,101
+packages/core/templates/zh-CN/rules/f2s-intent-routing.md
+  s_da3c7af58180e4::t_30d7c1624085e8 48,52
+README.en.md
+  s_da3c7af58180e4::t_984dd80c48972e 38-44,74-75,82
+docs/en/upgrade-guide.md
+  s_da3c7af58180e4::t_8903a4d76ea26d 11-22,42,117
+docs/使用说明.md
+  s_da3c7af58180e4::t_511fd358429313 7-8,10-11,14-17,36,48-60,63-64,79-80,83,194
+.Knowledge/topics/f2s-flow2spec-presentations.md
+  s_da3c7af58180e4::t_152513caddb979 3-4,27
+docs/en/usage-guide.md
+  s_da3c7af58180e4::t_511fd358429313 7-8,10-11,14-17,36,48-60,63-64,79-80,103,163
+packages/core/templates/zh-CN/rules/f2s-flow2spec-unified-entry.md
+  s_da3c7af58180e4::t_30d7c1624085e8 52,88
+packages/core/templates/en-US/rules/f2s-intent-routing.md
+  s_da3c7af58180e4::t_30d7c1624085e8 48,52
+docs/en/Flow2Spec-Introduction.md
+  s_da3c7af58180e4::t_a16f11e24fadb9 11-12,14-25,28-30,32-33,41,43,49,51-55,63,85,89,97,105,107,109,111,113-133,137,151-152,155,160,163-168,170,173,189,193-195,199-200,205,207-209,214-237,241,245-246,249-253,257-259,268-272,286-302,304,308,310,321-328,331-335,338-339,342,355-356,359-375
+  s_da3c7af58180e4::t_a9788ee7c2f611 39,187,315,329-330
+packages/core/package.json
+  s_da3c7af58180e4::t_d7dcfddc839a0b 3
+  s_da3c7af58180e4::t_e9c2f1de2d9ddc 4
+docs/体系与原理.md
+  s_da3c7af58180e4::t_d72954c1fc0d4e 41,47-58,114
+docs/README.md
+  s_da3c7af58180e4::t_984dd80c48972e 11
+packages/core/templates/zh-CN/knowledge/manifest-routing.json
+  s_da3c7af58180e4::t_e9c2f1de2d9ddc 2
+docs/Flow2Spec基础介绍.md
+  s_da3c7af58180e4::t_67a2c32a7db326 11,39-41,107,187,313,328-329,358-359
+  s_da3c7af58180e4::t_972fc464a22706 12,14-19,23,25,33-35,43-44,46-49,51,53,55,63,85,97,105,111-129,131,133,151-152,155,159-160,163-168,170,173,189,193-194,199-200,207-209,214-237,245-246,249-253,257-258,268-272,286,290-302,306,308,310,319-326,330-333,336-337,340,353-354,357,360-373
+docs/目录与路径约定.md
+  s_da3c7af58180e4::t_8903a4d76ea26d 29-31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.57-trip",
+  "base_commit_sha": "a71e5721b1bcb346115652c3da2a9c7f4561b0bf",
+  "prompts": {},
+  "sessions": {
+    "s_da3c7af58180e4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2babd-4213-7742-ad21-38eee2e804e8",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "兰涛 <550947002@qq.com>"
+    }
+  }
+}
