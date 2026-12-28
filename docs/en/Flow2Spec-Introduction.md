@@ -4,72 +4,57 @@
 
 [Product deck (EN)](https://double-coding-lab.github.io/Flow2Spec/presentations/flow2spec-intro-public-en/) · [产品演示 PPT (中文)](https://double-coding-lab.github.io/Flow2Spec/presentations/flow2spec-intro-public/)
 
-Flow2Spec helps teams use AI to maintain and share project knowledge. As you work, the agent looks up the requirements, architecture notes and business rules relevant to your question. Once a code change passes verification, it automatically updates the summaries locally. **Commit those summaries alongside the code in Git and teammates can check what changed, when the rule applies and where to verify it.**
+**Flow2Spec is a project knowledge management framework for AI coding tools.**
 
-Imagine you work on an online store. A tester asks about a refund.
+In Codex, Claude Code, Cursor or DeepSeek Harness, the AI Agent reads code, makes changes and runs tests. Flow2Spec provides a shared knowledge base and the rules and skills the AI Agent uses to consult and maintain it.
 
-> The order hasn’t shipped and the refund is exactly ¥200. Does today’s build still send it for manual review?
-
-The handbook that support uses says every refund needs manual review. Today the developers added an exception. Refunds of up to ¥200 qualify for automatic approval if the order hasn’t shipped.
-
-The new build approves this refund automatically. Was that build running in production when the customer filed the request?
+**Once a code change passes verification, the AI Agent automatically updates the project knowledge base.** Commit and push those updates with the code, and your teammates get the latest notes when they pull the changes.
 
 <p><img src="../images/flow2spec-intro-cover-en.jpg" width="1451" height="1084" loading="eager" alt="A project knowledge graph connects API contracts, business rules and development conventions." style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /></p>
 
-## 1. Who keeps project knowledge up to date?
+<a id="1-who-keeps-project-knowledge-up-to-date"></a>
 
-Before making the change, the developer can ask the agent, “Which module reviews refunds? Where does it get the shipping status?” The agent looks up the relevant architecture notes, business rules and design decisions, then checks the implementation. The developer can start with the review conditions and the callers they affect.
+## I. Introduction
 
-The developer tests three refunds. Once the tests pass, the agent updates the refund summary in the same session, records the conditions and exceptions, and points to the implementation and tests. There’s no need to request a separate sync.
+When you introduce an AI Agent to an existing project, you might start with an `AGENTS.md` or `CLAUDE.md` file. It can explain the directory structure, how to run tests and which APIs must stay backward compatible. As the collection grows, you might publish a documentation site and add full-text or vector search.
 
-| Order status | Refund amount | Expected result in the new version |
-| --- | --- | --- |
-| Unshipped | ¥200 | Automatic approval. The limit includes ¥200. |
-| Unshipped | ¥201 | Manual review |
-| Shipped | ¥100 | Manual review. Shipped orders don’t qualify at any amount. |
+When the code changes, who updates the notes? By the time a teammate spots an outdated page, someone may have to retrace the original decision and work out which parts of the project it affected. We designed Flow2Spec to update the notes while the developer still has the evidence at hand.
 
-The developer puts the summary, code and tests in one Git commit so reviewers can compare them. Once the tester checks out the updated branch and asks about the ¥200 refund, the agent can point to both conditions and the test that covers the exact limit.
+Suppose you use Codex to add refund tracking to your store. Once the tests pass, Codex records how to check a refund’s status. You don’t need to request a separate sync.
 
-**If production still runs the old version, manual review is expected.** The on-call engineer checks the deployment record for the time of the request, then compares the logs with the rules for that version. That tells them whether to check the rollout or investigate the review logic.
+A teammate who uses Claude Code with Flow2Spec can pull the changes and ask, “Where can I check a refund?” Claude Code can use the shared notes to point them to “Track refund” on the order details page.
 
 <p><img src="../images/flow2spec-intro-01-preface-en.jpg" width="1448" height="1086" loading="lazy" alt="Project instructions, documentation and search provide context. Keeping those sources current requires a maintenance process." style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /></p>
 
 ### Why update the summary after verification?
 
-The developer who just made the change knows why it was needed and has tests showing which cases still follow the old rule. Months later, that developer may have moved to another team. Reconstructing the decision from chat history can take longer than recording it when the tests pass.
-
-Your assistant may remember every detail of last week’s discussion. How does it find out that a colleague changed the policy this morning? Flow2Spec stores the summary in the project repository. The update starts on your colleague’s machine. Once they push the commit and you check it out, both assistants can consult the same revision.
+The developer has the code and test results at hand and can check the notes in the same review. Anyone who takes over later can trace the change and its supporting evidence through Git.
 
 <a id="2-why-project-memory-goes-stale"></a>
 
-## 2. Where to look for requirements, designs and current rules
+<a id="2-where-to-look-for-requirements-designs-and-current-rules"></a>
 
-When you introduce a coding agent to an existing project, you might start with an `AGENTS.md` or `CLAUDE.md` file. It can explain the directory structure, how to run tests and which APIs must stay backward compatible. As the collection grows, you might publish a documentation site and add full-text or vector search.
+## II. Why memory alone isn’t enough
 
-A discussion can explain what the team considered. Some proposals were dropped. Others apply only to another module. Reading the entire thread makes it easy to miss a condition like “unshipped.” Flow2Spec organizes the material by the questions it can answer.
+An AI Agent can remember a discussion accurately and still miss a change a teammate made later.
 
-| Question | Where to look |
-| --- | --- |
-| Why did the product team choose ¥200? What alternatives did they consider? | Check the requirements and design records. If the rationale is missing, ask the person who made the decision. |
-| Which modules would a developer need to check before adding partial refunds? | Follow the architecture notes and module dependencies to the review entry point, order status and payment API. |
-| Which conditions should a tester expect in this build? | Read the topic summary in `.Knowledge/topics/` and follow its references to the code and boundary tests. |
-| Why did a particular refund go to manual review in production? | Identify the deployed version and compare its rules with the order status and logs at the time of the request. |
+Last week, customers checked refund progress under “Order details.” This week, a teammate moved it to “After-sales support.” A search turns up both discussions. To give the right directions, support needs to know which version the customer is using.
+
+Once the change passes verification, the AI Agent updates the refund tracking instructions to point to “After-sales support” and references the code and tests. The team commits the notes with the code in Git. Support can look up the new location or retrieve the instructions for an earlier release.
 
 <p><img src="../images/flow2spec-intro-02-memory-en.jpg" width="1451" height="1084" loading="lazy" alt="Loading unrelated rules can crowd out the constraints that matter for the task." style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /></p>
 
-### Using shared knowledge outside software development
+<a id="3-how-development-builds-a-project-knowledge-graph"></a>
 
-Teams that share documents through Git can maintain procedures by topic too. A support team revising its refund policy could record the effective date, channels covered, exceptions and approval record together. A new colleague handling a request filed last month could use the filing date to find the policy in effect at the time.
+## III. How Flow2Spec builds a knowledge graph during development
 
-Flow2Spec’s automatic updates currently focus on software development. When support procedures, operations manuals or project decisions change, the owner needs to confirm where the change applies and explicitly request a knowledge update. Ordinary questions and copy edits leave the knowledge base unchanged.
+A project knowledge graph can start with a single module. The first time the team changes order exports, it records the export rules. When the team discovers that reconciliation uses the same scheduler, it links both modules to the scheduler.
 
-## 3. How development builds a project knowledge graph
-
-Order exports, job scheduling and permissions can each have their own **topic**. A topic is a summary you can maintain independently. It might describe an API contract, a set of business rules or the responsibilities of a module. Matching conditions tell the agent where to start. Dependencies tell it which other rules to read.
+A **topic** is a summary you can maintain independently. It might describe an API contract, a set of business rules or the responsibilities of a module. Matching conditions tell the AI Agent where to start. Dependencies tell it which other rules to read.
 
 <p><img src="../images/flow2spec-intro-03-knowledge-graph-en.jpg" width="1451" height="1084" loading="lazy" alt="Initial setup creates the structure. Imports and verified changes populate the topics." style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /></p>
 
-`flow2spec init` installs client rules and skills and creates missing knowledge base files. It does not infer every business rule in the repository. You can import existing modules as needed and let the agent maintain their topics during development.
+`flow2spec init` installs client rules and skills and creates missing knowledge base files. It does not infer every business rule in the repository. You can import existing modules as needed and let the AI Agent maintain their topics during development.
 
 When taking over a project, you can draft an architecture overview with `/f2s-doc-arch`, review and structure it with `/f2s-doc-final` and build topics with `/f2s-kb-build`. If you only maintain the orders module, you can start with `/f2s-kb-add <path>`.
 
@@ -79,7 +64,7 @@ An order export used to retry every failure up to five times. The on-call engine
 
 > Retry an order export at most three times after a network timeout. Fail immediately on permission errors. Leave other background jobs unchanged.
 
-Suppose order exports and reconciliation jobs share a scheduler. Changing its default could make every export test pass while also changing reconciliation behavior. The agent needs to identify which caller supplies the retry limit and add a regression check for reconciliation.
+Suppose order exports and reconciliation jobs share a scheduler. Changing its default could make every export test pass while also changing reconciliation behavior. The AI Agent needs to identify which caller supplies the retry limit and add a regression check for reconciliation.
 
 | Test case | Expected behavior |
 | --- | --- |
@@ -99,7 +84,7 @@ This limit applies only to exports. Reconciliation keeps its existing settings.
 
 After checking out the change, a teammate notices four attempts for one export in the logs. **The initial attempt doesn’t count as a retry.** If the first three attempts timed out, the fourth was expected. If the first failed with a permission error, even a second attempt was a bug.
 
-| When | How the agent uses the rule |
+| When | How the AI Agent uses the rule |
 | --- | --- |
 | The change passes its tests | Record the affected jobs, limit and exceptions in the export topic. Update the index if needed. |
 | You commit through Flow2Spec | Compare file fingerprints and check whether edits since the last review affect the rule. |
@@ -107,15 +92,21 @@ After checking out the change, a teammate notices four attempts for one export i
 
 ### What changes after verification
 
-The agent compares the code and test results with existing topics. In the export example, it records the new limit and exceptions. If a change only moves a constant, the behavior stays the same, but a topic may still point to the old file.
+The AI Agent compares the code and test results with existing topics. In the export example, it records the new limit and exceptions. If a change only moves a constant, the behavior stays the same, but a topic may still point to the old file.
 
-When a topic needs an update, the agent prepares a structured change in `kb-delta.json`, checks the topic revision, applies the change, updates the index and match terms as needed, then validates the knowledge base. It skips facts already covered. Ordinary questions, planning, documentation-only work and unverified implementations do not trigger automatic writes.
+When a topic needs an update, the AI Agent prepares a structured change in `kb-delta.json`, checks the topic revision, applies the change, updates the index and match terms as needed, then validates the knowledge base. It skips facts already covered. Ordinary questions, planning, documentation-only work and unverified implementations do not trigger automatic writes.
 
-While changing exports, the team established which errors qualify for a retry and discovered that reconciliation uses the same scheduler. Recording that dependency on both topics gives reviewers two specific jobs to regression-test the next time the scheduler changes. The **project knowledge graph** grows as the team records what it learns while developing and debugging features.
+The next time the scheduler changes, reviewers can follow those dependencies to identify two jobs for regression testing, order exports and reconciliation.
 
 Switching branches brings back the corresponding topics and code. To find out when permission errors stopped triggering retries, follow the topic’s Git history to the change and its tests.
 
-## 4. How the agent finds the right topic
+<a id="4-how-the-agent-finds-the-right-topic"></a>
+
+<a id="4-how-the-ai-agent-finds-the-right-topic"></a>
+
+## IV. The knowledge base interface and routing protocol
+
+The routing protocol tells the AI Agent how to get from a request to the relevant project knowledge. The manifest lists candidate topics, matchers specify when they apply, and topic summaries describe the rules and where to verify them.
 
 “Will an order export retry after a timeout?” The repository may also have topics on payment callback retries, report exports and connection pool timeouts. Order exports and payment callbacks both mention retries, but each may handle different errors.
 
@@ -131,17 +122,23 @@ Switching branches brings back the corresponding topics and code. To find out wh
   req-docs/               Requirements and technical designs
 ```
 
-The agent reads `manifest-routing.json` and follows `matcherPath` to the relevant matcher. A route might require both “order” and “export” so that “timeout” alone cannot select a payment callback rule.
+The AI Agent reads `manifest-routing.json` and follows `matcherPath` to the relevant matcher. A route might require both “order” and “export” so that “timeout” alone cannot select a payment callback rule.
 
 `includeAny` requires at least one match. `includeAll` requires every listed phrase. An exact task name can bypass those inclusion requirements. A match on any `excludeAny` phrase or all `excludeAll` phrases still rules out the candidate.
 
-The agent uses the `summary` in the manifest to narrow the search, then reads the matching conditions in the corresponding file. People can browse `index.md`. The agent follows the paths in the manifest. To add an alias for a module, edit its matcher. The topic still owns the business rule.
+The AI Agent uses the `summary` in the manifest to narrow the search, then reads the matching conditions in the corresponding file. People can browse `index.md`. It follows the paths in the manifest. To add an alias for a module, edit its matcher. The topic still owns the business rule.
 
-## 5. How much does the agent need to read?
+<a id="5-how-much-does-the-agent-need-to-read"></a>
+
+<a id="5-how-much-does-the-ai-agent-need-to-read"></a>
+
+## V. Progressive retrieval
+
+The AI Agent starts with the relevant topic and its prerequisites. If the summaries answer the question, it can stop there. When a key detail is missing, it consults the full documents, code and tests as needed.
 
 <p><img src="../images/flow2spec-intro-05-progressive-reading-en.jpg" width="1451" height="1084" loading="lazy" alt="Match the task, load prerequisites, check for gaps, then act or ask for clarification." style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /></p>
 
-“How long do we wait before the third retry?” The order export topic is a good place to start, but a limit of three retries tells us nothing about the delay. The agent follows four steps, `match → expand → verify → act`.
+“How long do we wait before the third retry?” The order export topic is a good place to start, but a limit of three retries tells us nothing about the delay. The AI Agent follows four steps, `match → expand → verify → act`.
 
 | Step | How it applies to the delay |
 | --- | --- |
@@ -161,9 +158,22 @@ flowchart TD
   F -->|No| G["Explain the gap and ask for clarification"]
 ```
 
-The agent searches across other matchers only when no route matches, the candidates are too close to distinguish, key context is missing or the user asks for an exhaustive check.
+The AI Agent searches across other matchers only when no route matches, the candidates are too close to distinguish, key context is missing or the user asks for an exhaustive check.
 
-## 6. Which rules does a feature depend on?
+### Which sources answer which questions?
+
+The reason behind a design decision and the behavior of a live system call for different evidence. Consider the questions a team might ask about refunds.
+
+| Question | Where to look |
+| --- | --- |
+| Why did the product team put refund tracking on the order details page? What alternatives did they consider? | Check the requirements and design records. If the rationale is missing, ask the person who made the decision. |
+| Which modules would a developer need to check before adding partial refunds? | Follow the architecture notes and module dependencies to the review entry point, order status and payment API. |
+| Which conditions should a tester expect in this build? | Read the topic summary in `.Knowledge/topics/` and follow its references to the code and boundary tests. |
+| Why did a particular refund go to manual review in production? | Identify the deployed version and compare its rules with the order status and logs at the time of the request. |
+
+<a id="6-which-rules-does-a-feature-depend-on"></a>
+
+## VI. When a feature depends on several rules
 
 The export code determines which errors qualify for a retry. The scheduler defines how it counts attempts. The permissions module identifies access errors. Copying all three rules into the export document would leave several copies to update whenever the scheduler changes.
 
@@ -185,27 +195,31 @@ Development tasks have prerequisites too. Before changing a setting, check what 
 
 Skip the scheduler contract and you might set `maxAttempts` to `3`, costing the user one retry. Declare a dependency when a rule affects a parameter, a permission check or the order of operations. A link is enough for background reading.
 
-## 7. How to spot an incorrect rule
+<a id="7-how-to-spot-an-incorrect-rule"></a>
+
+## VII. Checking the accuracy of the knowledge base
 
 `flow2spec kb check` validates routing, topic metadata and revisions. A topic that mistakenly says “four retries” can still pass a structural check. Catching that error requires comparing the wording with the implementation and boundary tests.
 
 <p><img src="../images/flow2spec-intro-07-knowledge-validation-en.jpg" width="1451" height="1084" loading="lazy" alt="When a summary is incomplete, check the source and flag any missing facts." style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /></p>
 
-Suppose a scheduler test reveals the delay before the third retry. Before answering, the agent checks what the topic says about that delay.
+Suppose a scheduler test reveals the delay before the third retry. Before answering, the AI Agent checks what the topic says about that delay.
 
-| What the agent finds | What it reports in a read-only answer |
+| What the AI Agent finds | What it reports in a read-only answer |
 | --- | --- |
 | The topic covers the delay and its scope | Point to the topic and explain how the test confirms it. |
 | The topic covers only the retry count, or the module has no topic | Answer the question and identify the missing condition or rule. |
 | The summary conflicts with the current implementation | Describe the discrepancy, name the branch, cite the evidence and flag any open questions. |
 
-Ordinary questions are read-only. After checking code, the agent must point to the passage that supports its answer or explain what’s missing. To save a verified finding, run `/f2s-kb-distill`. The agent decides whether to extend an existing topic or create one.
+Ordinary questions are read-only. After checking code, the AI Agent must point to the passage that supports its answer or explain what’s missing. To save a verified finding, run `/f2s-kb-distill`. It decides whether to extend an existing topic or create one.
 
 “Callers can override the default delay” is worth keeping. The local variable and line number that helped you find it can stay in the answer.
 
-## 8. Is the user asking a question or requesting a change?
+<a id="8-is-the-user-asking-a-question-or-requesting-a-change"></a>
 
-“Why did this retry?” and “Fix the retry bug” concern the same job. Only the second request authorizes an edit. With `intentRecognition` enabled, the agent uses the request to choose how to proceed.
+## VIII. Recognizing user intent
+
+“Why did this retry?” and “Fix the retry bug” concern the same job. Only the second request authorizes an edit. With `intentRecognition` enabled, the AI Agent uses the request to choose how to proceed.
 
 | Request | Response |
 | --- | --- |
@@ -217,9 +231,13 @@ Ordinary questions are read-only. After checking code, the agent must point to t
 
 <p><img src="../images/flow2spec-intro-08-intent-recognition-en.jpg" width="1451" height="1084" loading="lazy" alt="A question, a request for clarification and an instruction to change code lead to different actions." style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /></p>
 
-New projects enable `intentRecognition` by default. The agent starts development automatically only when the request for a feature or fix is clear. Naming a skill takes precedence over automatic selection and still works when intent recognition is off. Automatic sync after a verified code change runs independently.
+New projects enable `intentRecognition` by default. The AI Agent starts development automatically only when the request for a feature or fix is clear. Naming a skill takes precedence over automatic selection and still works when intent recognition is off. Automatic sync after a verified code change runs independently.
 
-## 9. From a request to a commit
+<a id="9-from-a-request-to-a-commit"></a>
+
+## IX. A complete development workflow
+
+Suppose the team has agreed to retry order exports after a network timeout. It still needs to decide how far the change should extend, implement and test it, and commit the new retry policy with the code.
 
 Adding a retry policy to every background job raises a separate question. Which jobs can safely run twice, and which need protection against duplicate writes? Use `/f2s-req-tech` to record those decisions in `req-docs/` before implementation. The material in `stock-docs/` describes the existing system and serves as background.
 
@@ -227,7 +245,7 @@ The change determines what the design needs to cover. For a note next to the exp
 
 <p><img src="../images/flow2spec-intro-09-dev-loop-en.jpg" width="1451" height="1084" loading="lazy" alt="A larger change can involve clarification, design, implementation, verification, knowledge updates and a commit." style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /></p>
 
-The `f2s-kb-sync` step in the illustration represents knowledge updates. The agent handles this automatically after verifying code changes. You can still invoke `/f2s-kb-sync` to backfill several existing features at once.
+The `f2s-kb-sync` step in the illustration represents knowledge updates. The AI Agent handles this automatically after verifying code changes. You can still invoke `/f2s-kb-sync` to backfill several existing features at once.
 
 ```mermaid
 flowchart TD
@@ -250,46 +268,50 @@ By default, `/f2s-req-clarify` proceeds to a technical design once the key quest
 
 ### What happens at commit time
 
-Suppose the agent has checked the export code and its tests. You then edit one test file. When you use `/f2s-git-commit`, the agent first compares local file fingerprints. To inspect the same classification, run this command with your project’s paths.
+Suppose the AI Agent has checked the export code and its tests. You then edit one test file. When you use `/f2s-git-commit`, it first compares local file fingerprints. To inspect the same classification, run this command with your project’s paths.
 
 ```bash
 flow2spec kb pending --json -- src/export.ts tests/export.test.ts
 ```
 
-| Result | Example path | What the agent does |
+| Result | Example path | What the AI Agent does |
 | --- | --- | --- |
 | `covered` | `src/export.ts` | Reuses the previous check |
 | `pending` | `tests/export.test.ts` | Checks whether the new assertions change the scope of the rule |
 
 A renamed variable may only require recording a new fingerprint after review. An assertion that allows retries on permission errors calls for investigating the discrepancy.
 
-Fingerprints live in the current worktree’s Git metadata. A restored or switched knowledge base, a missing cache or a file changed during verification can require a fresh comparison. For staged-only commits, both the check and the recording step use `--staged`. If all fingerprints match and the current developer has no pending delta, the agent skips a full content review. Running `git commit` directly does not invoke the skill.
+Fingerprints live in the current worktree’s Git metadata. A restored or switched knowledge base, a missing cache or a file changed during verification can require a fresh comparison. For staged-only commits, both the check and the recording step use `--staged`. If all fingerprints match and the current developer has no pending delta, the AI Agent skips a full content review. Running `git commit` directly does not invoke the skill.
 
 The commit skill also checks the diff, conflict markers and the staged files. If you’re committing the export fix while a report change is still in progress, check that only the files for the fix are included.
 
 <a id="10-picking-up-work-in-a-new-session"></a>
 
-## 10. Personal task progress and shared project knowledge
+<a id="10-personal-task-progress-and-shared-project-knowledge"></a>
 
-You’ve changed the export settings and still need to test a permission error. That reminder belongs on your checklist in `.task/` so you can resume in another session. Once the test confirms that the job stops immediately on a permission error, the agent records that behavior in `.Knowledge/` for the team.
+## X. Tracking and verifying work during development
+
+You’ve changed the export settings and still need to test a permission error. That reminder belongs on your checklist in `.task/` so you can resume in another session. Once the test confirms that the job stops immediately on a permission error, the AI Agent records that behavior in `.Knowledge/` for the team.
 
 <p><img src="../images/flow2spec-intro-10-dev-closure-en.jpg" width="1451" height="1084" loading="lazy" alt="A checklist preserves unfinished steps across sessions, while version checks protect shared changes." style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /></p>
 
-`changeTracking` controls task tracking per workflow. New projects enable `feat` and `implement` and disable `fix` by default. When tracking is enabled, the agent creates or resumes a checklist in the current task directory and archives it on completion. `/f2s-req-plan` always creates a checklist.
+`changeTracking` controls task tracking per workflow. New projects enable `feat` and `implement` and disable `fix` by default. When tracking is enabled, the AI Agent creates or resumes a checklist in the current task directory and archives it on completion. `/f2s-req-plan` always creates a checklist.
 
-In the task directory, `task.md` tracks progress, `context.md` points to relevant files and evidence, and `user-todos.md` lists what still needs human attention. When you say “Resume the order export change and test permission errors first,” the agent can find your checklist in your task index.
+In the task directory, `task.md` tracks progress, `context.md` points to relevant files and evidence, and `user-todos.md` lists what still needs human attention. When you say “Resume the order export change and test permission errors first,” the AI Agent can find your checklist in your task index.
 
 To resume on a different computer, both machines must resolve the same `developerId`. With `collaboration.syncActiveTasks` enabled by default, commit the active task files and get the commit on the second machine. Archives in `completed/` stay local. If a task is missing, run `flow2spec doctor` to inspect the identity source and `TASK_ROOT`.
 
 ### Who verifies the work?
 
-In `flow2spec.config.json`, `subAgent` allows skills that support delegation to split up independent work. For example, one agent could check how the scheduler counts attempts while another checks the arguments the export module passes. With `switchAgentVerification` enabled, a different agent verifies the work only when the skill explicitly calls for it and the work was actually delegated. Otherwise, the agent that made the change checks it.
+In `flow2spec.config.json`, `subAgent` allows skills that support delegation to split up independent work. For example, one AI Agent could check how the scheduler counts attempts while another checks the arguments the export module passes. With `switchAgentVerification` enabled, a different AI Agent verifies the work only when the skill explicitly calls for it and the work was actually delegated. Otherwise, the original AI Agent checks its own work.
 
-## 11. When two people edit the same rule
+<a id="11-when-two-people-edit-the-same-rule"></a>
+
+## XI. Two developers, one knowledge base
 
 Alice changes the export retry limit. Bob documents permission errors. Their task directories are separate, but they are editing the same export topic.
 
-By default, `.task/<developerId>/` keeps each developer’s tasks separate. Even if both checklists are in Git, Alice’s agent searches only her `TASK_ROOT` for work to resume. The two developers share the project knowledge in `.Knowledge/` through Git.
+By default, `.task/<developerId>/` keeps each developer’s tasks separate. Even if both checklists are in Git, Alice’s AI Agent searches only her `TASK_ROOT` for work to resume. The two developers share the project knowledge in `.Knowledge/` through Git.
 
 <p><img src="../images/flow2spec-intro-11-team-collaboration-en.jpg" width="1448" height="1086" loading="lazy" alt="Alice and Bob keep separate task directories and check revisions when updating a shared topic." style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /></p>
 
@@ -302,7 +324,11 @@ The revision check uses the topic on local disk. Two developers on separate bran
 
 Changes to different topics can be applied independently. If both developers edit the same topic, even in separate paragraphs, Bob needs to review Alice’s changes first. Simply changing the base revision from 7 to 8 could undo her correction to the retry limit.
 
-## 12. Finding documents and maintaining rules
+<a id="12-finding-documents-and-maintaining-rules"></a>
+
+## XII. How Flow2Spec differs from a conventional knowledge base
+
+Flow2Spec makes maintaining project knowledge part of development. The AI Agent reads the rules before editing code, updates the affected topics after verification and checks for omissions when you commit through Flow2Spec.
 
 A colleague investigating an export failure finds two designs. One allows five retries, the other three. Both were correct at some point. To interpret a log entry, the colleague still needs the commit deployed at the time and the errors that qualified for a retry in that version.
 
@@ -316,9 +342,11 @@ A colleague investigating an export failure finds two designs. One allows five r
 
 The approaches can coexist. A team might use full-text or vector search to find an older design, then consult topics and tests on the current branch to check what shipped. Flow2Spec routes tasks using JSON and Markdown in the repository. It requires no vector database.
 
-The earlier design can still explain why the team chose five retries. If you confirm a bug in the current version and request a fix, the agent follows the project instructions, reads `flow2spec.config.json` and runs the appropriate `f2s-*` skill. Outstanding checks stay in `.task/`. Verified behavior goes into `.Knowledge/`. A reviewer can see which rule the fix changed and which test demonstrates it in the same commit.
+The earlier design can still explain why the team chose five retries. If you confirm a bug in the current version and request a fix, the AI Agent follows the project instructions, reads `flow2spec.config.json` and runs the appropriate `f2s-*` skill. Outstanding checks stay in `.task/`. Verified behavior goes into `.Knowledge/`. A reviewer can see which rule the fix changed and which test demonstrates it in the same commit.
 
-## 13. Common questions
+<a id="13-common-questions"></a>
+
+## XIII. Common questions
 
 <p><img src="../images/flow2spec-intro-12-faq-en.jpg" width="1451" height="1084" loading="lazy" alt="Review which rules a topic covers, identify missing details and split large topics when necessary." style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /></p>
 
@@ -335,19 +363,19 @@ Dependencies give you a starting point. The actual change determines which topic
 
 Consider a prize draw. Changing how many entries each person gets can affect the fields for claimed and remaining entries, rewards for browsing or buying, duplicate claim restrictions, prize settings, the campaign switch and its start and end dates. A note saying “updated the draw API” won’t help the next developer explain why a customer still has one entry left.
 
-The agent checks the main topic and its dependencies against the implementation and tests, updates only what changed and reports the validation results. You can save findings from a conversation and check the diff again at commit time. Unrecorded dependencies can still slip through, so check callers of shared code during review and regression testing.
+The AI Agent checks the main topic and its dependencies against the implementation and tests, updates only what changed and reports the validation results. You can save findings from a conversation and check the diff again at commit time. Unrecorded dependencies can still slip through, so check callers of shared code during review and regression testing.
 
-### How does a new assistant know which rules to follow?
+### How does a new AI Agent know which rules to follow?
 
-Install the entry instructions and skills for each client. They can all share the same project knowledge. If you tell a new assistant “First help me decide which errors qualify for a retry,” it should stick to clarification. Finding an existing design in the repository doesn’t authorize implementation.
+Install the entry instructions and skills for each client. They can all share the same project knowledge. If you tell a new AI Agent “First help me decide which errors qualify for a retry,” it should stick to clarification. Finding an existing design in the repository doesn’t authorize implementation.
 
-The entry instructions define what to read first and what the agent must avoid. The agent consults the routing manifest and checks the configuration before running a skill. The skill specifies when to ask questions and when to write files.
+The entry instructions define what to read first and what the AI Agent must avoid. The AI Agent consults the routing manifest and checks the configuration before running a skill. The skill specifies when to ask questions and when to write files.
 
-The agent previews knowledge changes before applying them, checks the task list and acceptance criteria before archiving, and compares the diff with the rules before committing. After consulting code to answer a question, it cites the evidence and flags gaps. You decide whether to save the findings.
+The AI Agent previews knowledge changes before applying them, checks the task list and acceptance criteria before archiving, and compares the diff with the rules before committing. After consulting code to answer a question, it cites the evidence and flags gaps. You decide whether to save the findings.
 
 ### Do we need to document the whole repository first?
 
-Start with one frequently changed module. You could import order exports first and add a scheduler topic when you need to investigate retry delays. If the team needs a project-wide overview first, start with the architecture draft in section 3.
+Start with one frequently changed module. You could import order exports first and add a scheduler topic when you need to investigate retry delays. If the team needs a project-wide overview first, start with the architecture draft in section III.
 
 ### What if a topic gets too long?
 
@@ -362,7 +390,7 @@ A campaign module might span tens of thousands of lines. Split its topics by res
 | Fields for claimed and remaining entries | `campaign-data.md` | `campaign-data-model-final.md` |
 | External dependencies such as the prize service | `campaign-integrations.md` | `campaign-integrations-final.md` |
 
-For “Why can’t I claim an entry?” the agent checks the campaign scope, then the task states and claim conditions. For “Which field stores the remaining entries?” it turns to the data model. Separate matchers keep the word “campaign” from pulling in all four reference documents.
+For “Why can’t I claim an entry?” the AI Agent checks the campaign scope, then the task states and claim conditions. For “Which field stores the remaining entries?” it turns to the data model. Separate matchers keep the word “campaign” from pulling in all four reference documents.
 
 ### Where do I start if a module has no topic?
 
@@ -374,13 +402,23 @@ The startup check compares Core and template versions separately. If only Core c
 
 A normal `flow2spec init` fills in missing templates and directories. If `projectRev` and `pkgRev` differ, follow the [upgrade guide](./upgrade-guide.md) and run `f2s-kb-upgrade`. Omit `--reset-knowledge` to preserve existing content. That flag overwrites template-managed knowledge files.
 
-## 14. Try it in your project
+<a id="14-try-it-in-your-project"></a>
+
+## XIV. When to use Flow2Spec and how to get started
 
 Choose a rule that changes often and that several people need to look up. For instance, developers and testers might each keep a copy of the refund policy and have to reconcile them before every release. That’s a good place to try a shared summary.
 
 Topics are most useful for long-lived projects with frequent handoffs. For a one-off script or a small personal project, such as a tool with fewer than 5,000 lines and a handful of conventions, a README may be enough.
 
 <p><img src="../images/flow2spec-intro-13-quick-start-en.jpg" width="1448" height="1086" loading="lazy" alt="Try a single module with recurring questions or frequent handoffs." style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /></p>
+
+### Using shared knowledge outside software development
+
+Teams that share documents through Git can maintain procedures by topic too. A support team revising its refund policy could record the effective date, channels covered, exceptions and approval record together. A new colleague handling a request filed last month could use the filing date to find the policy in effect at the time.
+
+Flow2Spec’s automatic updates currently focus on software development. When support procedures, operations manuals or project decisions change, the owner needs to confirm where the change applies and explicitly request a knowledge update. Ordinary questions and copy edits leave the knowledge base unchanged.
+
+### Quick start
 
 Run these commands at the project root.
 
@@ -391,18 +429,15 @@ flow2spec init
 
 Choose a client when prompted. Templates default to Chinese. For English, run `flow2spec init --locale en-US`. You can use the same knowledge base when you add another client later.
 
-### Ask a teammate to check the same order
+### Try automatic sync
 
-1. Choose an existing module. Ask the agent for the current rule and its source. In the opening example, a ¥200 refund on an unshipped order originally needed manual review.
-2. Request a small, testable change, such as automatic approval for refunds up to ¥200 on unshipped orders. Once the tests pass, compare the code, tests and `.Knowledge/` in Git. Check that the summary covers both the amount and the shipping status.
-3. Commit the files together and push them to a shared branch. Ask a teammate to check out that commit and ask their own agent the same question. Then change just the order status to “shipped” and ask again.
-4. The ¥200 refund should qualify for automatic approval only while the order is unshipped. Compare the rules and tests each answer cites. If the answers differ, check the commit on each machine before investigating the summary and tests.
+Ask the AI Agent to make a small change. Once it passes verification, review the code and the changes to `.Knowledge/` in Git. Commit and push both together. Have a teammate pull the changes and ask their AI Agent what changed. If the answers differ, check that you’re both on the same commit, then compare the summary with the tests.
 
 ### Common skills
 
 When you’re getting started, try calling a skill by name. Once you know what it does, you can use everyday requests with `intentRecognition` enabled.
 
-| Goal | What to enter in your coding assistant |
+| Goal | What to enter for your AI Agent |
 | --- | --- |
 | Clarify scope and exceptions | `/f2s-req-clarify` |
 | Write a technical design from clear requirements | `/f2s-req-tech` |
@@ -413,10 +448,14 @@ When you’re getting started, try calling a skill by name. Once you know what i
 | Write a user guide or adjust a landing page layout while keeping the knowledge base read-only | `/f2s-doc-polish` |
 | Check changes, write a commit message and commit locally | `/f2s-git-commit` |
 
-You can run the same check with the order export in section 3. Once your teammate finds the three-retry limit, try two more questions.
+You can run the same check with the order export in section III. Once your teammate finds the three-retry limit, try two more questions.
 
-- **“What if the first attempt failed with a permission error?”** The job should stop immediately. If the agent suggests another attempt, check whether the topic spells out the exception.
-- **“What about reconciliation?”** The agent should consult the reconciliation settings. If it assumes the export limit applies, check the scope in the export topic and the matching conditions for both jobs.
+- **“What if the first attempt failed with a permission error?”** The job should stop immediately. If the AI Agent suggests another attempt, check whether the topic spells out the exception.
+- **“What about reconciliation?”** The AI Agent should consult the reconciliation settings. If it assumes the export limit applies, check the scope in the export topic and the matching conditions for both jobs.
+
+## Closing
+
+Reviewing project notes alongside the code gives teammates who missed the discussion a way to check what changed, when the new rule applies and which test verifies it.
 
 [Usage guide](./usage-guide.md) · [Command reference](./commands-reference.md) · [Architecture](./architecture.md)
 
