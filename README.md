@@ -4,7 +4,7 @@
   <strong>代码改完，知识库自动同步。</strong>
 </p>
 
-Flow2Spec 在仓库的 `.Knowledge/` 里维护项目规则。Agent 验证代码变更后，自动生成摘要并更新索引。
+Flow2Spec 为 AI 编程助手维护项目知识库 `.Knowledge/`。代码验证通过后，助手自动更新相关主题和索引。
 
 <p align="center">
   <a href="./README.en.md">English</a> ·
@@ -24,28 +24,27 @@ Flow2Spec 在仓库的 `.Knowledge/` 里维护项目规则。Agent 验证代码�
 
 ## 快速开始
 
+在项目根目录执行。
+
 ```bash
 npm install -g @double-coding/flow2spec
 flow2spec init
-
-# 免安装
-# npx @double-coding/flow2spec@latest init
-
-# DeepSeek Harness · https://github.com/double-coding-lab/Flow2Spec-DeepSeek-Harness
-# 未装插件时的项目级适配：
-flow2spec init dsh
 ```
 
-> 把订单导出的重试上限改为 3 次，补上边界测试。
+免安装可用 `npx @double-coding/flow2spec@latest init`。
+
+DeepSeek Harness 可使用[原生插件](https://github.com/double-coding-lab/Flow2Spec-DeepSeek-Harness)。未安装插件时执行 `flow2spec init dsh`。
+
+> **示例** 把订单导出的重试上限改为 3 次，补上边界测试。
 
 ## 核心能力
 
 | 场景 | 行为 |
 | --- | --- |
-| 开发 | 按需求加载主题和依赖。验证通过后，只更新受影响的知识。 |
-| 问答 | 读取最新摘要，普通问答不写入仓库。 |
+| 开发 | 按需求加载相关主题及其依赖。 |
+| 问答 | 读取最新摘要，不写入仓库。 |
 | 提交 | `/f2s-git-commit` 按文件指纹检查未同步的变更。 |
-| 协作 | 主题共享。开启 `collaboration.syncActiveTasks` 后，进行中的任务可跨设备续作。 |
+| 协作 | `collaboration.syncActiveTasks` 默认开启，可跨设备继续已提交的任务。 |
 
 ## 常用技能
 

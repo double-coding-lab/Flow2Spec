@@ -62,7 +62,7 @@ graph LR
 
 ### 3. Knowledge updates
 
-<p><img src="./images/process-1.png" alt="Skill maintenance loop" style="max-width:100%;" /></p>
+<p><img src="../images/process-1.png" alt="Skill maintenance loop" style="max-width:100%;" /></p>
 
 <details>
 <summary>Mermaid source</summary>
@@ -434,18 +434,16 @@ Session context itself is an information source  ·  no need for users to organi
 
 #### 5.1 How execution switches reach the Agent (multi-platform prompts)
 
-`flow2spec.config.json` determines **`subAgent` / `switchAgentVerification` / `changeTracking`**, but AI products **do not guarantee** that the file is automatically opened at session start. The design uses **multiple weak constraint layers** to reduce the probability of "running `f2s-*` without reading the config", while avoiding maintaining a verbose duplicate of `.codex/topics/f2s-config-check.md` in `.Knowledge`:
+A client may show only a summary at startup. Before running `f2s-*`, read `subAgent`, `switchAgentVerification` and `changeTracking` from `flow2spec.config.json`.
 
-| Mechanism | Design Intent |
+| Mechanism | Behavior |
 | --- | --- |
-| **Cursor `f2s-config-check.mdc`** | Rule-layer enforcement: "Read before skill body"; Cursor hooks are used for update checks only, not automatic config reads. |
-| **Claude `f2s-config-session` SessionStart** | Injects one config summary when the conversation starts, reducing the chance that the setting is forgotten. |
-| **Claude `f2s-config-inject` PreToolUse** | Only guards **`f2s-*` Skill** calls by reminding the agent that the first skill-body action must be Read; it no longer repeatedly injects the full config. |
-| **Codex `AGENTS.md` / `.codex/topics/f2s-config-check.md` + `f2s-config-session`** | One `SessionStart` configuration summary plus text-layer enforcement: "Read before skill body"; there is still no Claude-style `PreToolUse Skill` guard. |
-| **Codex `AGENTS.md` + `renderProjectConfigBlock`** | Top-level **Read** hard constraint + field-semantics table; current values only come from disk Read and the SessionStart summary. |
-| **Knowledge base `config-precheck` topic** | When routing hits, provides only **summary** and a pointer to the Codex full text, **not** a substitute for Read JSON. |
+| Cursor `f2s-config-check.mdc` | The rule requires a config read. The hook only checks for updates. |
+| Claude `f2s-config-session` / `f2s-config-inject` | `SessionStart` provides one summary. `PreToolUse` prompts for a config read only on `f2s-*` calls. |
+| Codex `AGENTS.md` / `.codex/topics/f2s-config-check.md` | `renderProjectConfigBlock` defines the fields. `f2s-config-session` supplies a `SessionStart` summary. Codex has no `PreToolUse Skill` reminder. |
+| `config-precheck` in `.Knowledge` | Stores a summary and a link to the Codex rule. |
 
-**Authority remains** the **Read** result of the project-root JSON; each layer is a prompt, not a second source of truth. For the complete operational table and paths, see **[Usage Guide § 1. `f2s-*` and `flow2spec.config.json`](./usage-guide.md)**.
+[Usage guide §1 · `flow2spec.config.json`](./usage-guide.md)
 
 #### 6. Skills don't restate unified entry rules, only reference them
 

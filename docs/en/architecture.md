@@ -23,9 +23,9 @@
 
 **L1 shard semantics**: a task rule qualifies when any `includeAny` phrase hits or all `includeAll` phrases hit (an exact task match exempts phrase requirements); the rule is vetoed when any `excludeAny` phrase hits or all `excludeAll` phrases hit, and **the veto takes precedence over an exact task match**.
 
-The pipeline `match → expand → verify → act` operates on L0–L2 (and L3 when needed). Topic-level dependencies are declared once and shared by all tasks.
+Tasks that use the same topic share its dependencies.
 
-`index.md` is human navigation only; it does not replace the machine-readable chain.
+Use `index.md` to check topic boundaries. Agents route tasks using the manifest.
 
 ## 3. Knowledge and execution
 
@@ -36,63 +36,56 @@ The pipeline `match → expand → verify → act` operates on L0–L2 (and L3 w
 
 ## 4. Progressive Reading
 
-The recommended unified order:
+1. Read `.Knowledge/manifest-routing.json`.
+2. Follow `manifest-routing.taskToTopicRules[].matcherPath` to the relevant `.Knowledge/matchers/<matcher>.json`.
+3. Read the matched topic and follow `topicDependencies`.
+4. If context is missing, check `.Knowledge/index.md` and the relevant `stock-docs` or `req-docs` files.
+5. Check the source for any remaining gaps. Ask for clarification if the scope is unclear.
 
-1. `.Knowledge/manifest-routing.json`
-2. `.Knowledge/matchers/<matcher>.json` (on demand: directly located by `manifest-routing.taskToTopicRules[].matcherPath`)
-3. `.Knowledge/index.md`
-4. The matched `stock-docs` / `req-docs` documents
-5. Source code drill-down when necessary
+The rules for `match → expand → verify → act` are in `f2s-flow2spec-unified-entry.mdc` or `f2s-flow2spec-unified-entry.md`. Older projects may use `main.md(c)`.
 
-After reading, execute the four-step pipeline `match -> expand -> verify -> act`: expand dependency topics after hitting the primary candidate, perform gap analysis, execute only when confidence is sufficient; clarify first when confidence is low.
-
-Simultaneously, loading behavior is governed by the config root entry points (Flow2Spec package rules: `f2s-flow2spec-unified-entry.mdc` / `f2s-flow2spec-unified-entry.md`; legacy business repos commonly use `main.md(c)`; and `AGENTS.md`).
-Codex does not read the `rules/` directory; execution constraints are carried through `.codex/AGENTS.md` + `skills/`.
+Codex starts with `AGENTS.md` at the repository root. `.codex/AGENTS.md` points to that file. Codex loads rules from `.codex/topics/` and skills from `skills/`, skipping `rules/`.
 
 ## 5. Workflows
 
-- Documentation curation chain: `f2s-doc-arch` -> `f2s-doc-final` -> `f2s-kb-build`
-- Implementation chain: `.Knowledge/req-docs/*.md` -> `implement-tech-design` -> code
-- Maintenance chain: `f2s-kb-fix` / `f2s-kb-feat` / `f2s-kb-sync` / `f2s-kb-merge`
-- Requirements planning chain: `f2s-req-plan` (planning + implementation, always creates task checklist)
-- Change tracking chain: `changeTracking.*` config -> `f2s-task` rules (automatic) -> `.task/` task checklist -> cross-session continuation
-- Package template/routing shape alignment with config root: `f2s-kb-upgrade` (**do not** equate running `flow2spec init` alone with "knowledge base upgrade"; for non-topic version updates the agent may directly run `flow2spec init` to complete the alignment)
-
-The documentation curation chain produces two document types:
+- Import documents with `f2s-doc-arch` → `f2s-doc-final` → `f2s-kb-build`.
+- Implement a spec in `.Knowledge/req-docs/*.md` with `implement-tech-design`.
+- Maintain topics with `f2s-kb-fix`, `f2s-kb-feat`, `f2s-kb-sync` or `f2s-kb-merge`.
+- `f2s-req-plan` always creates a checklist for planning and implementation.
+- `changeTracking.*` controls when `f2s-task` saves progress in `.task/` for later sessions.
+- Use `f2s-kb-upgrade` for template upgrades. If the update leaves topics unchanged, `flow2spec init` alone refreshes templates and routing.
 
 | | Draft (初稿) | Final (终稿) |
 |--|---|---|
-| Nature | Raw extraction from source files | Structured knowledge for AI/knowledge base consumption |
+| Purpose | Extracts from source files | Structured input for the knowledge base |
 | Structure | Source list, per-module summary, pending items | Core concepts, business rules, key flows, interfaces |
-| Perspective | "What I read" | "What the AI needs to know" |
-| Uncertain content | Retained, explicitly marked "pending" | Cleaned up or absorbed after confirmation |
+| Unverified details | Marked as pending | Omitted until confirmed |
 
 ## 6. Collaboration
 
-Flow2Spec assumes that a team shares one knowledge base. It applies opposite policies to two loops: **task state is separated; knowledge is merged**.
-
-- **Task loop**: `.task/` is partitioned by `<developerId>`. With `collaboration.syncActiveTasks=true` (default), only `completed/` stays out of Git while in-progress tasks can travel with the code for the same developer's cross-computer continuation; with `false`, the whole directory stays local.
-- **Knowledge loop**: `.Knowledge/` stays in Git. Topic-level integer `revision` values act as optimistic disk locks, while `kb-delta.json` carries structured changes into the shared knowledge base.
-
-Both policies follow the same rule: team facts belong in Git; personal execution state may travel for continuity, but it is not team truth.
+The team shares `.Knowledge/` through Git. Each topic has an integer `revision` to detect concurrent edits.
 
 ### 6.1 Task loop: a local TASK_ROOT per developer
 
-With collaboration enabled, each developer gets `.task/<developerId>/`. The task rule creates, resumes, and archives tasks only under the current `TASK_ROOT`; it must not scan another developer's `todo.json`. If collaboration is disabled or no identity is available, Flow2Spec retains the legacy `.task/` root.
+Agents only read and write tasks in the current `TASK_ROOT`.
 
-With `collaboration.syncActiveTasks=true`, `active/`, `todo.json`, and `kb-delta.json` can be committed with the code; `completed/` stays local. Both machines must resolve the same `developerId` (preferably the same `git config user.email`); `flow2spec doctor` prints the resolved source and `TASK_ROOT`. Team progress should still be read from PRs, commits, `.Knowledge/` diffs, and milestones, not from task files.
+- With `collaboration.syncActiveTasks=true` (default), `.gitignore` excludes only `.task/completed/` and `.task/*/completed/`. You can commit `active/`, `todo.json` and `kb-delta.json` with the code.
+- With `collaboration.syncActiveTasks=false`, all of `.task/` stays local.
+- With `collaboration.enabled: true` (default), tasks live in `.task/<developerId>/`. Flow2Spec checks `collaboration.developerId`, Git email and Git username in order. If none is available or collaboration is disabled, tasks use the legacy `.task/` root.
+
+To resume on another machine, use the same `developerId` on both machines, preferably via `git config user.email`. Run `flow2spec doctor` to check the source of the ID and `TASK_ROOT`.
+
+Task files may be local or uncommitted. Check commits, PRs, `.Knowledge/` diffs and milestones for team progress.
 
 ### 6.2 Knowledge loop: structured deltas and optimistic locking
 
 Each topic carries `revision: N` in its frontmatter. A knowledge-producing skill writes a `kb-delta.json` that records the revisions it read and one of four allowed change types: `appendBody`, `replaceBody`, `updateFrontmatter`, or `createTopic`.
 
-The merge pipeline is:
-
 ```text
 flow2spec kb check -> status -> plan -> apply -> build -> check
 ```
 
-`plan` compares `baseRevisions` with the current files. A match is mergeable; `apply` writes the changes and increments the topic revision. A mismatch stops before disk writes and requires the developer to pull, reread the topic, and rewrite the delta against the latest semantics.
+`plan` compares `baseRevisions` with the current topic revisions. If they match, `apply` writes the changes, increments the revisions and updates routing. Otherwise, `plan` returns `mergeable: false` with the conflicting topics and revisions. Run `git pull`, reread the topics, revise the delta and rerun `plan`.
 
 This is a topic-level lock. Two unrelated edits to different sections of the same topic still conflict. Direct topic edits also bypass the revision preflight, so the `f2s-kb-*` workflows use deltas.
 
@@ -100,44 +93,33 @@ This is a topic-level lock. Two unrelated edits to different sections of the sam
 
 ## 7. Agent Execution Model
 
-Flow2Spec controls execution behavior through two fields in the project root `flow2spec.config.json`: `subAgent` and `switchAgentVerification`.
+Execution settings come from `flow2spec.config.json` at the repository root.
 
-**How the Agent reads the above truth values**: multi-end prompts + **Read** as authority, see [usage-guide.md § 1 (the only detailed table)](./usage-guide.md); design summary see [design-principles.md § 4, 5.1](./design-principles.md).
+[Usage guide §1](./usage-guide.md) · [Design principles §§4, 5.1](./design-principles.md)
 
 ### 7.1 Primary/Sub Agent Responsibility Division Principle
 
-**`subAgent: false` (default)**: All `f2s-*` skills execute sequentially within the primary agent, no parallel decomposition.
+With `subAgent: false`, the primary agent runs all `f2s-*` steps sequentially.
 
-**`subAgent: true`**: When the scale threshold agreed upon in the skill body is reached, sub-agents may be spawned for parallel processing. Responsibility boundaries are as follows:
+With `subAgent: true` (default), the primary agent can delegate work when the skill’s criteria are met.
 
 | Role | Responsibility Boundary |
 |---|---|
-| Primary agent | Overall planning, determining task granularity and allocation strategy, aggregating sub-agent output, verifying cross-unit consistency, final write-to-disk |
-| Sub agent | Processes the assigned unit (module/document/topic), outputs results in the agreed format, does not make cross-unit decisions |
-
-The decomposition boundaries for sub-agents are progressively defined by each `f2s-*` skill body (e.g., thresholds for module count, document count, code line count). **There is currently no unified stage table at the template layer**; the skill body takes precedence.
+| Primary agent | Plans and assigns work, combines results and checks consistency |
+| Sub-agent | Handles one module, document or topic and returns results in the requested format |
 
 ### 7.2 Verification Ownership Principle
 
-**Default (whoever writes to disk verifies)**: Verification after write-to-disk or changes is performed within the agent that wrote to disk. If a sub-agent wrote, the sub-agent self-verifies; if the primary agent wrote, the primary agent self-verifies.
-
-**Cross-verification (`switchAgentVerification: true`)**: The counterpart agent bears the verification responsibility, suitable for scenarios requiring higher confidence. The enabling conditions must be **satisfied simultaneously**:
-
-1. Configuration `switchAgentVerification: true`
-2. The currently executing `f2s-*` skill body **explicitly states** that the step depends on this field
-
-Cross-verification rules:
+The table applies when `switchAgentVerification: true` (default) and the current `f2s-*` step explicitly uses this setting. Otherwise, the agent that made the change verifies it.
 
 | Writer | Verifier | Prerequisite |
 |---|---|---|
 | Sub-agent writes | Primary agent verifies | No additional conditions |
-| Primary agent writes | Sub-agent verifies | Requires `subAgent: true` and that sub-tasks have actually been decomposed; otherwise, the primary agent self-verifies |
-
-Design intent: Cross-verification introduces an external perspective, reducing the blind spots in the writer's self-verification, but increases execution overhead. It is therefore an explicit opt-in rather than the default behavior.
+| Primary agent | Sub-agent | Requires `subAgent: true` and an assigned subtask. Otherwise the primary agent verifies its own work. |
 
 ### 7.3 Change Tracking (changeTracking)
 
-`changeTracking` is a third dimension independent of `subAgent` / `switchAgentVerification`. It controls whether the skill automatically creates a task checklist that can be continued across sessions during execution.
+`changeTracking` controls which skills save a checklist for later sessions. Each flag works independently.
 
 ```json
 {
@@ -149,10 +131,9 @@ Design intent: Cross-verification introduces an external perspective, reducing t
 }
 ```
 
-- Each skill sub-item is independently controlled and does not affect each other
-- When enabled: automatically checks `.task/todo.json` before skill execution, creates or resumes tasks; automatically archives upon completion
-- Cross-session: when a new session describes related content, the `f2s-task` rule (`alwaysApply`) loads the remaining checklist and corresponding skill context after keyword matching
-- `f2s-req-plan` is not constrained by this configuration and always creates a task checklist
+- When enabled, the skill checks `todo.json` in the current task root (`.task/todo.json` in single-root mode), creates or resumes a task, then archives it in `completed/` on completion.
+- In a new session, a keyword match triggers `f2s-task` (`alwaysApply`) to load the remaining checklist and skill context.
+- `f2s-req-plan` always creates a checklist.
 
 ## 8. Related documents
 

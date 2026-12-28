@@ -2,7 +2,7 @@
 
 # Flow2Spec 基础介绍
 
-Flow2Spec 把接口、限制和业务规则保存在仓库的 `.Knowledge/` 中。各客户端共用同一份知识，按需读取相关主题。
+代码改了，旧会话里的规则就可能过期。Flow2Spec 将接口约定和业务限制写入 `.Knowledge/`，随代码提交到 Git。新会话按任务读取仓库里的最新规则。
 
 ## 自动同步
 
@@ -14,7 +14,7 @@ Flow2Spec 把接口、限制和业务规则保存在仓库的 `.Knowledge/` 中�
 
 ## 知识路由
 
-匹配器定位主题，`topicDependencies` 补齐前置规则。摘要不足时，Agent 再查来源文档或代码。
+`topicDependencies` 指定前置规则。只有摘要信息不足时才查阅原文或源码。
 
 ```mermaid
 flowchart LR
@@ -65,10 +65,9 @@ flowchart TD
 ## 协作与维护
 
 - **跨设备续作** 两端须解析到相同的 `developerId`。开启 `collaboration.syncActiveTasks` 后可提交进行中的任务，归档留在本地。
-- **同一主题有并发修改** `flow2spec kb plan` 比较 `baseRevision` 与磁盘版本。版本不一致时重读主题、合并差异，再生成增量。见[团队协作](./团队协作.md)。
+- **同一主题有并发修改** `flow2spec kb plan` 比较 `baseRevisions` 与磁盘版本。版本不一致时重读主题、合并差异，再生成增量。见[团队协作](./团队协作.md)。
 - **主题过大** 按功能拆分，用 `topicDependencies` 关联。长文放在 `stock-docs/`，技术方案放在 `req-docs/`。
 - **模块未收录** 用 `/f2s-kb-add <路径>` 导入已有代码。要保存问答中的事实，显式调用 `/f2s-kb-distill`。
-
 - **存量项目** 用 `/f2s-doc-arch` 扫描架构。更新模板后，若 `projectRev` 与 `pkgRev` 不同，执行 `f2s-kb-upgrade`。
 
 ## 快速开始

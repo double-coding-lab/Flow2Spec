@@ -4,11 +4,11 @@
 
 ## Directory boundaries
 
-- `.Knowledge/`: **Knowledge ring** — business docs and machine-readable routing ([architecture.md §2](./architecture.md))
-- `.task/`: **Task ring** — change tracking (not inside `.Knowledge/`)
-- `Config Root` (`.cursor/.claude/.codex/.dsh`): **Rules ring + skills ring**
+- `.Knowledge/` stores project knowledge and routing data.
+- `.task/` stores task progress.
+- The config root (`.cursor/.claude/.codex/.dsh`) holds rules and skills.
 
-See [architecture.md §1](./architecture.md) for Memory Coding four rings.
+[Architecture §§1–2](./architecture.md)
 
 ## Directory Responsibilities
 
@@ -22,37 +22,35 @@ See [architecture.md §1](./architecture.md) for Memory Coding four rings.
 | `.Knowledge/manifest-routing.json` | **L0** Machine-readable routing skeleton (task/topic/`topicDependencies`/`topicMetadata`) |
 | `.Knowledge/matchers/*.json` | **L1** Keyword fragments (`id` plus `includeAny`/`includeAll` qualifiers and `excludeAny`/`excludeAll` vetoes); **match** reads one shard via `matcherPath` |
 | `.Knowledge/migration-report.md` | Migration comparison table and deletion path list written by the historical `f2s-kb-migrate` skill (removed from the package; existing files may be kept) |
-| `.task/` | Change-tracking task state. With `collaboration.syncActiveTasks=true` (default), only `.task/completed/` and `.task/*/completed/` are ignored, so in-progress tasks can travel through Git; with `false`, the whole directory stays local. In collaboration mode it has an extra `<developerId>/` layer; see “Task layouts” below. It is created only when `changeTracking.*` is `true` or `f2s-req-plan` is explicitly invoked. |
+| `.task/` | Created when the relevant `changeTracking.*` flag is enabled or `f2s-req-plan` runs. Collaboration mode groups tasks by `<developerId>/`. |
 | `Config Root/rules/` | Rule files (Cursor `.mdc`, Claude `.md`) |
 | `Config Root/skills/` | Skill definitions (`SKILL.md`) |
 | `Config Root/template/` | (Deprecated) No longer written to; historical directories may be cleaned up |
-| `.codex/AGENTS.md` | Codex unified entry point and loading instructions |
+| `.codex/AGENTS.md` | Points to `AGENTS.md` at the repository root |
 | `.dsh/AGENTS.md` | DeepSeek Harness directory pointer; the complete project entry remains root `AGENTS.md` |
 | `.dsh/topics/` | Long-form rule mirrors loaded on demand by DeepSeek Harness |
 | `flow2spec.config.json` | Project root configuration, controls `subAgent`, `switchAgentVerification`, `changeTracking` (nested object with `feat` / `fix` / `implement` sub-items), and `collaboration.syncActiveTasks` |
 
-> See [Usage Guide Section 1](./usage-guide.md) for multi-platform references and path tables (detail maintained in a single table); **the authoritative source remains `Read(flow2spec.config.json)`**.
+See [Usage guide §1](./usage-guide.md) for tool-specific paths. Use `Read(flow2spec.config.json)` to check the current settings.
 
 ## Path Constraints
 
-1. `.Knowledge/topics` is the knowledge routing topic layer; it is allowed and encouraged to be maintained via `f2s-*` skills.
+1. Use `f2s-*` skills to maintain `.Knowledge/topics`.
 2. `f2s-kb-build` reads from `.Knowledge/stock-docs` and updates `.Knowledge/topics`, `.Knowledge/index.md`, `.Knowledge/manifest-routing.json`, `.Knowledge/matchers/*.json`.
-3. Implementation tasks uniformly read from `.Knowledge/req-docs/*.md`.
+3. Implementation tasks read specs from `.Knowledge/req-docs/*.md`.
 4. `manifest-routing.json` and `matchers/*.json` are maintained by `f2s-*` skill workflows; `.Knowledge/manifest-matchers.json` is no longer used (`flow2spec init` will delete legacy files).
-5. `.task/` is task runtime state whose Git boundary is controlled by `collaboration.syncActiveTasks`: `true` (default) ignores only completed archives and allows in-progress tasks to travel with the code; `false` keeps the whole directory local. `flow2spec init` maintains the corresponding `.gitignore` entries non-destructively. Task progress is a personal working draft; the knowledge base is the shared team record.
+5. `flow2spec init` updates `.gitignore` according to `collaboration.syncActiveTasks` and preserves existing rules. By default, it excludes only `.task/completed/` and `.task/*/completed/`.
 
 ## Task layouts
-
-The layout depends on the resolved `collaboration` settings in `flow2spec.config.json`:
 
 | Mode | Condition | Paths |
 | --- | --- | --- |
 | **Legacy single root** | `collaboration.enabled: false`, or no developerId can be resolved | `.task/todo.json`, `.task/active/`, `.task/completed/` |
 | **Isolated by developerId** | `collaboration.enabled: true` (default) and an id is available | `.task/<developerId>/todo.json`, `.task/<developerId>/active/`, `.task/<developerId>/completed/` |
 
-Both layouts use the same child-directory convention: active tasks use the task name; archived tasks use **`<YYYYMMDD>-<task-name>`**.
+Directories in `active/` use the task name. Archived directories in `completed/` use `<YYYYMMDD>-<task-name>`.
 
-`syncActiveTasks` does not change `TASK_ROOT` itself: when `true`, `active/`, `todo.json`, and `kb-delta.json` can be committed and `completed/` is ignored; when `false`, the whole `.task/` stays local. Cross-computer continuation also requires both machines to resolve the same `developerId` (preferably the same `git config user.email`).
+`syncActiveTasks` leaves `TASK_ROOT` unchanged. Set it to `true` to track `active/`, `todo.json` and `kb-delta.json` in Git, or `false` to keep all of `.task/` local. To resume on another machine, use the same `developerId` on both machines, preferably via `git config user.email`.
 
 ### How developerId is resolved
 

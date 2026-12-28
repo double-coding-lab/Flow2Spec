@@ -13,10 +13,10 @@ const sections = [
   { href: '#docs', label: 'Documentation' }
 ];
 ---
-<Layout lang="en" title="Flow2Spec — A knowledge base that keeps up with your code" description="Your coding agent summarizes verified changes, updates project knowledge and checks only unsynced changes at commit time.">
+<Layout lang="en" title="Flow2Spec — Automatic knowledge sync" description="Your coding agent summarizes verified changes, updates project knowledge and checks only unsynced changes at commit time.">
   <Header english />
   <main class="home-main">
-    <section class="hero" id="top"><div class="hero-inner"><div class="hero-copy"><h1>Automatic<br /><em>knowledge sync</em></h1><p class="hero-lead">Your agent summarizes verified changes for the next session.</p><div class="hero-actions"><a class="button button-primary" href="#quick-start">Get started <span aria-hidden="true">↓</span></a><a class="button button-outline" href="https://github.com/double-coding-lab/Flow2Spec" target="_blank" rel="noreferrer">View on GitHub <span aria-hidden="true">↗</span></a></div></div><div id="why" class="hero-art" aria-label="Retry limit changed from 5 to 3 and synced"><div class="art-sun"></div><div class="art-window"><div class="window-bar"><span></span><span></span><span></span><b>retry-policy.ts</b></div><div class="window-body"><div class="code-line wide"></div><div class="code-line short"></div><div class="code-line medium"></div><div class="code-line accent"></div><div class="code-line wide"></div><div class="code-line short"></div></div></div><div class="art-card card-route"><span class="card-icon">↗</span><b>Verified</b><small>5 → 3 retries</small></div><div class="art-card card-fact"><span class="card-icon">✓</span><b>Synced</b><small>Up to 3 retries</small></div></div></div></section>
+    <section class="hero" id="top"><div class="hero-inner"><div class="hero-copy"><h1>Automatic<br /><em>knowledge sync</em></h1><p class="hero-lead">Your agent summarizes verified code changes.</p><div class="hero-actions"><a class="button button-primary" href="#quick-start">Get started <span aria-hidden="true">↓</span></a><a class="button button-outline" href="https://github.com/double-coding-lab/Flow2Spec" target="_blank" rel="noreferrer">View on GitHub <span aria-hidden="true">↗</span></a></div></div><div id="why" class="hero-art" aria-label="Retry limit changed from 5 to 3 and synced"><div class="art-sun"></div><div class="art-window"><div class="window-bar"><span></span><span></span><span></span><b>retry-policy.ts</b></div><div class="window-body"><div class="code-line wide"></div><div class="code-line short"></div><div class="code-line medium"></div><div class="code-line accent"></div><div class="code-line wide"></div><div class="code-line short"></div></div></div><div class="art-card card-route"><span class="card-icon">↗</span><b>Retries 5 → 3</b></div><div class="art-card card-fact"><span class="card-icon">✓</span><b>Summary updated</b></div></div></div></section>
     <div class="site-shell home-content-shell">
       <SectionNav items={sections} label="Page sections" />
       <div class="home-content">
@@ -34,12 +34,12 @@ const sections = [
         <div class="section-intro"><h2>Knowledge routing</h2></div>
         <FlowDiagram english />
       </section>
-      <section class="loop-section section-pad" id="development-loop"><div class="loop-copy"><h2>At commit time, check <em>unsynced changes</em></h2></div><div class="loop-visual"><img src={`${base}images/knowledge-loop.jpg`} alt="Flow2Spec development knowledge loop" /></div></section>
-      <section class="team-section section-pad" id="collaboration"><div class="team-art"><div class="team-person person-one">LC</div><div class="team-person person-two">Q7</div><div class="team-thread"><b>topic revision +1</b></div></div><div class="team-copy"><h2>Shared knowledge base</h2><a class="text-link" href={`${base}en/docs/collaboration/`}>Explore team collaboration <span aria-hidden="true">→</span></a></div></section>
+      <section class="loop-section section-pad" id="development-loop"><div class="loop-copy"><h2>Check only <em>unsynced changes</em> at commit time</h2></div><div class="loop-visual"><img src={`${base}images/knowledge-loop.jpg`} alt="Sync during development and check for missed changes before committing" /></div></section>
+      <section class="team-section section-pad" id="collaboration"><div class="team-art"><div class="team-person person-one">LC</div><div class="team-person person-two">Q7</div><div class="team-thread"><b>topic revision +1</b></div></div><div class="team-copy"><h2>Shared knowledge base</h2><a class="text-link" href={`${base}en/docs/collaboration/`}>Team collaboration <span aria-hidden="true">→</span></a></div></section>
       <section class="quick-section section-pad" id="quick-start">
-        <div class="quick-heading"><div><h2>Quick start</h2></div></div>
+        <div class="quick-heading"><h2>Quick start</h2></div>
         <div class="quick-steps">
-          <article class="quick-step"><h3>Initialize the project</h3><button class="install-command" type="button" data-copy="npm i -g @double-coding/flow2spec && flow2spec init"><code>npm i -g @double-coding/flow2spec && flow2spec init</code><span data-copy-label>Copy</span></button></article>
+          <article class="quick-step"><h3>Initialize the project</h3><button class="install-command" type="button" data-copy="npm i -g @double-coding/flow2spec && flow2spec init"><code>npm i -g @double-coding/flow2spec && flow2spec init</code><span data-copy-label="Copied">Copy</span></button></article>
           <article class="quick-step"><h3>Request a change</h3><div class="quick-example">“Paginate orders. Limit each page to 50 results.”</div></article>
           <article class="quick-step"><h3>Ask in a new session</h3><div class="quick-example">“How many orders per page?”<br /><b>Up to 50.</b></div></article>
         </div>
