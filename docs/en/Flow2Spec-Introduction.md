@@ -2,31 +2,57 @@
 
 # Flow2Spec overview
 
-Flow2Spec helps coding agents maintain a project knowledge base in Git. Before making a change, the agent reads the relevant rules. Once the change passes verification, it updates the topic summaries. Anyone working on that branch can read the updated rules alongside the code, even in a fresh session.
+[Product deck (EN)](https://double-coding-lab.github.io/Flow2Spec/presentations/flow2spec-intro-public-en/) · [产品演示 PPT (中文)](https://double-coding-lab.github.io/Flow2Spec/presentations/flow2spec-intro-public/)
 
-A teammate spots four attempts for the same order export in the logs. Last week, the team lowered the limit to three. **Did the job run one time too many?**
+Flow2Spec is a framework that helps developers and coding agents maintain project knowledge together. Before editing code, the agent checks the rules on the current branch. Once the change passes verification, it updates the relevant topic summaries in the same session. You can review and commit the rules alongside the code in Git without asking for a separate sync.
 
-<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-cover-en.jpg" width="1451" height="1084" loading="eager" alt="Project knowledge graph diagram" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>A project knowledge graph connects API contracts, business rules and development conventions.</figcaption></figure>
-
-## Where project rules live
-
-Chat history can explain why someone made a decision. It can also preserve decisions the team later reversed. An early spec might say “retry every failure,” even though the team later restricted retries to network timeouts after seeing repeated permission errors in production.
-
-<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-01-preface-en.jpg" width="1448" height="1086" loading="lazy" alt="Project context sources diagram" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>Project instructions, documentation and search provide context. Keeping those sources current requires a maintenance process.</figcaption></figure>
-
-Flow2Spec stores rules for the current implementation in Markdown files under `.Knowledge/topics/`. A retry policy might have its own topic documenting the jobs it applies to, the conditions that trigger a retry, the limit and the relevant tests. Alternatives considered during design stay in the requirements documents.
-
-<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-02-memory-en.jpg" width="1451" height="1084" loading="lazy" alt="Context selection diagram" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>Loading unrelated rules can crowd out the constraints that matter for the task.</figcaption></figure>
-
-Keeping topics in the same repository as the code lets reviewers compare both diffs. Checking out an older branch also brings back its version of the rules. To establish what’s running in production, check the deployment record.
-
-## How many retries are allowed?
-
-In this example, an order export can retry up to five times after the initial attempt times out. The team requests a change.
+A teammate spots four attempts for the same order export in the logs. Last week the team cut the retry limit from five to three. Why did the job still run four times?
 
 > Retry an order export at most three times after a network timeout. Fail immediately on permission errors. Leave other background jobs unchanged.
 
-If the first three attempts timed out, the fourth is expected. **One initial attempt plus three retries allows up to four attempts.** If the first attempt failed with a permission error, even a second attempt is a bug.
+Compare last week’s request with the errors in the log. **If the first three attempts timed out, the fourth was expected.** The initial call doesn’t count as a retry. If it failed with a permission error, even a second attempt was a bug.
+
+| When | What the agent checks |
+| --- | --- |
+| The change passes its tests | Record which jobs the rule covers, the retry limit and the exceptions. Update the index if needed. |
+| A teammate asks in a new session | Read the topic on the current branch and explain how three retries can mean four attempts. Leave the files unchanged. |
+| You commit through Flow2Spec | Compare file fingerprints to see what changed since the last check and whether any rule changes went unrecorded. |
+
+<p><img src="../images/flow2spec-intro-cover-en.jpg" width="1451" height="1084" loading="eager" alt="A project knowledge graph connects API contracts, business rules and development conventions." style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /></p>
+
+## 1. Who keeps project knowledge up to date?
+
+When you introduce a coding agent to an existing project, you might start with an `AGENTS.md` or `CLAUDE.md` file. It can explain the directory structure, how to run tests and which APIs must stay backward compatible. As the collection grows, you might publish a documentation site and add full-text or vector search.
+
+A few months later, the developer who wrote the export feature has moved to another team. A colleague investigating a failed job finds two retry policies. One says five retries, the other three. Both were correct at some point. Which one applies to the branch your colleague has checked out?
+
+<p><img src="../images/flow2spec-intro-01-preface-en.jpg" width="1448" height="1086" loading="lazy" alt="Project instructions, documentation and search provide context. Keeping those sources current requires a maintenance process." style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /></p>
+
+When designing Flow2Spec, we started with a question. Who’s in the best position to settle this? The developer who just changed the code knows why it changed and has the tests to show which jobs still follow the old rule. Months later, a teammate may have to reconstruct that work from chat logs and interviews.
+
+## 2. Why project memory goes stale
+
+Chat history can explain why someone made a decision. It can also preserve decisions the team later reversed. An early spec might say “retry every failure,” even though the team later restricted retries to network timeouts after seeing repeated permission errors in production.
+
+<p><img src="../images/flow2spec-intro-02-memory-en.jpg" width="1451" height="1084" loading="lazy" alt="Loading unrelated rules can crowd out the constraints that matter for the task." style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /></p>
+
+Loading every discussion can bury a key constraint. Order exports and payment callbacks both mention retries, but they may handle the same failure differently. Someone still has to tell the agent which proposals shipped, which ones the team dropped and which ones apply to another module.
+
+Requirements and design documents preserve the options the team considered. Topic summaries in `.Knowledge/topics/` describe what the current implementation does, when a rule applies and where to verify it. During an incident, check the deployment record to see which version is running in production.
+
+## 3. How development builds a project knowledge graph
+
+Order exports, job scheduling and permissions can each have their own **topic**. A topic is a summary you can maintain independently. It might describe an API contract, a set of business rules or the responsibilities of a module. Matching conditions tell the agent where to start. Dependencies tell it which other rules to read.
+
+<p><img src="../images/flow2spec-intro-03-knowledge-graph-en.jpg" width="1451" height="1084" loading="lazy" alt="Initial setup creates the structure. Imports and verified changes populate the topics." style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /></p>
+
+`flow2spec init` installs client rules and skills and creates missing knowledge base files. It does not infer every business rule in the repository. You can import existing modules as needed and let the agent maintain their topics during development.
+
+When taking over a project, you can draft an architecture overview with `/f2s-doc-arch`, review and structure it with `/f2s-doc-final` and build topics with `/f2s-kb-build`. If you only maintain the orders module, you can start with `/f2s-kb-add <path>`.
+
+### How a rule gets into the knowledge base
+
+Suppose order exports and reconciliation jobs share a scheduler. Changing its default could make every export test pass while also changing reconciliation behavior. The agent needs to identify which caller supplies the retry limit and add a regression check for reconciliation.
 
 | Test case | Expected behavior |
 | --- | --- |
@@ -34,8 +60,7 @@ If the first three attempts timed out, the fourth is expected. **One initial att
 | Two timeouts, then success | Return the result on the third attempt and stop |
 | Every attempt times out | Stop after the fourth failed attempt |
 | The first attempt fails with a permission error | Return the error without retrying |
-
-Suppose order exports and reconciliation jobs share a scheduler. Changing its default could make every export test pass while also changing reconciliation behavior. The agent needs to identify which caller supplies the retry limit and add a regression check for reconciliation.
+| A reconciliation job hits a network timeout | Keep the existing retry settings for reconciliation |
 
 After verification, the export topic might read as follows.
 
@@ -47,17 +72,148 @@ This limit applies only to exports. Reconciliation keeps its existing settings.
 
 A new session can now answer “How many retries does an export allow?” directly from the topic. A question about reconciliation still requires checking that job’s configuration.
 
-## Automatic sync
-
-`flow2spec init` installs client rules and skills and creates missing knowledge base files. It does not infer every business rule in the repository. You can import existing modules as needed and let the agent maintain their topics during development.
-
-<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-03-knowledge-graph-en.jpg" width="1451" height="1084" loading="lazy" alt="Topic lifecycle diagram" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>Initial setup creates the structure. Imports and verified changes populate the topics.</figcaption></figure>
-
 ### What changes after verification
 
 The agent compares the code and test results with existing topics. In the export example, it records the new limit and exceptions. If a change only moves a constant, the behavior stays the same, but a topic may still point to the old file.
 
 When a topic needs an update, the agent prepares a structured change in `kb-delta.json`, checks the topic revision, applies the change, updates the index and match terms as needed, then validates the knowledge base. It skips facts already covered. Ordinary questions, planning, documentation-only work and unverified implementations do not trigger automatic writes.
+
+While changing exports, the team established which errors qualify for a retry and discovered that reconciliation uses the same scheduler. Recording that dependency on both topics gives reviewers two specific jobs to regression-test the next time the scheduler changes. The **project knowledge graph** grows as the team records what it learns while developing and debugging features.
+
+Switching branches brings back the corresponding topics and code. To find out when permission errors stopped triggering retries, follow the topic’s Git history to the change and its tests.
+
+## 4. How the agent finds the right topic
+
+A new session asks, “Will the system retry an order export after a timeout?” The repository may also contain topics on payment callback retries, report exports and connection pool timeouts. The agent needs to distinguish them.
+
+<p><img src="../images/flow2spec-intro-04-routing-protocol-en.jpg" width="1451" height="1084" loading="lazy" alt="The routing manifest points to matchers, topic summaries and supporting documents." style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /></p>
+
+```text
+.Knowledge/
+  manifest-routing.json   Tasks, topic paths and dependencies
+  matchers/               Matching conditions for each route
+  topics/                 Summaries of implemented rules
+  index.md                Topic index for readers
+  stock-docs/             Architecture and details of implemented features
+  req-docs/               Requirements and technical designs
+```
+
+The agent reads `manifest-routing.json` and follows `matcherPath` to the relevant matcher. A route might require both “order” and “export” so that “timeout” alone cannot select a payment callback rule.
+
+`includeAny` requires at least one match. `includeAll` requires every listed phrase. An exact task name can bypass those inclusion requirements. A match on any `excludeAny` phrase or all `excludeAll` phrases still rules out the candidate.
+
+The agent uses the `summary` in the manifest to narrow the search, then reads the matching conditions in the corresponding file. People can browse `index.md`. The agent follows the paths in the manifest. To add an alias for a module, edit its matcher. The topic still owns the business rule.
+
+## 5. How much does the agent need to read?
+
+<p><img src="../images/flow2spec-intro-05-progressive-reading-en.jpg" width="1451" height="1084" loading="lazy" alt="Match the task, load prerequisites, check for gaps, then act or ask for clarification." style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /></p>
+
+“How long do we wait before the third retry?” The order export topic is a good place to start, but a limit of three retries tells us nothing about the delay. The agent follows four steps, `match → expand → verify → act`.
+
+| Step | How it applies to the delay |
+| --- | --- |
+| `match` | Use the manifest and matchers to select order exports. Keep report exports as a candidate if the wording fits both. |
+| `expand` | Follow `topicDependencies` to read the scheduler and permissions rules before the export contract. |
+| `verify` | Check whether the scheduler sets the delay or the caller overrides it. Consult the index and relevant documents as needed, then inspect the implementation and tests if a gap remains. |
+| `act` | Answer and cite the evidence. If both kinds of export still fit the question, ask which one the user means. |
+
+```mermaid
+flowchart TD
+  A["Routing manifest and matchers"] --> B["Select candidates and load prerequisites"]
+  B --> C{"Enough evidence?"}
+  C -->|Yes| D["Answer or carry out the request"]
+  C -->|Missing details| E["Check related documents, then code and tests as needed"]
+  E --> F{"Is the scope clear?"}
+  F -->|Yes| D
+  F -->|No| G["Explain the gap and ask for clarification"]
+```
+
+The agent searches across other matchers only when no route matches, the candidates are too close to distinguish, key context is missing or the user asks for an exhaustive check.
+
+## 6. Which rules does a feature depend on?
+
+The export code determines which errors qualify for a retry. The scheduler defines how it counts attempts. The permissions module identifies access errors. Copying all three rules into the export document would leave several copies to update whenever the scheduler changes.
+
+<p><img src="../images/flow2spec-intro-06-dependencies-en.jpg" width="1451" height="1084" loading="lazy" alt="A task can depend on several topics, each with its own rules." style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /></p>
+
+With `topicDependencies`, a task that matches the export topic also loads its prerequisites. Here is a fragment of the example project’s routing manifest.
+
+```json
+{
+  "topicDependencies": {
+    "order-export": ["job-scheduler", "access-control"]
+  }
+}
+```
+
+If the scheduler counts the initial call in `maxAttempts`, the caller must pass `4` to allow three retries. An API that counts only retries in `maxRetries` would take `3`. Check the scheduler’s contract before choosing the value.
+
+Development tasks have prerequisites too. Before changing a setting, check what happens when it’s omitted. When implementing a design, distinguish the requirements in `req-docs/` from the description of the existing system in `stock-docs/`. Before a commit, compare task progress with the changes on disk and the files selected for the commit.
+
+Skip the scheduler contract and you might set `maxAttempts` to `3`, costing the user one retry. Declare a dependency when a rule affects a parameter, a permission check or the order of operations. A link is enough for background reading.
+
+## 7. How to spot an incorrect rule
+
+`flow2spec kb check` validates routing, topic metadata and revisions. A topic that mistakenly says “four retries” can still pass a structural check. Catching that error requires comparing the wording with the implementation and boundary tests.
+
+<p><img src="../images/flow2spec-intro-07-knowledge-validation-en.jpg" width="1451" height="1084" loading="lazy" alt="When a summary is incomplete, check the source and flag any missing facts." style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /></p>
+
+Suppose a scheduler test reveals the delay before the third retry. Before answering, the agent checks what the topic says about that delay.
+
+| What the agent finds | What it reports in a read-only answer |
+| --- | --- |
+| The topic covers the delay and its scope | Point to the topic and explain how the test confirms it. |
+| The topic covers only the retry count, or the module has no topic | Answer the question and identify the missing condition or rule. |
+| The summary conflicts with the current implementation | Describe the discrepancy, name the branch, cite the evidence and flag any open questions. |
+
+Ordinary questions are read-only. After checking code, the agent must point to the passage that supports its answer or explain what’s missing. To save a verified finding, run `/f2s-kb-distill`. The agent decides whether to extend an existing topic or create one.
+
+“Callers can override the default delay” is worth keeping. The local variable and line number that helped you find it can stay in the answer.
+
+## 8. Is the user asking a question or requesting a change?
+
+“Why did this retry?” and “Fix the retry bug” concern the same job. Only the second request authorizes an edit. With `intentRecognition` enabled, the agent uses the request to choose how to proceed.
+
+| Request | Response |
+| --- | --- |
+| “Why did the export run four times?” | Check the rules and, if necessary, the code. Answer without making changes. |
+| “Are three retries reasonable?” | Discuss latency, failure costs and constraints. |
+| “First, help me decide which errors qualify.” | Clarify the scope with `/f2s-req-clarify`. |
+| “Add timeout retries to order exports.” | Implement the feature with `/f2s-kb-feat`. |
+| “Permission errors are being retried. Fix it.” | Fix and verify the behavior with `/f2s-kb-fix`. |
+
+<p><img src="../images/flow2spec-intro-08-intent-recognition-en.jpg" width="1451" height="1084" loading="lazy" alt="A question, a request for clarification and an instruction to change code lead to different actions." style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /></p>
+
+New projects enable `intentRecognition` by default. The agent starts development automatically only when the request for a feature or fix is clear. Naming a skill takes precedence over automatic selection and still works when intent recognition is off. Automatic sync after a verified code change runs independently.
+
+## 9. From a request to a commit
+
+Adding a retry policy to every background job raises a separate question. Which jobs can safely run twice, and which need protection against duplicate writes? Use `/f2s-req-tech` to record those decisions in `req-docs/` before implementation. The material in `stock-docs/` describes the existing system and serves as background.
+
+The change determines what the design needs to cover. For a note next to the export button, specify where it appears, in which states and how to check it. If a retry could charge a customer twice, document the idempotency key, how the payment state changes after a failure and how to reverse an unintended charge.
+
+<p><img src="../images/flow2spec-intro-09-dev-loop-en.jpg" width="1451" height="1084" loading="lazy" alt="A larger change can involve clarification, design, implementation, verification, knowledge updates and a commit." style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /></p>
+
+The `f2s-kb-sync` step in the illustration represents knowledge updates. The agent handles this automatically after verifying code changes. You can still invoke `/f2s-kb-sync` to backfill several existing features at once.
+
+```mermaid
+flowchart TD
+  A["Request or named skill"] --> B{"What is needed?"}
+  B -->|Unclear scope| C["Clarify with f2s-req-clarify"]
+  B -->|Design| T["Record a design with f2s-req-tech"]
+  C -->|By default once resolved| T
+  B -->|Clear feature or fix| D["Read topics and prerequisites"]
+  T -->|Implementation requested| D
+  D --> E["Implement and verify"]
+  E -->|Fail| F["Keep the failing test and fix the issue"]
+  F --> E
+  E -.->|When changeTracking is on| J["Record progress and outstanding checks"]
+  E -->|Pass| G["Sync verified rules"]
+  G --> H["Check for omissions with f2s-git-commit when asked to commit"]
+  H --> I["Use the updated rules for the next request"]
+```
+
+By default, `/f2s-req-clarify` proceeds to a technical design once the key questions are resolved and the clarification document is saved. To stop there, ask for the clarification document only. Request implementation separately when the design is ready.
 
 ### What happens at commit time
 
@@ -76,97 +232,31 @@ A renamed variable may only require recording a new fingerprint after review. An
 
 Fingerprints live in the current worktree’s Git metadata. A restored or switched knowledge base, a missing cache or a file changed during verification can require a fresh comparison. For staged-only commits, both the check and the recording step use `--staged`. If all fingerprints match and the current developer has no pending delta, the agent skips a full content review. Running `git commit` directly does not invoke the skill.
 
-## Knowledge routing
+The commit skill also checks the diff, conflict markers and the staged files. If you’re committing the export fix while a report change is still in progress, check that only the files for the fix are included.
 
-A new session asks, “Will the system retry an order export after a timeout?” The repository may also contain topics on payment callback retries, report exports and connection pool timeouts. The agent needs to distinguish them.
-
-<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-04-routing-protocol-en.jpg" width="1451" height="1084" loading="lazy" alt="Routing files diagram" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>The routing manifest points to matchers, topic summaries and supporting documents.</figcaption></figure>
-
-```text
-.Knowledge/
-  manifest-routing.json   Tasks, topic paths and dependencies
-  matchers/               Matching conditions for each route
-  topics/                 Summaries of implemented rules
-  index.md                Topic index for readers
-  stock-docs/             Architecture and reference material
-  req-docs/               Requirements and technical designs
-```
-
-The agent reads `manifest-routing.json` and follows `matcherPath` to the relevant matcher. A route might require both “order” and “export” so that “timeout” alone cannot select a payment callback rule.
-
-`includeAny` requires at least one match. `includeAll` requires every listed phrase. An exact task name can bypass those inclusion requirements. A match on any `excludeAny` phrase or all `excludeAll` phrases still rules out the candidate.
-
-### When to check source code
-
-<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-05-progressive-reading-en.jpg" width="1451" height="1084" loading="lazy" alt="Progressive reading diagram" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>Match the task, load prerequisites, check for gaps, then act or ask for clarification.</figcaption></figure>
-
-The topic summary answers a question about the retry limit. It may say nothing about the delay before the third retry. The agent follows dependencies, checks the index and reference documents as needed, and inspects the scheduler implementation and tests if the delay is still unclear.
-
-Flow2Spec calls this sequence `match → expand → verify → act`. The agent broadens the search when no candidate matches, several are too close to distinguish or the available evidence is incomplete. If it still cannot tell whether you mean order exports or report exports, it asks.
-
-## Dependencies and validation
-
-The export code determines which errors qualify for a retry. The scheduler defines how it counts attempts. The permissions module identifies access errors. Copying all three rules into the export document would leave several copies to update whenever the scheduler changes.
-
-<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-06-dependencies-en.jpg" width="1451" height="1084" loading="lazy" alt="Topic dependencies diagram" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>A task can depend on several topics, each with its own rules.</figcaption></figure>
-
-With `topicDependencies`, a task that matches the export topic also loads its prerequisites. Here is a fragment of the example project’s routing manifest.
-
-```json
-{
-  "topicDependencies": {
-    "order-export": ["job-scheduler", "access-control"]
-  }
-}
-```
-
-If the scheduler counts the initial call in `maxAttempts`, the caller must pass `4` to allow three retries. An API that counts only retries in `maxRetries` would take `3`. Check the scheduler’s contract before choosing the value.
-
-<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-07-knowledge-validation-en.jpg" width="1451" height="1084" loading="lazy" alt="Verification workflow diagram" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>When a summary is incomplete, check the source and flag any missing facts.</figcaption></figure>
-
-`flow2spec kb check` validates routing, topic metadata and revisions. A topic that mistakenly says “four retries” can still pass a structural check. Catching that error requires comparing the wording with the implementation and boundary tests.
-
-When answering a question, the agent can cite its evidence and point out gaps without writing to the knowledge base. To save verified findings from that conversation, run `/f2s-kb-distill` explicitly.
-
-## Workflow
-
-With `intentRecognition` enabled, the agent chooses a skill based on what you ask it to do.
-
-| Request | Response |
-| --- | --- |
-| “Why did the export run four times?” | Check the rules and, if necessary, the code. Answer without making changes. |
-| “Are three retries reasonable?” | Discuss latency, failure costs and constraints. |
-| “First, help me decide which errors qualify.” | Clarify the scope with `/f2s-req-clarify`. |
-| “Add timeout retries to order exports.” | Implement the feature with `/f2s-kb-feat`. |
-| “Permission errors are being retried. Fix it.” | Fix and verify the behavior with `/f2s-kb-fix`. |
-
-<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-08-intent-recognition-en.jpg" width="1451" height="1084" loading="lazy" alt="Intent recognition diagram" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>A question, a request for clarification and an instruction to change code lead to different actions.</figcaption></figure>
-
-When intent recognition is off, name the skill explicitly. This setting controls skill selection. Automatic sync after a verified code change runs independently.
-
-### When a change needs a design
-
-Adding a retry policy to every background job raises a separate question. Which jobs can safely run twice, and which need protection against duplicate writes? Use `/f2s-req-tech` to record those decisions in `req-docs/` before implementation. The material in `stock-docs/` describes the existing system and serves as background.
-
-<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-09-dev-loop-en.jpg" width="1451" height="1084" loading="lazy" alt="Feature development diagram" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>A larger change can involve clarification, design, implementation, verification, knowledge updates and a commit.</figcaption></figure>
-
-The `f2s-kb-sync` step in the illustration represents knowledge updates. The agent handles this automatically after verifying code changes. You can still invoke `/f2s-kb-sync` to backfill several existing features at once.
-
-## Resuming work
+## 10. Picking up work in a new session
 
 Suppose you changed the export settings but have yet to test a permission error. The next session needs to know both what remains to be tested and which rules have been verified. Flow2Spec keeps unfinished work in `.task/` and verified project knowledge in `.Knowledge/`.
 
-<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-10-dev-closure-en.jpg" width="1451" height="1084" loading="lazy" alt="Task tracking diagram" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>A checklist preserves unfinished steps across sessions, while version checks protect shared changes.</figcaption></figure>
+<p><img src="../images/flow2spec-intro-10-dev-closure-en.jpg" width="1451" height="1084" loading="lazy" alt="A checklist preserves unfinished steps across sessions, while version checks protect shared changes." style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /></p>
 
 `changeTracking` controls task tracking per workflow. New projects enable `feat` and `implement` and disable `fix` by default. When tracking is enabled, the agent creates or resumes a checklist in the current task directory and archives it on completion. `/f2s-req-plan` always creates a checklist.
 
+In the task directory, `task.md` tracks progress, `context.md` points to relevant files and evidence, and `user-todos.md` lists what still needs human attention. When you say “Resume the order export change and test permission errors first,” the agent can find your checklist in your task index.
+
 To resume on a different computer, both machines must resolve the same `developerId`. With `collaboration.syncActiveTasks` enabled by default, commit the active task files and get the commit on the second machine. Archives in `completed/` stay local. If a task is missing, run `flow2spec doctor` to inspect the identity source and `TASK_ROOT`.
 
-## Maintenance
+### Who verifies the work?
+
+In `flow2spec.config.json`, `subAgent` allows skills that support delegation to split up independent work. For example, one agent could check how the scheduler counts attempts while another checks the arguments the export module passes. With `switchAgentVerification` enabled, a different agent verifies the work only when the skill explicitly calls for it and the work was actually delegated. Otherwise, the agent that made the change checks it.
+
+## 11. When two people edit the same rule
 
 Alice changes the export retry limit. Bob documents permission errors. Their task directories are separate, but they are editing the same export topic.
 
-<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-11-team-collaboration-en.jpg" width="1448" height="1086" loading="lazy" alt="Concurrent edits diagram" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>Alice and Bob keep separate task directories and check revisions when updating a shared topic.</figcaption></figure>
+By default, `.task/<developerId>/` keeps each developer’s tasks separate. Even if both checklists are in Git, Alice’s agent searches only her `TASK_ROOT` for work to resume. The two developers share the project knowledge in `.Knowledge/` through Git.
+
+<p><img src="../images/flow2spec-intro-11-team-collaboration-en.jpg" width="1448" height="1086" loading="lazy" alt="Alice and Bob keep separate task directories and check revisions when updating a shared topic." style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /></p>
 
 1. Both start with `revision: 7`. Each delta records revision 7 in `baseRevisions`.
 2. Alice applies her delta, bringing the topic to revision 8. Bob gets the update and runs `flow2spec kb plan <delta.json>` against his local delta.
@@ -175,9 +265,13 @@ Alice changes the export retry limit. Bob documents permission errors. Their tas
 
 The revision check uses the topic on local disk. Two developers on separate branches may both pass local checks and still have a Git conflict when they merge. See [Team collaboration](./team-collaboration.md).
 
-## Document retrieval and RAG
+Changes to different topics can be applied independently. If both developers edit the same topic, even in separate paragraphs, Bob needs to review Alice’s changes first. Simply changing the base revision from 7 to 8 could undo her correction to the retry limit.
 
-<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-11-vs-ordinary-kb-en.jpg" width="1451" height="1084" loading="lazy" alt="Retrieval workflows diagram" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>Document retrieval finds passages. A topic workflow also tracks dependencies and updates verified rules.</figcaption></figure>
+## 12. Finding documents and maintaining rules
+
+Search can turn up both designs, the one that allows five retries and the one that allows three. To tell which policy shipped, you also need to know which release each design belongs to and which conditions the code enforces.
+
+<p><img src="../images/flow2spec-intro-11-vs-ordinary-kb-en.jpg" width="1451" height="1084" loading="lazy" alt="Document retrieval finds passages. A topic workflow also tracks dependencies and updates verified rules." style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /></p>
 
 | Approach | How it answers a question about retries | What to maintain when the rule changes |
 | --- | --- | --- |
@@ -187,27 +281,69 @@ The revision check uses the topic on local disk. Two developers on separate bran
 
 The approaches can coexist. A team might use full-text or vector search to find an older design, then consult topics and tests on the current branch to check what shipped. Flow2Spec routes tasks using JSON and Markdown in the repository. It requires no vector database.
 
-## Common questions
+The five-retry design still explains the original decision. To fix today’s bug, the agent follows the project instructions, reads `flow2spec.config.json` and uses the appropriate `f2s-*` skill on the current branch. Unfinished checks stay in `.task/`. Once tests establish the new behavior, the agent updates the topic in `.Knowledge/`. The next developer can check the retry limit without guessing which design applies.
 
-<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-12-faq-en.jpg" width="1451" height="1084" loading="lazy" alt="Topic maintenance diagram" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>Review which rules a topic covers, identify missing details and split large topics when necessary.</figcaption></figure>
+## 13. Common questions
+
+<p><img src="../images/flow2spec-intro-12-faq-en.jpg" width="1451" height="1084" loading="lazy" alt="Review which rules a topic covers, identify missing details and split large topics when necessary." style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /></p>
+
+### How can I check whether a change affects other topics?
+
+Dependencies give you a starting point. The actual change determines which topics need edits. Suppose you raise the batch size limit for a job that recalculates scores.
+
+| Topic | Questions to check |
+| --- | --- |
+| Feature behavior | Does the job reject an oversized request or split it into smaller batches? |
+| Configuration | Did any flags, defaults, thresholds or override priorities change? |
+| Rules | Could resubmitting a batch award points twice? Do the locks, error codes and pre-commit checks still apply? |
+| Modules | Which callers share the batch method? Did the call chain or module boundaries change? |
+
+Consider a prize draw. Changing how many entries each person gets can affect the fields for claimed and remaining entries, rewards for browsing or buying, duplicate claim restrictions, prize settings, the campaign switch and its start and end dates. A note saying “updated the draw API” won’t help the next developer explain why a customer still has one entry left.
+
+The agent checks the main topic and its dependencies against the implementation and tests, updates only what changed and reports the validation results. You can save findings from a conversation and check the diff again at commit time. Unrecorded dependencies can still slip through, so check callers of shared code during review and regression testing.
+
+### How does a new assistant know which rules to follow?
+
+Install the entry instructions and skills for each client. They can all share the same project knowledge. If you tell a new assistant “First help me decide which errors qualify for a retry,” it should stick to clarification. Finding an existing design in the repository doesn’t authorize implementation.
+
+The entry instructions define what to read first and what the agent must avoid. The agent consults the routing manifest and checks the configuration before running a skill. The skill specifies when to ask questions and when to write files.
+
+The agent previews knowledge changes before applying them, checks the task list and acceptance criteria before archiving, and compares the diff with the rules before committing. After consulting code to answer a question, it cites the evidence and flags gaps. You decide whether to save the findings.
 
 ### Do we need to document the whole repository first?
 
-Start with one frequently changed module. Use `/f2s-kb-add <path>` to import the existing implementation. For an architecture overview, use `/f2s-doc-arch` to draft it, `/f2s-doc-final` to structure it and `/f2s-kb-build` to build topics.
+Start with one frequently changed module. You could import order exports first and add a scheduler topic when you need to investigate retry delays. If the team needs a project-wide overview first, start with the architecture draft in section 3.
 
 ### What if a topic gets too long?
 
 Separate rules that change independently. The scheduler topic can own attempt counts and delays, while the export topic documents the caller’s business constraints. Connect the topics with `topicDependencies` and keep longer discussions in the original design documents.
 
+A campaign module might span tens of thousands of lines. Split its topics by responsibility, keeping the scope, constraints and sources in each summary and the details in the reference documents.
+
+| What you need | Summary in `topics/` | Reference in `stock-docs/` |
+| --- | --- | --- |
+| Campaign scope and entry points | `campaign.md` | `campaign-overview-final.md` |
+| Task states and claim conditions | `campaign-tasks.md` | `campaign-task-rules-final.md` |
+| Fields for claimed and remaining entries | `campaign-data.md` | `campaign-data-model-final.md` |
+| External dependencies such as the prize service | `campaign-integrations.md` | `campaign-integrations-final.md` |
+
+For “Why can’t I claim an entry?” the agent checks the campaign scope, then the task states and claim conditions. For “Which field stores the remaining entries?” it turns to the data model. Separate matchers keep the word “campaign” from pulling in all four reference documents.
+
+### Where do I start if a module has no topic?
+
+Use `/f2s-kb-add <path>` to import a module from existing code and tests. To backfill several verified features, specify the scope with `/f2s-kb-sync`. To save a single fact you just verified in conversation, use `/f2s-kb-distill`. Routine code changes sync automatically after verification.
+
 ### Will a template update overwrite project rules?
+
+The startup check compares Core and template versions separately. If only Core changed, update the runtime and run `flow2spec init` to refresh client hooks. If the templates changed, check the topic revisions after initialization.
 
 A normal `flow2spec init` fills in missing templates and directories. If `projectRev` and `pkgRev` differ, follow the [upgrade guide](./upgrade-guide.md) and run `f2s-kb-upgrade`. Omit `--reset-knowledge` to preserve existing content. That flag overwrites template-managed knowledge files.
 
-## Quick start
+## 14. Try it in your project
 
-Try Flow2Spec on a single module if your team often repeats the same business rules or hands tasks between sessions. A short README may be enough for a one-off script.
+If you keep explaining a rule to different coding assistants or warning teammates that a document is out of date, try that module first. Both problems are common on long-lived projects with multiple contributors. A README may be enough for a one-off script or a personal tool with fewer than 5,000 lines and a handful of conventions. What matters most is how often the rules change and work changes hands.
 
-<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-13-quick-start-en.jpg" width="1448" height="1086" loading="lazy" alt="Project setup diagram" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>Try a single module with recurring questions or frequent handoffs.</figcaption></figure>
+<p><img src="../images/flow2spec-intro-13-quick-start-en.jpg" width="1448" height="1086" loading="lazy" alt="Try a single module with recurring questions or frequent handoffs." style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /></p>
 
 Run these commands at the project root.
 
@@ -216,8 +352,30 @@ npm install -g @double-coding/flow2spec
 flow2spec init
 ```
 
+Choose a client when prompted. Templates default to Chinese. For English, run `flow2spec init --locale en-US`. You can use the same knowledge base when you add another client later.
+
 In your coding assistant, ask about an existing rule. Request a small, testable change. After verification, review the Git diff for `.Knowledge/`. Open a fresh session, repeat your original question and check the rule and tests the agent cites.
+
+### Common skills
+
+When you’re getting started, try calling a skill by name. Once you know what it does, you can use everyday requests with `intentRecognition` enabled.
+
+| Goal | What to enter in your coding assistant |
+| --- | --- |
+| Clarify scope and exceptions | `/f2s-req-clarify` |
+| Write a technical design from clear requirements | `/f2s-req-tech` |
+| Add a feature or fix a bug and sync verified changes | `/f2s-kb-feat` or `/f2s-kb-fix` |
+| Import an existing module | `/f2s-kb-add <path>` |
+| Backfill implemented features | `/f2s-kb-sync` |
+| Save facts verified in a conversation | `/f2s-kb-distill` |
+| Write a user guide or adjust a landing page layout while keeping the knowledge base read-only | `/f2s-doc-polish` |
+| Check changes, write a commit message and commit locally | `/f2s-git-commit` |
+
+Once a fresh session answers “up to three retries,” try two follow-up questions.
+
+- **“What if the first attempt failed with a permission error?”** The job should stop immediately. If the agent suggests another attempt, check whether the topic spells out the exception.
+- **“What about reconciliation?”** The agent should consult the reconciliation settings. If it assumes the export limit applies, check the scope in the export topic and the matching conditions for both jobs.
 
 [Usage guide](./usage-guide.md) · [Command reference](./commands-reference.md) · [Architecture](./architecture.md)
 
-[Product deck (EN)](https://double-coding-lab.github.io/Flow2Spec/presentations/flow2spec-intro-public-en/) · [产品演示 PPT (中文)](https://double-coding-lab.github.io/Flow2Spec/presentations/flow2spec-intro-public/) · [GitHub](https://github.com/double-coding-lab/Flow2Spec) · [Website](https://double-coding-lab.github.io/Flow2Spec)
+[GitHub](https://github.com/double-coding-lab/Flow2Spec) · [Website](https://double-coding-lab.github.io/Flow2Spec)

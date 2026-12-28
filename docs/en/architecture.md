@@ -38,13 +38,24 @@ Use `index.md` to check topic boundaries. Agents route tasks using the manifest.
 
 1. Read `.Knowledge/manifest-routing.json`.
 2. Follow `manifest-routing.taskToTopicRules[].matcherPath` to the relevant `.Knowledge/matchers/<matcher>.json`.
-3. Read the matched topic and follow `topicDependencies`.
+3. Expand `topicDependencies` and read the prerequisites before the matched topic.
 4. If context is missing, check `.Knowledge/index.md` and the relevant `stock-docs` or `req-docs` files.
 5. Check the source for any remaining gaps. Ask for clarification if the scope is unclear.
 
 The rules for `match → expand → verify → act` are in `f2s-flow2spec-unified-entry.mdc` or `f2s-flow2spec-unified-entry.md`. Older projects may use `main.md(c)`.
 
-Codex starts with `AGENTS.md` at the repository root. `.codex/AGENTS.md` points to that file. Codex loads rules from `.codex/topics/` and skills from `skills/`, skipping `rules/`.
+Codex starts with `AGENTS.md` at the repository root. `.codex/AGENTS.md` points to that file. Codex loads rules from `.codex/topics/` and skills from `.codex/skills/`, skipping `rules/`.
+
+### Why prerequisites come first
+
+Suppose a user asks to enable retries for export jobs alone. The export topic says that jobs read `retryEnabled`. The shared configuration topic defines the default and the order of overrides. Changing a global default could affect every job.
+
+1. **Match** the export topic and identify the caller the user means.
+2. **Expand** `topicDependencies`. Read the shared configuration contract before the export override.
+3. **Verify** the behavior when the flag is absent, explicitly disabled or enabled locally. If precedence is unclear, follow the references to the loader and its tests.
+4. **Act** within the requested scope. Test a second job to confirm that its default behavior remains intact.
+
+Declare a dependency when missing a prerequisite could change the answer. Use links for further reading. `flow2spec kb check` checks structure and references. The implementation and tests establish how the flag actually behaves.
 
 ## 5. Workflows
 
@@ -99,7 +110,7 @@ Execution settings come from `flow2spec.config.json` at the repository root.
 
 ### 7.1 Primary/Sub Agent Responsibility Division Principle
 
-With `subAgent: false`, the primary agent runs all `f2s-*` steps sequentially.
+For skills governed by `subAgent`, setting it to `false` keeps work in the main session. See [Design principles](./design-principles.md) for the fixed roles in `f2s-doc-milestone`.
 
 With `subAgent: true` (default), the primary agent can delegate work when the skill’s criteria are met.
 

@@ -45,8 +45,11 @@ When the user input **clearly triggers** one of the following operational intent
 | 转成终稿模版、f2s-doc-final; convert to final-overview-template, f2s-doc-final | `f2s-doc-final` |
 | 生成项目里程碑、里程碑; generate project milestones, milestones | `f2s-doc-milestone` |
 | PDF 转 MD; PDF to MD | `f2s-doc-pdf` |
+| 写用户指南、写客户报告、优化宣传页 / draft or edit user guides, public READMEs, customer reports, landing pages and documentation layouts (exclude knowledge bases) | `f2s-doc-polish` |
 
 ## Decision Boundary
+
+Use `f2s-doc-polish` only to create or improve public materials, user documentation and the layout of those pages. Preserve useful information. Exclude internal reports, application UI and KB maintenance. Determine the audience and target before routing generic writing or layout requests. Keep knowledge bases read-only even for explicit commands and mixed targets.
 
 **Invoke**: the user clearly initiates an operational intent with high confidence.
 

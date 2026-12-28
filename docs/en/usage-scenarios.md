@@ -17,21 +17,25 @@
 
 > **You** 1. Same endpoint, differentiated by amount; 2. Points are reversed; failure does not block the flow, retry asynchronously; 3. Asynchronous T+1; 4. No review needed.
 
-> **Agent** Clarification complete. Run `/f2s-req-tech` to produce the technical design.
+> **Agent** I recorded the shared endpoint, asynchronous settlement and points retries. Should an amount above the remaining refundable balance be rejected or reduced? Should a repeated request reuse the original refund?
 
-> **You** /f2s-req-tech
+> **You** Reject excess amounts. Return the original refund for a repeated request ID. Never issue a second refund.
+
+> **Agent** I saved those edge cases and acceptance criteria to `.Knowledge/req-docs/refund-clarification.md`. I’ll use `/f2s-req-tech` to draft the design now.
 
 > **Agent** Generated `.Knowledge/req-docs/refund-tech-design.md`, which includes:
 > - API design: `POST /refunds`, `amount` field distinguishes full / partial refunds
 > - State machine: `PENDING -> SUCCESS / FAILED`
 > - Points reversal: asynchronous queue, failures go to dead letter queue, alert for manual handling
-> - Error code list
+> - Rejection of excess amounts, deduplication by request ID and error codes
+
+To stop at clarification, add “write the clarification document only” to the first request. By default, saving the clarification leads to a design. Implementation requires a separate request.
 
 ## Architectural Documentation into Knowledge Base
 
 > **You** /f2s-doc-arch Help me draft an order service architecture document, focusing on the creation flow, payment callback, idempotency, and message delivery. The code is in `src/order` and `src/payment`.
 
-> **Agent** Scanned the relevant directories. Generated `.Knowledge/stock-docs/order-service-architecture-draft.md`, which includes:
+> **Agent** Scanned the relevant directories. Generated `.Knowledge/stock-docs/project-architecture_draft.md`, which includes:
 > - Module boundaries and dependencies
 > - Creation flow sequence diagram
 > - Payment callback idempotency mechanism (based on the `payment_callback_log` table)
@@ -39,14 +43,14 @@
 >
 > Use `/f2s-doc-final` to generate a standardized final document.
 
-> **You** /f2s-doc-final .Knowledge/stock-docs/order-service-architecture-draft.md
+> **You** /f2s-doc-final .Knowledge/stock-docs/project-architecture_draft.md
 
-> **Agent** Generated `.Knowledge/stock-docs/order-service-architecture-final.md`, formatted according to the final-draft template, with placeholders for items still to be filled in.
+> **Agent** Generated `.Knowledge/stock-docs/project-architecture_final.md`, formatted according to the final-draft template, with placeholders for items still to be filled in.
 
-> **You** f2s-kb-build .Knowledge/stock-docs/order-service-architecture-final.md
+> **You** /f2s-kb-build .Knowledge/stock-docs/project-architecture_final.md
 
 > **Agent** Knowledge base sync complete:
-> - Added `.Knowledge/topics/order-service.md`
+> - Added `.Knowledge/topics/project-architecture.md` for the overview and `.Knowledge/topics/order-service.md` for order-specific rules
 > - Updated `.Knowledge/manifest-routing.json` (added routing rule)
 > - Generated `.Knowledge/matchers/order-service.json` (keywords: order creation, payment callback, idempotency, message delivery)
 > - Updated `.Knowledge/index.md`
@@ -77,6 +81,18 @@
 >
 > Synced the implemented refund flow and verified the knowledge base.
 
+### When verification fails
+
+Here is an alternative outcome during verification of the same change.
+
+> **You** Submit the same request ID twice and check both the refund records and points messages.
+
+> **Agent** There is one refund record but two reversal messages. Record deduplication passed. Message deduplication failed. I kept the failing case on the checklist and left the claim that points are reversed only once unverified.
+
+> **You** Fix the duplicate send and test an excessive refund amount too.
+
+> **Agent** The repeated request returns the original refund and sends only one reversal message. Excess amounts are rejected with no record or message. The refund service tests passed. This verifies the producer. The points consumer still needs a separate test for duplicate delivery.
+
 ## Post-Implementation Knowledge Base Recording
 
 > **You** /f2s-kb-sync The refund feature has gone live. Help me record the payment failure retry queue naming, dead letter table fields, and monitoring alerting criteria into the knowledge base.
@@ -97,16 +113,16 @@
 
 > **Agent** Fixed: Line 34 of `RefundService.java` changed to constructor injection; `RefundConfig` supplemented with `@Bean` declaration.
 >
-> The rule "`RestTemplate` must be injected as a Bean; direct instantiation is prohibited" has been prepared as a knowledge delta with the fix evidence. The corresponding topic will receive it only after revision preflight.
+> The constructor injection test passed. I recorded the rule requiring Bean injection for `RestTemplate` and the evidence for the fix, checked the revision, applied the delta and validated the result. The commit check can focus on subsequent edits.
 
 ## Knowledge Base Conflicts After Git Merge
 
-> **You** /f2s-kb-merge `.Knowledge/index.md` and `.Knowledge/stock-docs/order-service-architecture-final.md` have conflict markers after the merge. I have already resolved the conflicts in the business code manually.
+> **You** /f2s-kb-merge `.Knowledge/index.md` and `.Knowledge/stock-docs/project-architecture_final.md` have conflict markers after the merge. I have already resolved the conflicts in the business code manually.
 
 > **Agent** Scanned the conflict markers in both files:
 >
-> - `index.md`: 2 conflicts, both in topic description fields. Took the HEAD version (newer content). Resolved automatically.
-> - `order-service-architecture-final.md`: 1 conflict. The "monitoring alert threshold" differs between branches (3 vs. 5). Please confirm which one to keep.
+> - `index.md`: 2 conflicts, both in topic description fields. Checked the merged topic bodies and preserved new index entries from both sides.
+> - `project-architecture_final.md`: 1 conflict. The "monitoring alert threshold" differs between branches (3 vs. 5). Please confirm which one to keep.
 
 > **You** Use 3.
 

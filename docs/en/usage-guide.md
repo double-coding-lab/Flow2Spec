@@ -4,12 +4,16 @@
 
 ## 1. Initialize the project
 
+Run `flow2spec init` in the repository root and select your clients. You can also list them directly. This example configures Codex and Cursor with English templates.
+
 ```bash
-flow2spec init [cursor|claude|codex|dsh ...]
-flow2spec init [cursor|claude|codex|dsh ...] --locale en-US
-# Reset template-managed files:
-flow2spec init [cursor|claude|codex|dsh ...] --reset-knowledge
+flow2spec init codex cursor --locale en-US
+flow2spec doctor
 ```
+
+Supported client names are `cursor`, `claude`, `codex` and `dsh`. Use `flow2spec init codex --reset-knowledge` only when you intend to reset template-managed knowledge files.
+
+Check the configuration, client entry points and knowledge status in the doctor report. If a skill is missing, verify the project root, the client selected during setup and its `skills/` directory.
 
 `init` creates missing directories and templates, installs `rules/` and `skills/` for each client and updates the structure of `manifest-routing` and `matchers/`. Use `f2s-*` skills to maintain project documents and `includeAny` terms.
 
@@ -29,7 +33,7 @@ Run `Read(flow2spec.config.json)` at the project root before each skill.
 | **Claude Code** | `.claude/hooks/f2s-config-session.js` + `.claude/hooks/f2s-config-inject.js` + `.claude/settings.json` | `SessionStart` supplies one summary. `PreToolUse` prompts for a config read only on `f2s-*` skill calls. |
 | **Codex** | root `AGENTS.md` mandatory step + `.codex/topics/f2s-config-check.md` + `{{FLOW2SPEC_PROJECT_CONFIG}}` field-semantics table + `.codex/hooks/f2s-config-session.js` | `SessionStart` supplies a summary. The table defines the fields. Codex has no `PreToolUse` reminder. With `subAgent=true`, the agent must state whether it will delegate and why at the start of the skill. |
 | **DeepSeek Harness** | `@double-coding/flow2spec-deepseek-harness` or `flow2spec init dsh` | Prefer the [native Cordis plugin](https://github.com/double-coding-lab/Flow2Spec-DeepSeek-Harness). Without it, `init` creates the root `AGENTS.md` if missing, installs skills under `.dsh/skills/` (`.dsh/skills/<name>/SKILL.md`) and mirrors rules in `.dsh/topics/`. |
-| **Knowledge base (optional)** | `.Knowledge/manifest-routing` matches `config-precheck` | `.Knowledge/topics/f2s-config-precheck.md` summarizes the rule and links to the Codex version. |
+| **Knowledge base (optional)** | `.Knowledge/manifest-routing.json` matches `config-precheck` | `.Knowledge/topics/f2s-config-precheck.md` summarizes the rule and links to the Codex version. |
 
 [Commands Reference § 6) Sub-Agent Configuration](./commands-reference.md) · [Design Principles § 4.5.1](./design-principles.md)
 
@@ -41,7 +45,22 @@ Run `Read(flow2spec.config.json)` at the project root before each skill.
 
 ## 3. Typical Workflows
 
+### First steps in an existing project
+
+| Starting point | In the assistant | Expected result |
+| --- | --- | --- |
+| Code only, need a project overview | `/f2s-doc-arch` | An architecture draft with dependencies and open questions |
+| Need rules for a single module | `/f2s-kb-add src/orders` | Topics based on the actual implementation |
+| A verified final document | `/f2s-kb-build .Knowledge/stock-docs/project-architecture_final.md` | Topics, matching conditions and an index |
+| A question about current behavior | “Which order export failures can be retried? Show the evidence.” | A read-only answer identifying gaps in the evidence |
+
+Substitute paths from your project. If you just generated the architecture draft, run `/f2s-doc-final .Knowledge/stock-docs/project-architecture_draft.md` before building topics. You can start directly with a module if that is all you need.
+
+When `intentRecognition` is off, name the skill explicitly. Disabling task tracking affects the checklist. Knowledge sync still follows the implementation workflow after verification.
+
 ### Resume a task
+
+This example sets `fix` to `true` to track an interrupted fix. New projects enable only `feat` and `implement` by default.
 
 ```json
 {
@@ -56,6 +75,8 @@ Run `Read(flow2spec.config.json)` at the project root before each skill.
 When tracking is enabled, `f2s-kb-feat`, `f2s-kb-fix` and `f2s-implement-tech-design` write active task lists. The `f2s-task` rule matches keywords in a new session and loads unfinished steps.
 
 `f2s-req-plan` always creates a task list, even when tracking is off. [Commands Reference § f2s-req-plan](./commands-reference.md)
+
+If the refund endpoint is complete but duplicate requests are untested, start a new session with “Resume the refund endpoint and run the idempotency tests first.” If the checklist is missing, run `flow2spec doctor` to verify `TASK_ROOT`, then check `todo.json` and `active/` under that root. Across machines, ensure that the task files were committed and pulled.
 
 ### Team collaboration
 
@@ -79,7 +100,7 @@ Existing topics without revisions require a one-time migration with `flow2spec k
 
 ### Development and commits
 
-1. Resolve open questions with `f2s-req-clarify`. Use `f2s-req-tech` to write the design to `req-docs/`.
+1. Start with `f2s-req-clarify` for open questions. Once key decisions are settled and the clarification is saved, the agent normally continues to `f2s-req-tech`. Say “clarification only” to stop there.
 2. Use `implement-tech-design` for a written design, `f2s-kb-feat` for a feature, or `f2s-kb-fix` for a fix.
 3. The agent updates topic summaries after verification. Ordinary questions are read-only.
 4. Commit with `f2s-git-commit`. File fingerprints identify unsynced changes.
@@ -139,7 +160,7 @@ Legacy layout (V1): built-in migration removed; use a historical package version
 
 ## 5. Customization Suggestions
 
-- When customizing the "implement from technical design" logic for your project, prioritize adjusting **`f2s-implement-tech-design`**: Cursor `.cursor/rules/f2s-implement-tech-design.mdc`, Claude `.claude/rules/f2s-implement-tech-design.md`; Codex uses `.codex/AGENTS.md` and associated `skills/` as the source of truth.
+- When customizing the "implement from technical design" logic for your project, prioritize adjusting **`f2s-implement-tech-design`**: Cursor `.cursor/rules/f2s-implement-tech-design.mdc`, Claude `.claude/rules/f2s-implement-tech-design.md`; Codex starts at the root `AGENTS.md`. Its rule lives in `.codex/topics/f2s-implement-tech-design.md` and its skills in `.codex/skills/`. The nested `.codex/AGENTS.md` points to the root entry.
 - Running `init` again by default only fills in missing templates and performs package-level structural alignment — it does **not** replace `f2s-*` skills for maintaining business content. To reset `.Knowledge` from the template, add `--reset-knowledge`.
 
 ## 6. Skill Identification

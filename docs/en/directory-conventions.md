@@ -26,6 +26,9 @@
 | `Config Root/rules/` | Rule files (Cursor `.mdc`, Claude `.md`) |
 | `Config Root/skills/` | Skill definitions (`SKILL.md`) |
 | `Config Root/template/` | (Deprecated) No longer written to; historical directories may be cleaned up |
+| `AGENTS.md` | Codex repository entry point with reading order, settings and available skills |
+| `.codex/topics/` | Detailed rules loaded on demand by Codex |
+| `.codex/skills/` | Project skills for Codex, grouped by skill name |
 | `.codex/AGENTS.md` | Points to `AGENTS.md` at the repository root |
 | `.dsh/AGENTS.md` | DeepSeek Harness directory pointer; the complete project entry remains root `AGENTS.md` |
 | `.dsh/topics/` | Long-form rule mirrors loaded on demand by DeepSeek Harness |

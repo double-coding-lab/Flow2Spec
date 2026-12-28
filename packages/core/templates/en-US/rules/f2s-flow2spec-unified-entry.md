@@ -49,6 +49,7 @@ Some environments create an **independent `git worktree`** or equivalent isolate
 
 ## Task Routing
 
+- Limit `f2s-doc-polish` to public materials, user documentation and their page layouts. Preserve information and exclude application UI, internal records and knowledge bases.
 - Technical-design implementation: first read `.Knowledge/topics/f2s-implement-tech-design.md` (summary), then read the **full `rules/f2s-implement-tech-design.*`**; requirement documents live in `.Knowledge/req-docs/` by default.
 - Directory-boundary decisions: first read `.Knowledge/topics/f2s-stock-docs-vs-req-docs.md` (summary), then read the **full `rules/f2s-stock-docs-vs-req-docs.*`**.
 
@@ -83,6 +84,8 @@ Some environments create an **independent `git worktree`** or equivalent isolate
 - When ordinary Q&A drills into source code and answers from it, first complete the initial read and gap gate according to **`f2s-knowledge-preflight`**, then complete final KB follow-up closing according to **`f2s-kb-feedback-closing`**. Only suggest; do not write automatically.
 
 ## Automatic KB sync after implementation
+
+Standalone `f2s-doc-polish` work on public materials, user documentation and their layouts skips the sync below and keeps the KB read-only. Other implementation tasks follow the existing workflow.
 
 For every `f2s-*` skill, the agent checks sources, wording, format and destination and delivers in the same turn without requesting approval of copy, outlines, drafts or grouping. Honor explicit preview and read-only requests. Follow skill rules for missing business decisions, conflicting facts and destructive actions.
 
