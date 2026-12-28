@@ -1,0 +1,26 @@
+website/src/components/HomeHero.astro
+  s_da3c7af58180e4::t_915740d767fb4c 1-17,20-40,42-62
+  s_da3c7af58180e4::t_94012daff7a1de 18-19,41,63-72
+website/src/pages/en/index.astro
+  s_da3c7af58180e4::t_915740d767fb4c 4,20
+website/src/pages/index.astro
+  s_da3c7af58180e4::t_915740d767fb4c 4,20
+website/src/styles/global.css
+  s_da3c7af58180e4::t_915740d767fb4c 76,95-97,118
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.57-trip",
+  "base_commit_sha": "0674bdc2095210675dac195e58657ac9db312885",
+  "prompts": {},
+  "sessions": {
+    "s_da3c7af58180e4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2babd-4213-7742-ad21-38eee2e804e8",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "兰涛 <550947002@qq.com>"
+    }
+  }
+}
