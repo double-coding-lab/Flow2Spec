@@ -1,0 +1,23 @@
+docs/Flow2Spec基础介绍.md
+  s_da3c7af58180e4::t_136e0fcf79e6ce 7,13,15,39,41,78,394
+  s_da3c7af58180e4::t_7a13bbce03f159 9,11,21-29,31-33,37-38,40,43-47,49-56,60-62,64,80-81,100-106,120,270-272,274,307,319,377-379,392,395-397,414
+docs/en/Flow2Spec-Introduction.md
+  s_da3c7af58180e4::t_136e0fcf79e6ce 7,13,15,78
+  s_da3c7af58180e4::t_6eb968685a9233 9,11,21-29,31-33,37-41,43-47,49-56,60-62,64,80-81,100-106,120,270-272,274,307,319,379-381,394-399,416
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.57-trip",
+  "base_commit_sha": "99647702c83600367d67e41b1b1aa959fde0b528",
+  "prompts": {},
+  "sessions": {
+    "s_da3c7af58180e4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2babd-4213-7742-ad21-38eee2e804e8",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "兰涛 <550947002@qq.com>"
+    }
+  }
+}
