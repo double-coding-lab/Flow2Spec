@@ -1,0 +1,355 @@
+docs/en/usage-guide.md
+  s_9d02786f4cf3a7::t_2689aecb9b88c2 97,103-104,121
+packages/core/templates/zh-CN/rules/f2s-task.md
+  s_9d02786f4cf3a7::t_358a07a4fa210d 111,113
+.dsh/skills/f2s-doc-pdf/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 28,30
+.Knowledge/topics/f2s-implement-tech-design.md
+  s_9d02786f4cf3a7::t_a8fd955c1b7bba 3,24
+packages/core/templates/en-US/rules/f2s-flow2spec-unified-entry.md
+  s_9d02786f4cf3a7::t_f14632c0851649 94,96
+  s_9d02786f4cf3a7::t_4f1fe2a3063a8f 85-91,95,98
+  s_9d02786f4cf3a7::t_bb0926b8df453c 92-93,97
+  s_9d02786f4cf3a7::t_413ea244566471 112
+packages/core/templates/en-US/skills/f2s-doc-arch/SKILL.md
+  s_9d02786f4cf3a7::t_358a07a4fa210d 11,32,56,101,109
+.codex/topics/f2s-flow2spec-unified-entry.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 80-93,107
+packages/core/templates/zh-CN/skills/f2s-kb-fix/SKILL.md
+  s_9d02786f4cf3a7::t_4f1fe2a3063a8f 13,44
+.claude/skills/f2s-kb-addRules/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 29,41,50,52-54,56,61,115,127,137,147,153
+packages/core/templates/en-US/skills/f2s-doc-final/SKILL.md
+  s_9d02786f4cf3a7::t_358a07a4fa210d 12,66,75
+.codex/skills/f2s-doc-arch/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 11,32,56,101,109
+packages/core/templates/en-US/rules/f2s-kb-feedback-closing.md
+  s_9d02786f4cf3a7::t_413ea244566471 23
+  s_9d02786f4cf3a7::t_4f1fe2a3063a8f 112,114
+packages/core/templates/zh-CN/rules/f2s-topic-authoring.md
+  s_9d02786f4cf3a7::t_358a07a4fa210d 33
+packages/core/templates/zh-CN/skills/f2s-doc-final/SKILL.md
+  s_9d02786f4cf3a7::t_f14632c0851649 66
+  s_9d02786f4cf3a7::t_358a07a4fa210d 12,75
+.claude/hooks/f2s-update-check.js
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 12-13
+.Knowledge/stock-docs/Flow2Spec-任务清单与变更追踪.md
+  s_9d02786f4cf3a7::t_a26d0371a33e35 24,98-100
+.Knowledge/index.md
+  s_9d02786f4cf3a7::t_a26d0371a33e35 32
+  s_9d02786f4cf3a7::t_e49fba2c368edd 33
+.dsh/skills/f2s-kb-feat/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 13,44,84
+packages/core/templates/en-US/skills/f2s-kb-add/SKILL.md
+  s_9d02786f4cf3a7::t_f14632c0851649 82
+  s_9d02786f4cf3a7::t_413ea244566471 107
+  s_9d02786f4cf3a7::t_358a07a4fa210d 14,57-58,112,127
+.claude/skills/f2s-kb-sync/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 3,8,10,12,14,16,18,20,22,24,26,28,30,32-34,36,38,40,42-43,47-48
+.dsh/topics/f2s-topic-authoring.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 29
+packages/core/templates/en-US/skills/f2s-doc-pdf/SKILL.md
+  s_9d02786f4cf3a7::t_358a07a4fa210d 28,30
+.dsh/skills/f2s-kb-build/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 58
+.codex/skills/f2s-kb-add/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 14,57-58,82,107,112,127
+.cursor/skills/f2s-doc-pdf/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 28,30
+packages/core/templates/zh-CN/skills/f2s-kb-add/SKILL.md
+  s_9d02786f4cf3a7::t_358a07a4fa210d 14,57-58,112,127
+  s_9d02786f4cf3a7::t_413ea244566471 107
+  s_9d02786f4cf3a7::t_f14632c0851649 82
+.codex/skills/f2s-git-commit/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 3,60,72,74-78,82,139,154,164,172,182,193,199
+packages/core/templates/zh-CN/skills/f2s-git-commit/SKILL.md
+  s_9d02786f4cf3a7::t_d37cfe4b98bcc5 182,193,199
+  s_9d02786f4cf3a7::t_413ea244566471 60,139,154,164,172
+  s_9d02786f4cf3a7::t_bb0926b8df453c 3,72,74-78,82
+.cursor/skills/f2s-doc-final/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 12,66,75
+.cursor/skills/f2s-kb-feat/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 13,44,84
+.dsh/skills/f2s-kb-add/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 14,57-58,82,107,112,127
+.codex/skills/f2s-doc-pdf/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 28,30
+.Knowledge/topics/f2s-kb-distill.md
+  s_9d02786f4cf3a7::t_a8fd955c1b7bba 3,15
+.cursor/skills/f2s-kb-sync/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 3,8,10,12,14,16,18,20,22,24,26,28,30,32-34,36,38,40,42-43,47-48
+.codex/topics/f2s-kb-feedback-closing.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 18,107,109
+.claude/skills/f2s-doc-final/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 12,66,75
+packages/core/templates/zh-CN/skills/f2s-doc-arch/SKILL.md
+  s_9d02786f4cf3a7::t_358a07a4fa210d 11,32,56,101,109
+docs/en/usage-scenarios.md
+  s_9d02786f4cf3a7::t_2689aecb9b88c2 64,122,130,134,142,191
+packages/core/capabilities.json
+  s_9d02786f4cf3a7::t_cd63812721ed7f 18-19
+packages/core/templates/zh-CN/knowledge/manifest-routing.json
+  s_9d02786f4cf3a7::t_98335209bba715 2
+docs/命令说明.md
+  s_9d02786f4cf3a7::t_c83a51ecfeb67e 26,342,360,725,727,732-733,741-747
+  s_9d02786f4cf3a7::t_2689aecb9b88c2 307,319,323-324,331,347,355,361-362,364,373,513,515
+packages/cli/cli.js
+  s_9d02786f4cf3a7::t_cd63812721ed7f 344-345,353-354,372,570
+  s_9d02786f4cf3a7::t_a54654a1ba46fe 315-337,571-574
+packages/core/templates/en-US/rules/f2s-topic-authoring.md
+  s_9d02786f4cf3a7::t_358a07a4fa210d 34
+.Knowledge/topics/flow2spec-core-package.md
+  s_9d02786f4cf3a7::t_c649c8c87beaa3 3,19,24
+.cursor/skills/f2s-kb-fix/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 13,44
+packages/core/templates/en-US/skills/f2s-kb-fix/SKILL.md
+  s_9d02786f4cf3a7::t_4f1fe2a3063a8f 13,44
+.codex/hooks/f2s-update-check.js
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 12-13
+packages/core/templates/zh-CN/skills/f2s-doc-pdf/SKILL.md
+  s_9d02786f4cf3a7::t_358a07a4fa210d 28,30
+.dsh/topics/f2s-implement-tech-design.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 122-123,136
+docs/使用案例-模拟对话.md
+  s_9d02786f4cf3a7::t_2689aecb9b88c2 64,122,130,134,142,191
+packages/core/templates/en-US/skills/f2s-kb-sync/SKILL.md
+  s_9d02786f4cf3a7::t_d37cfe4b98bcc5 3,8,10,12,14,16,18,20,22,24,26,28,30,32-34,36,38,40,42,45,47-48
+  s_9d02786f4cf3a7::t_bb0926b8df453c 43
+docs/en/commands-reference.md
+  s_9d02786f4cf3a7::t_2689aecb9b88c2 264,274,277-278,283,297,304,309-310,312,320,444,446
+  s_9d02786f4cf3a7::t_c83a51ecfeb67e 26,293,308,631,636-637,643-651
+.claude/rules/f2s-implement-tech-design.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 128-129,142
+.cursor/rules/f2s-task.mdc
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 111,113
+packages/core/templates/en-US/rules/f2s-task.md
+  s_9d02786f4cf3a7::t_358a07a4fa210d 111
+.claude/skills/f2s-doc-pdf/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 28,30
+scripts/test-knowledge-coverage.js
+  s_9d02786f4cf3a7::t_5f7530f86cca2d 1-17,19-32,35,37-39,41,43,46,49-50,53,55-62,64,66,70-72,74-75,77-78
+  s_9d02786f4cf3a7::t_a54654a1ba46fe 18,33,36,40,42,44-45,47-48,51-52,54,63,65,67-69,73,76,79-82
+  s_9d02786f4cf3a7::t_bccbbd666f0bb5 34
+.dsh/skills/f2s-kb-sync/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 3,8,10,12,14,16,18,20,22,24,26,28,30,32-34,36,38,40,42-43,47-48
+scripts/test-template-knowledge.js
+  s_9d02786f4cf3a7::t_78c35e7279bcf1 7,15-22,24-39,44-46
+  s_9d02786f4cf3a7::t_60a2825da15647 23,40-43
+packages/core/templates/zh-CN/rules/f2s-kb-feedback-closing.md
+  s_9d02786f4cf3a7::t_413ea244566471 21
+  s_9d02786f4cf3a7::t_4f1fe2a3063a8f 110,112
+packages/core/templates/zh-CN/rules/f2s-implement-tech-design.md
+  s_9d02786f4cf3a7::t_4f1fe2a3063a8f 129-130,143
+packages/core/templates/en-US/skills/f2s-kb-build/SKILL.md
+  s_9d02786f4cf3a7::t_358a07a4fa210d 58
+package.json
+  s_9d02786f4cf3a7::t_5f7530f86cca2d 14
+.codex/skills/f2s-kb-fix/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 13,44
+.codex/skills/f2s-kb-addRules/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 29,41,50,52-54,56,61,115,127,137,147,153
+packages/core/templates/zh-CN/skills/f2s-kb-upgrade/SKILL.md
+  s_9d02786f4cf3a7::t_358a07a4fa210d 269
+  s_9d02786f4cf3a7::t_413ea244566471 230,326
+.codex/topics/f2s-implement-tech-design.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 122-123,136
+.dsh/topics/f2s-kb-feedback-closing.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 18,107,109
+packages/core/templates/en-US/skills/f2s-kb-feat/SKILL.md
+  s_9d02786f4cf3a7::t_4f1fe2a3063a8f 13,44,84
+.claude/skills/f2s-kb-feat/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 13,44,84
+.cursor/skills/f2s-git-commit/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 3,60,72,74-78,82,139,154,164,172,182,193,199
+.claude/skills/f2s-kb-build/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 58
+.cursor/skills/f2s-kb-add/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 14,57-58,82,107,112,127
+docs/团队协作.md
+  s_9d02786f4cf3a7::t_c83a51ecfeb67e 175
+packages/cli/package.json
+  s_9d02786f4cf3a7::t_6a8371ca96a507 3,22
+.cursor/skills/f2s-kb-addRules/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 29,41,50,52-54,56,61,115,127,137,147,153
+packages/core/index.js
+  s_9d02786f4cf3a7::t_cd63812721ed7f 14,137-138
+.Knowledge/matchers/m-f2s-kb-sync.json
+  s_9d02786f4cf3a7::t_a8fd955c1b7bba 1-9,12-19
+  s_9d02786f4cf3a7::t_e49fba2c368edd 10-11
+.claude/skills/f2s-doc-arch/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 11,32,56,101,109
+.dsh/skills/f2s-kb-fix/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 13,44
+.dsh/topics/f2s-flow2spec-unified-entry.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 80-93,107
+.Knowledge/manifest-routing.json
+  s_9d02786f4cf3a7::t_c649c8c87beaa3 231
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 2
+  s_9d02786f4cf3a7::t_a8fd955c1b7bba 39-40,223-230,338-339
+.claude/rules/f2s-task.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 110,112
+.codex/skills/f2s-kb-build/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 58
+packages/core/templates/zh-CN/skills/f2s-kb-build/SKILL.md
+  s_9d02786f4cf3a7::t_358a07a4fa210d 58
+.dsh/topics/f2s-task.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 102,104
+docs/en/team-collaboration.md
+  s_9d02786f4cf3a7::t_c83a51ecfeb67e 144
+packages/core/templates/en-US/skills/f2s-kb-upgrade/SKILL.md
+  s_9d02786f4cf3a7::t_358a07a4fa210d 269
+  s_9d02786f4cf3a7::t_17af54aaec5067 230
+  s_9d02786f4cf3a7::t_413ea244566471 326
+.claude/skills/f2s-kb-fix/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 13,44
+.Knowledge/topics/f2s-kb-sync.md
+  s_9d02786f4cf3a7::t_a8fd955c1b7bba 1-2,5-14,21-24
+  s_9d02786f4cf3a7::t_c649c8c87beaa3 3-4,15-20
+packages/core/templates/en-US/knowledge/topics/f2s-req-plan.md
+  s_9d02786f4cf3a7::t_f14632c0851649 27
+  s_9d02786f4cf3a7::t_4f1fe2a3063a8f 21,25
+.cursor/hooks/f2s-update-check.js
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 12-13
+docs/使用说明.md
+  s_9d02786f4cf3a7::t_2689aecb9b88c2 84,90-91,108
+packages/core/templates/en-US/skills/f2s-req-plan/SKILL.md
+  s_9d02786f4cf3a7::t_4f1fe2a3063a8f 11,111,137-138
+  s_9d02786f4cf3a7::t_358a07a4fa210d 94
+docs/en/Flow2Spec-Introduction.md
+  s_9d02786f4cf3a7::t_2689aecb9b88c2 53,215,235,355,366,382,418
+.cursor/skills/f2s-doc-arch/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 11,32,56,101,109
+docs/Flow2Spec基础介绍.md
+  s_9d02786f4cf3a7::t_2689aecb9b88c2 53,215,235,339,350,366,402
+packages/core/templates/zh-CN/skills/f2s-kb-addRules/SKILL.md
+  s_9d02786f4cf3a7::t_358a07a4fa210d 29,41,50,52-54,56,61,115,127,137,147,153
+.codex/topics/f2s-task.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 102,104
+.claude/skills/f2s-kb-upgrade/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 230,269,326
+packages/core/templates/zh-CN/rules/f2s-flow2spec-unified-entry.md
+  s_9d02786f4cf3a7::t_17af54aaec5067 91
+  s_9d02786f4cf3a7::t_f14632c0851649 94,96
+  s_9d02786f4cf3a7::t_bb0926b8df453c 92-93,97
+  s_9d02786f4cf3a7::t_4f1fe2a3063a8f 85-90,95,98
+  s_9d02786f4cf3a7::t_413ea244566471 112
+.cursor/rules/f2s-topic-authoring.mdc
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 33
+.codex/skills/f2s-kb-upgrade/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 230,269,326
+packages/core/templates/zh-CN/AGENTS.md
+  s_9d02786f4cf3a7::t_4f1fe2a3063a8f 35-38,40
+  s_9d02786f4cf3a7::t_413ea244566471 39
+.Knowledge/topics/f2s-req-plan.md
+  s_9d02786f4cf3a7::t_a8fd955c1b7bba 3,21,25,27
+.claude/rules/f2s-topic-authoring.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 32
+.cursor/rules/f2s-implement-tech-design.mdc
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 129-130,143
+.claude/skills/f2s-kb-add/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 14,57-58,82,107,112,127
+.Knowledge/topics/skill-authoring.md
+  s_9d02786f4cf3a7::t_a8fd955c1b7bba 3,75-76
+.codex/skills/f2s-req-plan/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 11,94,111,137-138
+.cursor/rules/f2s-flow2spec-unified-entry.mdc
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 85-98,112
+.cursor/skills/f2s-kb-upgrade/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 230,269,326
+.cursor/rules/f2s-kb-feedback-closing.mdc
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 21,110,112
+packages/core/templates/en-US/skills/f2s-kb-addRules/SKILL.md
+  s_9d02786f4cf3a7::t_358a07a4fa210d 29,41,50,52-54,56,61,115,127,137,147,153
+.codex/skills/f2s-kb-feat/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 13,44,84
+.dsh/skills/f2s-doc-final/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 12,66,75
+packages/core/lib/developerId.js
+  s_9d02786f4cf3a7::t_d0e10e744abe77 65,68,82,152
+packages/core/templates/en-US/skills/f2s-git-commit/SKILL.md
+  s_9d02786f4cf3a7::t_bb0926b8df453c 3,72,74-78,82
+  s_9d02786f4cf3a7::t_413ea244566471 60,139,154,164,172
+  s_9d02786f4cf3a7::t_d37cfe4b98bcc5 182,193,199
+.claude/rules/f2s-flow2spec-unified-entry.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 84-97,111
+packages/core/templates/zh-CN/skills/f2s-req-plan/SKILL.md
+  s_9d02786f4cf3a7::t_358a07a4fa210d 94
+  s_9d02786f4cf3a7::t_4f1fe2a3063a8f 11,111,137-138
+.Knowledge/topics/f2s-git-commit.md
+  s_9d02786f4cf3a7::t_a8fd955c1b7bba 10,14,39
+  s_9d02786f4cf3a7::t_c649c8c87beaa3 3,24
+.codex/skills/f2s-doc-final/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 12,66,75
+.dsh/skills/f2s-doc-arch/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 11,32,56,101,109
+.claude/skills/f2s-req-plan/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 11,94,111,137-138
+.codex/topics/f2s-topic-authoring.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 29
+packages/core/templates/zh-CN/knowledge/topics/f2s-req-plan.md
+  s_9d02786f4cf3a7::t_4f1fe2a3063a8f 21,25
+  s_9d02786f4cf3a7::t_17af54aaec5067 27
+.claude/skills/f2s-git-commit/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 3,60,72,74-78,82,139,154,164,172,182,193,199
+.cursor/skills/f2s-req-plan/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 11,94,111,137-138
+docs/设计说明.md
+  s_9d02786f4cf3a7::t_2689aecb9b88c2 167,169,543,545,561,563
+.codex/skills/f2s-kb-sync/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 3,8,10,12,14,16,18,20,22,24,26,28,30,32-34,36,38,40,42-43,47-48
+packages/core/package.json
+  s_9d02786f4cf3a7::t_72cb1b566f75bf 3
+  s_9d02786f4cf3a7::t_98335209bba715 4
+packages/core/templates/en-US/rules/f2s-implement-tech-design.md
+  s_9d02786f4cf3a7::t_4f1fe2a3063a8f 129-130,143
+packages/core/templates/en-US/knowledge/manifest-routing.json
+  s_9d02786f4cf3a7::t_98335209bba715 2
+.cursor/skills/f2s-kb-build/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 58
+.dsh/skills/f2s-kb-addRules/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 29,41,50,52-54,56,61,115,127,137,147,153
+.dsh/skills/f2s-kb-upgrade/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 230,269,326
+.dsh/skills/f2s-req-plan/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 11,94,111,137-138
+packages/core/templates/zh-CN/skills/f2s-kb-sync/SKILL.md
+  s_9d02786f4cf3a7::t_bb0926b8df453c 43
+  s_9d02786f4cf3a7::t_d37cfe4b98bcc5 3,8,10,12,14,16,18,20,22,24,26,28,30,32-34,36,38,40,42,47-48
+docs/en/design-principles.md
+  s_9d02786f4cf3a7::t_2689aecb9b88c2 115,117,459,461,478,480
+.dsh/skills/f2s-git-commit/SKILL.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 3,60,72,74-78,82,139,154,164,172,182,193,199
+packages/core/lib/knowledgeCoverage.js
+  s_9d02786f4cf3a7::t_cd63812721ed7f 1-5,8-9,13,15-16,19-20,25-32,35-57,60-63,65-66,83-86,94-114,117-120,127-129,132,134-136,138-151,159-170,173-175,177-179,189-192,194-200,202-210
+  s_9d02786f4cf3a7::t_bccbbd666f0bb5 67-80,82,121-126,130-131
+  s_9d02786f4cf3a7::t_a54654a1ba46fe 6-7,10-12,14,58-59,64,81,87-93,115-116,137,152-158,172,176,180-188,193,201
+  s_9d02786f4cf3a7::t_d0e10e744abe77 17-18,21-24,33-34,133,171
+AGENTS.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 44-49,107,116
+.claude/rules/f2s-kb-feedback-closing.md
+  s_9d02786f4cf3a7::t_36fb66c2f50db6 21,110,112
+packages/core/templates/en-US/AGENTS.md
+  s_9d02786f4cf3a7::t_4f1fe2a3063a8f 35-40
+packages/core/templates/zh-CN/skills/f2s-kb-feat/SKILL.md
+  s_9d02786f4cf3a7::t_4f1fe2a3063a8f 44,84
+  s_9d02786f4cf3a7::t_f14632c0851649 13
+packages/core/index.d.ts
+  s_9d02786f4cf3a7::t_cd63812721ed7f 299-302
+  s_9d02786f4cf3a7::t_a54654a1ba46fe 298,303-304
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.57-trip",
+  "base_commit_sha": "0e4693c155e618962722fc98e109cb943990500f",
+  "prompts": {},
+  "sessions": {
+    "s_9d02786f4cf3a7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ba94-472a-75c0-94dc-b2d08748f6a9",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "兰涛 <550947002@qq.com>"
+    }
+  }
+}
