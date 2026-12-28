@@ -4,41 +4,64 @@
 
 [Product deck (EN)](https://double-coding-lab.github.io/Flow2Spec/presentations/flow2spec-intro-public-en/) · [产品演示 PPT (中文)](https://double-coding-lab.github.io/Flow2Spec/presentations/flow2spec-intro-public/)
 
-Flow2Spec is a framework that helps developers and coding agents maintain project knowledge together. Before editing code, the agent checks the rules on the current branch. Once the change passes verification, it updates the relevant topic summaries in the same session. You can review and commit the rules alongside the code in Git without asking for a separate sync.
+Flow2Spec helps teams use AI to maintain and share project knowledge. As you work, the agent looks up the requirements, architecture notes and business rules relevant to your question. Once a code change passes verification, it automatically updates the summaries locally. **Commit those summaries alongside the code in Git and teammates can check what changed, when the rule applies and where to verify it.**
 
-A teammate spots four attempts for the same order export in the logs. Last week the team cut the retry limit from five to three. Why did the job still run four times?
+Imagine you work on an online store. A tester asks about a refund.
 
-> Retry an order export at most three times after a network timeout. Fail immediately on permission errors. Leave other background jobs unchanged.
+> The order hasn’t shipped and the refund is exactly ¥200. Does today’s build still send it for manual review?
 
-Compare last week’s request with the errors in the log. **If the first three attempts timed out, the fourth was expected.** The initial call doesn’t count as a retry. If it failed with a permission error, even a second attempt was a bug.
+The handbook that support uses says every refund needs manual review. Today the developers added an exception. Refunds of up to ¥200 qualify for automatic approval if the order hasn’t shipped.
 
-| When | What the agent checks |
-| --- | --- |
-| The change passes its tests | Record which jobs the rule covers, the retry limit and the exceptions. Update the index if needed. |
-| A teammate asks in a new session | Read the topic on the current branch and explain how three retries can mean four attempts. Leave the files unchanged. |
-| You commit through Flow2Spec | Compare file fingerprints to see what changed since the last check and whether any rule changes went unrecorded. |
+The new build approves this refund automatically. Was that build running in production when the customer filed the request?
 
 <p><img src="../images/flow2spec-intro-cover-en.jpg" width="1451" height="1084" loading="eager" alt="A project knowledge graph connects API contracts, business rules and development conventions." style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /></p>
 
 ## 1. Who keeps project knowledge up to date?
 
-When you introduce a coding agent to an existing project, you might start with an `AGENTS.md` or `CLAUDE.md` file. It can explain the directory structure, how to run tests and which APIs must stay backward compatible. As the collection grows, you might publish a documentation site and add full-text or vector search.
+Before making the change, the developer can ask the agent, “Which module reviews refunds? Where does it get the shipping status?” The agent looks up the relevant architecture notes, business rules and design decisions, then checks the implementation. The developer can start with the review conditions and the callers they affect.
 
-A few months later, the developer who wrote the export feature has moved to another team. A colleague investigating a failed job finds two retry policies. One says five retries, the other three. Both were correct at some point. Which one applies to the branch your colleague has checked out?
+The developer tests three refunds. Once the tests pass, the agent updates the refund summary in the same session, records the conditions and exceptions, and points to the implementation and tests. There’s no need to request a separate sync.
+
+| Order status | Refund amount | Expected result in the new version |
+| --- | --- | --- |
+| Unshipped | ¥200 | Automatic approval. The limit includes ¥200. |
+| Unshipped | ¥201 | Manual review |
+| Shipped | ¥100 | Manual review. Shipped orders don’t qualify at any amount. |
+
+The developer puts the summary, code and tests in one Git commit so reviewers can compare them. Once the tester checks out the updated branch and asks about the ¥200 refund, the agent can point to both conditions and the test that covers the exact limit.
+
+**If production still runs the old version, manual review is expected.** The on-call engineer checks the deployment record for the time of the request, then compares the logs with the rules for that version. That tells them whether to check the rollout or investigate the review logic.
 
 <p><img src="../images/flow2spec-intro-01-preface-en.jpg" width="1448" height="1086" loading="lazy" alt="Project instructions, documentation and search provide context. Keeping those sources current requires a maintenance process." style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /></p>
 
-When designing Flow2Spec, we started with a question. Who’s in the best position to settle this? The developer who just changed the code knows why it changed and has the tests to show which jobs still follow the old rule. Months later, a teammate may have to reconstruct that work from chat logs and interviews.
+### Why update the summary after verification?
 
-## 2. Why project memory goes stale
+The developer who just made the change knows why it was needed and has tests showing which cases still follow the old rule. Months later, that developer may have moved to another team. Reconstructing the decision from chat history can take longer than recording it when the tests pass.
 
-Chat history can explain why someone made a decision. It can also preserve decisions the team later reversed. An early spec might say “retry every failure,” even though the team later restricted retries to network timeouts after seeing repeated permission errors in production.
+Your assistant may remember every detail of last week’s discussion. How does it find out that a colleague changed the policy this morning? Flow2Spec stores the summary in the project repository. The update starts on your colleague’s machine. Once they push the commit and you check it out, both assistants can consult the same revision.
+
+<a id="2-why-project-memory-goes-stale"></a>
+
+## 2. Where to look for requirements, designs and current rules
+
+When you introduce a coding agent to an existing project, you might start with an `AGENTS.md` or `CLAUDE.md` file. It can explain the directory structure, how to run tests and which APIs must stay backward compatible. As the collection grows, you might publish a documentation site and add full-text or vector search.
+
+A discussion can explain what the team considered. Some proposals were dropped. Others apply only to another module. Reading the entire thread makes it easy to miss a condition like “unshipped.” Flow2Spec organizes the material by the questions it can answer.
+
+| Question | Where to look |
+| --- | --- |
+| Why did the product team choose ¥200? What alternatives did they consider? | Check the requirements and design records. If the rationale is missing, ask the person who made the decision. |
+| Which modules would a developer need to check before adding partial refunds? | Follow the architecture notes and module dependencies to the review entry point, order status and payment API. |
+| Which conditions should a tester expect in this build? | Read the topic summary in `.Knowledge/topics/` and follow its references to the code and boundary tests. |
+| Why did a particular refund go to manual review in production? | Identify the deployed version and compare its rules with the order status and logs at the time of the request. |
 
 <p><img src="../images/flow2spec-intro-02-memory-en.jpg" width="1451" height="1084" loading="lazy" alt="Loading unrelated rules can crowd out the constraints that matter for the task." style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /></p>
 
-Loading every discussion can bury a key constraint. Order exports and payment callbacks both mention retries, but they may handle the same failure differently. Someone still has to tell the agent which proposals shipped, which ones the team dropped and which ones apply to another module.
+### Using shared knowledge outside software development
 
-Requirements and design documents preserve the options the team considered. Topic summaries in `.Knowledge/topics/` describe what the current implementation does, when a rule applies and where to verify it. During an incident, check the deployment record to see which version is running in production.
+Teams that share documents through Git can maintain procedures by topic too. A support team revising its refund policy could record the effective date, channels covered, exceptions and approval record together. A new colleague handling a request filed last month could use the filing date to find the policy in effect at the time.
+
+Flow2Spec’s automatic updates currently focus on software development. When support procedures, operations manuals or project decisions change, the owner needs to confirm where the change applies and explicitly request a knowledge update. Ordinary questions and copy edits leave the knowledge base unchanged.
 
 ## 3. How development builds a project knowledge graph
 
@@ -51,6 +74,10 @@ Order exports, job scheduling and permissions can each have their own **topic**.
 When taking over a project, you can draft an architecture overview with `/f2s-doc-arch`, review and structure it with `/f2s-doc-final` and build topics with `/f2s-kb-build`. If you only maintain the orders module, you can start with `/f2s-kb-add <path>`.
 
 ### How a rule gets into the knowledge base
+
+An order export used to retry every failure up to five times. The on-call engineer noticed that accounts without export permission got the same error on every attempt. The team revised the requirement.
+
+> Retry an order export at most three times after a network timeout. Fail immediately on permission errors. Leave other background jobs unchanged.
 
 Suppose order exports and reconciliation jobs share a scheduler. Changing its default could make every export test pass while also changing reconciliation behavior. The agent needs to identify which caller supplies the retry limit and add a regression check for reconciliation.
 
@@ -70,7 +97,13 @@ The first attempt does not count as a retry. Return permission errors immediatel
 This limit applies only to exports. Reconciliation keeps its existing settings.
 ```
 
-A new session can now answer “How many retries does an export allow?” directly from the topic. A question about reconciliation still requires checking that job’s configuration.
+After checking out the change, a teammate notices four attempts for one export in the logs. **The initial attempt doesn’t count as a retry.** If the first three attempts timed out, the fourth was expected. If the first failed with a permission error, even a second attempt was a bug.
+
+| When | How the agent uses the rule |
+| --- | --- |
+| The change passes its tests | Record the affected jobs, limit and exceptions in the export topic. Update the index if needed. |
+| You commit through Flow2Spec | Compare file fingerprints and check whether edits since the last review affect the rule. |
+| A teammate asks about the logs | Consult the current branch without editing files. Explain how three retries can mean four attempts. Check reconciliation settings separately. |
 
 ### What changes after verification
 
@@ -84,7 +117,7 @@ Switching branches brings back the corresponding topics and code. To find out wh
 
 ## 4. How the agent finds the right topic
 
-A new session asks, “Will the system retry an order export after a timeout?” The repository may also contain topics on payment callback retries, report exports and connection pool timeouts. The agent needs to distinguish them.
+“Will an order export retry after a timeout?” The repository may also have topics on payment callback retries, report exports and connection pool timeouts. Order exports and payment callbacks both mention retries, but each may handle different errors.
 
 <p><img src="../images/flow2spec-intro-04-routing-protocol-en.jpg" width="1451" height="1084" loading="lazy" alt="The routing manifest points to matchers, topic summaries and supporting documents." style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /></p>
 
@@ -234,9 +267,11 @@ Fingerprints live in the current worktree’s Git metadata. A restored or switch
 
 The commit skill also checks the diff, conflict markers and the staged files. If you’re committing the export fix while a report change is still in progress, check that only the files for the fix are included.
 
-## 10. Picking up work in a new session
+<a id="10-picking-up-work-in-a-new-session"></a>
 
-Suppose you changed the export settings but have yet to test a permission error. The next session needs to know both what remains to be tested and which rules have been verified. Flow2Spec keeps unfinished work in `.task/` and verified project knowledge in `.Knowledge/`.
+## 10. Personal task progress and shared project knowledge
+
+You’ve changed the export settings and still need to test a permission error. That reminder belongs on your checklist in `.task/` so you can resume in another session. Once the test confirms that the job stops immediately on a permission error, the agent records that behavior in `.Knowledge/` for the team.
 
 <p><img src="../images/flow2spec-intro-10-dev-closure-en.jpg" width="1451" height="1084" loading="lazy" alt="A checklist preserves unfinished steps across sessions, while version checks protect shared changes." style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /></p>
 
@@ -269,7 +304,7 @@ Changes to different topics can be applied independently. If both developers edi
 
 ## 12. Finding documents and maintaining rules
 
-Search can turn up both designs, the one that allows five retries and the one that allows three. To tell which policy shipped, you also need to know which release each design belongs to and which conditions the code enforces.
+A colleague investigating an export failure finds two designs. One allows five retries, the other three. Both were correct at some point. To interpret a log entry, the colleague still needs the commit deployed at the time and the errors that qualified for a retry in that version.
 
 <p><img src="../images/flow2spec-intro-11-vs-ordinary-kb-en.jpg" width="1451" height="1084" loading="lazy" alt="Document retrieval finds passages. A topic workflow also tracks dependencies and updates verified rules." style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /></p>
 
@@ -281,7 +316,7 @@ Search can turn up both designs, the one that allows five retries and the one th
 
 The approaches can coexist. A team might use full-text or vector search to find an older design, then consult topics and tests on the current branch to check what shipped. Flow2Spec routes tasks using JSON and Markdown in the repository. It requires no vector database.
 
-The five-retry design still explains the original decision. To fix today’s bug, the agent follows the project instructions, reads `flow2spec.config.json` and uses the appropriate `f2s-*` skill on the current branch. Unfinished checks stay in `.task/`. Once tests establish the new behavior, the agent updates the topic in `.Knowledge/`. The next developer can check the retry limit without guessing which design applies.
+The earlier design can still explain why the team chose five retries. If you confirm a bug in the current version and request a fix, the agent follows the project instructions, reads `flow2spec.config.json` and runs the appropriate `f2s-*` skill. Outstanding checks stay in `.task/`. Verified behavior goes into `.Knowledge/`. A reviewer can see which rule the fix changed and which test demonstrates it in the same commit.
 
 ## 13. Common questions
 
@@ -341,7 +376,9 @@ A normal `flow2spec init` fills in missing templates and directories. If `projec
 
 ## 14. Try it in your project
 
-If you keep explaining a rule to different coding assistants or warning teammates that a document is out of date, try that module first. Both problems are common on long-lived projects with multiple contributors. A README may be enough for a one-off script or a personal tool with fewer than 5,000 lines and a handful of conventions. What matters most is how often the rules change and work changes hands.
+Choose a rule that changes often and that several people need to look up. For instance, developers and testers might each keep a copy of the refund policy and have to reconcile them before every release. That’s a good place to try a shared summary.
+
+Topics are most useful for long-lived projects with frequent handoffs. For a one-off script or a small personal project, such as a tool with fewer than 5,000 lines and a handful of conventions, a README may be enough.
 
 <p><img src="../images/flow2spec-intro-13-quick-start-en.jpg" width="1448" height="1086" loading="lazy" alt="Try a single module with recurring questions or frequent handoffs." style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /></p>
 
@@ -354,7 +391,12 @@ flow2spec init
 
 Choose a client when prompted. Templates default to Chinese. For English, run `flow2spec init --locale en-US`. You can use the same knowledge base when you add another client later.
 
-In your coding assistant, ask about an existing rule. Request a small, testable change. After verification, review the Git diff for `.Knowledge/`. Open a fresh session, repeat your original question and check the rule and tests the agent cites.
+### Ask a teammate to check the same order
+
+1. Choose an existing module. Ask the agent for the current rule and its source. In the opening example, a ¥200 refund on an unshipped order originally needed manual review.
+2. Request a small, testable change, such as automatic approval for refunds up to ¥200 on unshipped orders. Once the tests pass, compare the code, tests and `.Knowledge/` in Git. Check that the summary covers both the amount and the shipping status.
+3. Commit the files together and push them to a shared branch. Ask a teammate to check out that commit and ask their own agent the same question. Then change just the order status to “shipped” and ask again.
+4. The ¥200 refund should qualify for automatic approval only while the order is unshipped. Compare the rules and tests each answer cites. If the answers differ, check the commit on each machine before investigating the summary and tests.
 
 ### Common skills
 
@@ -371,7 +413,7 @@ When you’re getting started, try calling a skill by name. Once you know what i
 | Write a user guide or adjust a landing page layout while keeping the knowledge base read-only | `/f2s-doc-polish` |
 | Check changes, write a commit message and commit locally | `/f2s-git-commit` |
 
-Once a fresh session answers “up to three retries,” try two follow-up questions.
+You can run the same check with the order export in section 3. Once your teammate finds the three-retry limit, try two more questions.
 
 - **“What if the first attempt failed with a permission error?”** The job should stop immediately. If the agent suggests another attempt, check whether the topic spells out the exception.
 - **“What about reconciliation?”** The agent should consult the reconciliation settings. If it assumes the export limit applies, check the scope in the export topic and the matching conditions for both jobs.
