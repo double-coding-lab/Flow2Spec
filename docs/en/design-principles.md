@@ -19,7 +19,7 @@ graph LR
     subgraph R["Config Root  Execution Layer"]
         R1[.cursor/rules/]
         R2[.claude/rules/]
-        R3[.codex/AGENTS.md]
+        R3["Codex · AGENTS.md → .codex/topics/"]
     end
 
     K -->|Knowledge Input| AI[AI Tools]
@@ -370,48 +370,26 @@ Lifecycle is driven by skills  ·  keyword routing enables cross-session automat
 
 ### D. Agent Orchestration
 
-#### 1. subAgent × switchAgentVerification are orthogonal
+#### 1. When does another agent verify the work?
 
-```
-                    switchAgentVerification
-                   false            true
-     subAgent  ┌────────────┬─────────────────┐
-     true →    │ Parallel    │ Parallel         │
-               │ execution   │ execution         │
-               │ Writer-side │ Sub writes→Main   │
-               │ self-verify │ verifies          │
-               │             │ Main writes→Sub   │
-               │             │ verifies          │
-               ├────────────┼─────────────────┤
-     false →   │ Sequential │ Sequential         │
-               │ execution  │ execution          │
-               │ Main agent │ Main agent         │
-               │ self-      │ self-verifies      │
-               │ verifies   │ (no sub-side       │
-               │            │  for cross-check)   │
-               └────────────┴─────────────────┘
-```
+New projects default to `subAgent: true` and `switchAgentVerification: true`. The first permits delegation. The second applies only to verification steps that explicitly use it. For existing projects, read `flow2spec.config.json` at the repository root.
 
-Two orthogonal dimensions  ·  independently configurable  ·  default is bottom-left
+| `subAgent` | `switchAgentVerification` | Behavior for steps governed by these settings |
+| --- | --- | --- |
+| `false` | `false` | The main agent does and checks the work. |
+| `false` | `true` | With no sub-agent, the main agent verifies its own work. |
+| `true` | `false` | Delegation is allowed. Each writer checks its own changes. |
+| `true` | `true` | Agents verify each other's changes only when work was delegated and the step calls for cross-checking. Otherwise the writer verifies. |
+
+For example, the main agent can handle a single rule on its own with both settings on. When a sub-agent writes a file and the step requires a cross-check, the main agent compares the diff against the sources.
 
 #### 2. The main agent handles sync
 
 Delegates can gather evidence in parallel. The main agent checks sources, wording and destinations, then writes and verifies the changes in the same turn.
 
-#### 3. Skills can override global subAgent configuration
+#### 3. Skills with fixed responsibilities
 
-```
-flow2spec.config.json        f2s-req-clarify SKILL.md
-subAgent: true               This skill does not split by default:
-                             regardless of subAgent value,
-                             the clarification process stays
-                             entirely in the main session
-
-Rationale: requirement clarification depends heavily on continuous same-session follow-up
-           splitting would break context, degrading clarification quality
-```
-
-Global configuration is the upper bound for allowing splits  ·  each skill decides for itself whether splitting is appropriate  ·  config being true does not guarantee splitting
+The main agent handles all of `f2s-req-clarify` to keep follow-up questions in one conversation. For `f2s-doc-milestone`, a sub-agent drafts and the main agent verifies, independently of these two settings.
 
 #### 4. Automatic sync after implementation
 

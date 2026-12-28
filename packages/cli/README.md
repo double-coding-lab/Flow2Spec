@@ -35,7 +35,13 @@ flow2spec init
 
 DeepSeek Harness 可使用[原生插件](https://github.com/double-coding-lab/Flow2Spec-DeepSeek-Harness)。未安装插件时执行 `flow2spec init dsh`。
 
-> **示例** 把订单导出的重试上限改为 3 次，补上边界测试。
+初始化时选择正在使用的编程助手。完成后，在项目根目录可以看到 `flow2spec.config.json` 和 `.Knowledge/manifest-routing.json`。运行 `flow2spec doctor` 检查当前项目的配置和知识库状态。
+
+在已有订单导出功能的项目中，可以把下面这句话发给编程助手。
+
+> 把订单导出超时后的重试上限从 5 次改为 3 次，权限错误立即失败。补上边界测试。
+
+验证通过后，查看 `git diff -- .Knowledge/` 和 `git status --short`，核对更新的主题和新增文件。新开会话问「订单导出连续超时，最多执行几次？」预期回答是 **4 次**，包括首次执行和最多 3 次重试。再问「权限错误呢？」预期只执行 1 次。
 
 ## 核心能力
 
@@ -65,13 +71,15 @@ DeepSeek Harness 可使用[原生插件](https://github.com/double-coding-lab/Fl
 
 ## 知识路由
 
+助手先按需求匹配主题，再展开前置规则。比如订单导出主题决定哪些错误允许重试，调度器主题解释次数是否包含首次执行。摘要缺少关键信息时，助手会继续核对原始文档或源码。
+
 <p align="center">
   <img src="./assets/readme/hero-zh.svg" width="100%" alt="Flow2Spec 将自然语言编码需求路由到紧凑项目事实后再修改代码">
 </p>
 
 ## 文档
 
-[目录与路径约定](./docs/目录与路径约定.md) · [体系与原理](./docs/体系与原理.md) · [团队协作](./docs/团队协作.md) · [设计说明](./docs/设计说明.md) · [项目里程碑](./docs/项目里程碑.md) · [Flow2Spec Introduction](./docs/en/Flow2Spec-Introduction.md)
+[升级指南](./docs/升级指南.md) · [使用案例](./docs/使用案例-模拟对话.md) · [目录与路径约定](./docs/目录与路径约定.md) · [体系与原理](./docs/体系与原理.md) · [团队协作](./docs/团队协作.md) · [设计说明](./docs/设计说明.md) · [项目里程碑](./docs/项目里程碑.md) · [Flow2Spec Introduction](./docs/en/Flow2Spec-Introduction.md)
 
 ## 协议
 

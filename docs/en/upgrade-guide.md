@@ -8,6 +8,18 @@ The CLI declares a caret Core range such as `^3.8.2`, allowing compatible Core r
 - `flow2spec update --cli` refreshes the latest CLI and its compatible Core; use it to enter a new compatibility range.
 - Installed dependencies do not change silently; lockfiles retain resolved versions. After template updates, run `flow2spec init <agents...>` and compare `projectRev` / `pkgRev` for knowledge upgrade.
 
+### Which update does this project need?
+
+Run `flow2spec version` and `flow2spec update --check` in the project root. Record the CLI, the Core version actually loaded and the template version. Run `flow2spec version` again after updating.
+
+| Change | Action | How to verify |
+| --- | --- | --- |
+| Core only, same templates | Update Core, then run `flow2spec init` for the existing clients to refresh hooks. | Core has changed and the template version is the same. |
+| Template update | Run `flow2spec init` and inspect `projectRev` and `pkgRev` in `.Knowledge/manifest-routing.json`. | If equal, setup is complete. Otherwise run `/f2s-kb-upgrade` in the assistant and validate again. |
+| Legacy V1 layout | Follow the migration steps in the FAQ first. | Verify the project after migrating to the current layout. |
+
+The version numbers below describe a historical migration. For a current installation, check the effective versions and the result of `flow2spec kb check --strict`.
+
 ## Historical migration example (CLI 3.6.2 / Core 3.7.2 / Template 3.6.2)
 
 Each route in `manifest-routing.json` uses the topic’s frontmatter `summary` for initial matching.
@@ -27,7 +39,7 @@ Each route in `manifest-routing.json` uses the topic’s frontmatter `summary` f
 
 ```bash
 npm install -g @double-coding/flow2spec
-flow2spec init <codex|cursor|claude|dsh>   # multi-select, follow the prompts
+flow2spec init   # Select one or more clients at the prompts
 ```
 
 Installing the CLI automatically brings Core within its dependency range; no separate install is needed. Init enables the bundled knowledge templates and summary-based first-pass recall.
@@ -102,7 +114,7 @@ A known defect in CLI ≤ 3.6.1: that command installed Core globally at the top
 No. The init run by `f2s-kb-upgrade` is incremental and only updates template-owned routing structure and rules; your business content in `stock-docs` / `req-docs` / topic bodies is untouched. `--reset-knowledge` is used only when you explicitly ask for an overwrite reset.
 
 **Q: Can I just update the packages and skip `f2s-kb-upgrade`?**
-The engine capabilities (summary sync, validation) take effect, but your existing topics have no summaries, so first-pass recall does not improve — and `kb check` will keep reporting placeholder/missing warnings. Run the upgrade soon after updating the packages.
+Check whether templates changed and compare the revisions after initialization. Core-only updates and matching revisions can skip the full upgrade. In the historical migration above, installing packages alone leaves missing or placeholder topic summaries, which affects initial matching. Complete the upgrade and check for warnings in that case.
 
 **Q: My project is still on the very old V1 layout (no `.Knowledge/manifest-routing.json` shards)?**
 V1 auto-migration has been removed from the package. First do a one-time migration with the historical `@double-coding/flow2spec@3.4.x` (or move things into the `.Knowledge` shape manually), then run `f2s-kb-upgrade` on the latest version.

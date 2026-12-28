@@ -25,6 +25,18 @@ for (const locale of locales) {
     }
     const agents = buildCodexAgentsMd(templates);
     assert.ok(agents.includes(syncHeading));
+    const polish = readTemplate("skills/f2s-doc-polish/SKILL.md");
+    assert.match(agents, /`f2s-doc-polish`.*(知识库只读|knowledge base read-only)/i);
+    assert.match(agents, /`f2s-doc-polish`.*(用户阅读的文档|user documentation)/i);
+    assert.match(entry, /`f2s-doc-polish`.*(跳过以下自动同步|skips the sync)/i);
+    assert.match(polish, /遗漏就恢复|Restore omissions/i);
+    assert.match(polish, /\.Knowledge\/stock-docs\/README\.md/);
+    assert.match(polish, /禁止.*触发知识库同步|Never .*trigger KB sync/i);
+    const polishRoute = readTemplate("rules/f2s-intent-routing.md")
+      .split("\n").find((line) => line.endsWith("| `f2s-doc-polish` |"));
+    assert.match(polishRoute, /文档页布局|documentation layouts/i);
+    assert.match(polishRoute, /排除知识库|exclude knowledge bases/i);
+    assert.doesNotMatch(polishRoute, /写周报|weekly updates|优化 UI 布局|frontend UI layouts/i);
     assert.doesNotMatch(agents, /确认后写入|after confirmation|30 分钟|30 min/i);
     for (const file of [
       "rules/f2s-implement-tech-design.md",

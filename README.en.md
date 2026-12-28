@@ -35,7 +35,13 @@ For a one-off setup, run `npx @double-coding/flow2spec@latest init`.
 
 DeepSeek Harness supports a [native plugin](https://github.com/double-coding-lab/Flow2Spec-DeepSeek-Harness). Without it, run `flow2spec init dsh`.
 
-> **Example** Limit order export retries to three and test the boundary cases.
+Select your coding assistant during setup. Look for `flow2spec.config.json` and `.Knowledge/manifest-routing.json` in the project root. Run `flow2spec doctor` to check the configuration and knowledge base.
+
+If your project already exports orders, try this request in your coding assistant.
+
+> Reduce the retry limit for order export timeouts from five to three. Fail immediately on permission errors. Add tests for both cases.
+
+After verification, use `git diff -- .Knowledge/` and `git status --short` to review updated topics and new files. In a new session, ask “How many times can an order export run if every attempt times out?” Expect **four attempts** including the first run and up to three retries. A permission error should end the job after one attempt.
 
 ## Features
 
@@ -65,13 +71,15 @@ Use `/f2s-doc-arch` for an architecture overview or import selected modules dire
 
 ## Knowledge routing
 
+The assistant matches a request to a topic and loads its prerequisites. For example, the export topic specifies which errors qualify for retries. The scheduler topic explains whether the limit includes the initial attempt. If the summaries leave a question open, the assistant checks the source documents or code.
+
 <p align="center">
   <img src="./assets/readme/hero.svg" width="100%" alt="Flow2Spec routes a natural language coding request into compact project facts before code edits">
 </p>
 
 ## Documentation
 
-[Directory conventions](./docs/en/directory-conventions.md) · [Architecture and principles](./docs/en/architecture.md) · [Team collaboration](./docs/en/team-collaboration.md) · [Design principles](./docs/en/design-principles.md) · [Project milestones](./docs/en/milestones.md) · [Flow2Spec 基础介绍](./docs/Flow2Spec基础介绍.md) · [Product website](https://double-coding-lab.github.io/Flow2Spec/en/)
+[Upgrade guide](./docs/en/upgrade-guide.md) · [Example conversations](./docs/en/usage-scenarios.md) · [Directory conventions](./docs/en/directory-conventions.md) · [Architecture and principles](./docs/en/architecture.md) · [Team collaboration](./docs/en/team-collaboration.md) · [Design principles](./docs/en/design-principles.md) · [Project milestones](./docs/en/milestones.md) · [Flow2Spec 基础介绍](./docs/Flow2Spec基础介绍.md) · [Product website](https://double-coding-lab.github.io/Flow2Spec/en/)
 
 ## License
 

@@ -210,6 +210,10 @@ Plan checks only the local disk. It cannot see remote commits that have not been
 
 Git allows it, but it bypasses the delta schema and revision preflight. For an emergency manual repair, update the revision consistently, then run `flow2spec kb build` and `flow2spec kb check --strict` and review routing changes.
 
+### Should I delete the delta after applying it?
+
+A task-scoped delta stays with its task. Once the checklist and acceptance requirements are complete, the task moves to the local `completed/` archive. The team uses the applied changes in `.Knowledge/`. Review those changes before committing.
+
 ## Related Documents
 
 - [Usage Guide](./usage-guide.md)
