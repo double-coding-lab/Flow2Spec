@@ -1,0 +1,51 @@
+.codex/skills/f2s-doc-polish/SKILL.md
+  s_da3c7af58180e4::t_428fae2027d3bf 1-125
+.cursor/hooks/f2s-update-check.js
+  s_da3c7af58180e4::t_428fae2027d3bf 12-13
+.dsh/topics/f2s-flow2spec-unified-entry.md
+  s_da3c7af58180e4::t_428fae2027d3bf 47,83
+.claude/rules/f2s-intent-routing.md
+  s_da3c7af58180e4::t_428fae2027d3bf 47,51
+.claude/rules/f2s-flow2spec-unified-entry.md
+  s_da3c7af58180e4::t_428fae2027d3bf 51,87
+.dsh/topics/f2s-intent-routing.md
+  s_da3c7af58180e4::t_428fae2027d3bf 43,47
+AGENTS.md
+  s_da3c7af58180e4::t_428fae2027d3bf 108
+.claude/skills/f2s-doc-polish/SKILL.md
+  s_da3c7af58180e4::t_428fae2027d3bf 1-125
+.dsh/skills/f2s-doc-polish/SKILL.md
+  s_da3c7af58180e4::t_428fae2027d3bf 1-125
+.cursor/skills/f2s-doc-polish/SKILL.md
+  s_da3c7af58180e4::t_428fae2027d3bf 1-125
+.cursor/rules/f2s-flow2spec-unified-entry.mdc
+  s_da3c7af58180e4::t_428fae2027d3bf 52,88
+.codex/topics/f2s-intent-routing.md
+  s_da3c7af58180e4::t_428fae2027d3bf 43,47
+.cursor/rules/f2s-intent-routing.mdc
+  s_da3c7af58180e4::t_428fae2027d3bf 48,52
+.Knowledge/manifest-routing.json
+  s_da3c7af58180e4::t_428fae2027d3bf 2
+.codex/topics/f2s-flow2spec-unified-entry.md
+  s_da3c7af58180e4::t_428fae2027d3bf 47,83
+.claude/hooks/f2s-update-check.js
+  s_da3c7af58180e4::t_428fae2027d3bf 12-13
+.codex/hooks/f2s-update-check.js
+  s_da3c7af58180e4::t_428fae2027d3bf 12-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.57-trip",
+  "base_commit_sha": "f8c88bc6c407a9a91cd47ebd1c4f31037d9a3aab",
+  "prompts": {},
+  "sessions": {
+    "s_da3c7af58180e4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2babd-4213-7742-ad21-38eee2e804e8",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "兰涛 <550947002@qq.com>"
+    }
+  }
+}
