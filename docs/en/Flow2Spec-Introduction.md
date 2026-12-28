@@ -6,17 +6,17 @@ Flow2Spec helps coding agents maintain a project knowledge base in Git. Before m
 
 A teammate spots four attempts for the same order export in the logs. Last week, the team lowered the limit to three. **Did the job run one time too many?**
 
-<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-cover.jpg" width="1600" height="1200" loading="eager" alt="Project knowledge graph diagram (Chinese)" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>A project knowledge graph connects API contracts, business rules and development conventions.</figcaption></figure>
+<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-cover-en.jpg" width="1451" height="1084" loading="eager" alt="Project knowledge graph diagram" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>A project knowledge graph connects API contracts, business rules and development conventions.</figcaption></figure>
 
 ## Where project rules live
 
 Chat history can explain why someone made a decision. It can also preserve decisions the team later reversed. An early spec might say “retry every failure,” even though the team later restricted retries to network timeouts after seeing repeated permission errors in production.
 
-<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-01-preface.jpg" width="1600" height="1200" loading="lazy" alt="Project context sources diagram (Chinese)" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>Project instructions, documentation and search provide context. Keeping those sources current requires a maintenance process.</figcaption></figure>
+<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-01-preface-en.jpg" width="1448" height="1086" loading="lazy" alt="Project context sources diagram" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>Project instructions, documentation and search provide context. Keeping those sources current requires a maintenance process.</figcaption></figure>
 
 Flow2Spec stores rules for the current implementation in Markdown files under `.Knowledge/topics/`. A retry policy might have its own topic documenting the jobs it applies to, the conditions that trigger a retry, the limit and the relevant tests. Alternatives considered during design stay in the requirements documents.
 
-<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-02-memory.jpg" width="1600" height="1200" loading="lazy" alt="Context selection diagram (Chinese)" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>Loading unrelated rules can crowd out the constraints that matter for the task.</figcaption></figure>
+<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-02-memory-en.jpg" width="1451" height="1084" loading="lazy" alt="Context selection diagram" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>Loading unrelated rules can crowd out the constraints that matter for the task.</figcaption></figure>
 
 Keeping topics in the same repository as the code lets reviewers compare both diffs. Checking out an older branch also brings back its version of the rules. To establish what’s running in production, check the deployment record.
 
@@ -51,7 +51,7 @@ A new session can now answer “How many retries does an export allow?” direct
 
 `flow2spec init` installs client rules and skills and creates missing knowledge base files. It does not infer every business rule in the repository. You can import existing modules as needed and let the agent maintain their topics during development.
 
-<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-03-knowledge-graph.jpg" width="1600" height="1200" loading="lazy" alt="Topic lifecycle diagram (Chinese)" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>Initial setup creates the structure. Imports and verified changes populate the topics.</figcaption></figure>
+<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-03-knowledge-graph-en.jpg" width="1451" height="1084" loading="lazy" alt="Topic lifecycle diagram" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>Initial setup creates the structure. Imports and verified changes populate the topics.</figcaption></figure>
 
 ### What changes after verification
 
@@ -80,7 +80,7 @@ Fingerprints live in the current worktree’s Git metadata. A restored or switch
 
 A new session asks, “Will the system retry an order export after a timeout?” The repository may also contain topics on payment callback retries, report exports and connection pool timeouts. The agent needs to distinguish them.
 
-<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-04-routing-protocol.jpg" width="1600" height="1200" loading="lazy" alt="Routing files diagram (Chinese)" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>The routing manifest points to matchers, topic summaries and supporting documents.</figcaption></figure>
+<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-04-routing-protocol-en.jpg" width="1451" height="1084" loading="lazy" alt="Routing files diagram" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>The routing manifest points to matchers, topic summaries and supporting documents.</figcaption></figure>
 
 ```text
 .Knowledge/
@@ -98,7 +98,7 @@ The agent reads `manifest-routing.json` and follows `matcherPath` to the relevan
 
 ### When to check source code
 
-<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-05-progressive-reading.jpg" width="1600" height="1200" loading="lazy" alt="Progressive reading diagram (Chinese)" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>Match the task, load prerequisites, check for gaps, then act or ask for clarification.</figcaption></figure>
+<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-05-progressive-reading-en.jpg" width="1451" height="1084" loading="lazy" alt="Progressive reading diagram" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>Match the task, load prerequisites, check for gaps, then act or ask for clarification.</figcaption></figure>
 
 The topic summary answers a question about the retry limit. It may say nothing about the delay before the third retry. The agent follows dependencies, checks the index and reference documents as needed, and inspects the scheduler implementation and tests if the delay is still unclear.
 
@@ -108,7 +108,7 @@ Flow2Spec calls this sequence `match → expand → verify → act`. The agent b
 
 The export code determines which errors qualify for a retry. The scheduler defines how it counts attempts. The permissions module identifies access errors. Copying all three rules into the export document would leave several copies to update whenever the scheduler changes.
 
-<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-06-dependencies.jpg" width="1600" height="1200" loading="lazy" alt="Topic dependencies diagram (Chinese)" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>A task can depend on several topics, each with its own rules.</figcaption></figure>
+<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-06-dependencies-en.jpg" width="1451" height="1084" loading="lazy" alt="Topic dependencies diagram" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>A task can depend on several topics, each with its own rules.</figcaption></figure>
 
 With `topicDependencies`, a task that matches the export topic also loads its prerequisites. Here is a fragment of the example project’s routing manifest.
 
@@ -122,7 +122,7 @@ With `topicDependencies`, a task that matches the export topic also loads its pr
 
 If the scheduler counts the initial call in `maxAttempts`, the caller must pass `4` to allow three retries. An API that counts only retries in `maxRetries` would take `3`. Check the scheduler’s contract before choosing the value.
 
-<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-07-knowledge-validation.jpg" width="1600" height="1200" loading="lazy" alt="Verification workflow diagram (Chinese)" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>When a summary is incomplete, check the source and flag any missing facts.</figcaption></figure>
+<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-07-knowledge-validation-en.jpg" width="1451" height="1084" loading="lazy" alt="Verification workflow diagram" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>When a summary is incomplete, check the source and flag any missing facts.</figcaption></figure>
 
 `flow2spec kb check` validates routing, topic metadata and revisions. A topic that mistakenly says “four retries” can still pass a structural check. Catching that error requires comparing the wording with the implementation and boundary tests.
 
@@ -140,7 +140,7 @@ With `intentRecognition` enabled, the agent chooses a skill based on what you as
 | “Add timeout retries to order exports.” | Implement the feature with `/f2s-kb-feat`. |
 | “Permission errors are being retried. Fix it.” | Fix and verify the behavior with `/f2s-kb-fix`. |
 
-<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-08-intent-recognition.jpg" width="1600" height="1200" loading="lazy" alt="Intent recognition diagram (Chinese)" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>A question, a request for clarification and an instruction to change code lead to different actions.</figcaption></figure>
+<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-08-intent-recognition-en.jpg" width="1451" height="1084" loading="lazy" alt="Intent recognition diagram" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>A question, a request for clarification and an instruction to change code lead to different actions.</figcaption></figure>
 
 When intent recognition is off, name the skill explicitly. This setting controls skill selection. Automatic sync after a verified code change runs independently.
 
@@ -148,7 +148,7 @@ When intent recognition is off, name the skill explicitly. This setting controls
 
 Adding a retry policy to every background job raises a separate question. Which jobs can safely run twice, and which need protection against duplicate writes? Use `/f2s-req-tech` to record those decisions in `req-docs/` before implementation. The material in `stock-docs/` describes the existing system and serves as background.
 
-<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-09-dev-loop.jpg" width="1600" height="1200" loading="lazy" alt="Feature development diagram (Chinese)" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>A larger change can involve clarification, design, implementation, verification, knowledge updates and a commit.</figcaption></figure>
+<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-09-dev-loop-en.jpg" width="1451" height="1084" loading="lazy" alt="Feature development diagram" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>A larger change can involve clarification, design, implementation, verification, knowledge updates and a commit.</figcaption></figure>
 
 The `f2s-kb-sync` step in the illustration represents knowledge updates. The agent handles this automatically after verifying code changes. You can still invoke `/f2s-kb-sync` to backfill several existing features at once.
 
@@ -156,7 +156,7 @@ The `f2s-kb-sync` step in the illustration represents knowledge updates. The age
 
 Suppose you changed the export settings but have yet to test a permission error. The next session needs to know both what remains to be tested and which rules have been verified. Flow2Spec keeps unfinished work in `.task/` and verified project knowledge in `.Knowledge/`.
 
-<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-10-dev-closure.jpg" width="1600" height="1200" loading="lazy" alt="Task tracking diagram (Chinese)" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>A checklist preserves unfinished steps across sessions, while version checks protect shared changes.</figcaption></figure>
+<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-10-dev-closure-en.jpg" width="1451" height="1084" loading="lazy" alt="Task tracking diagram" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>A checklist preserves unfinished steps across sessions, while version checks protect shared changes.</figcaption></figure>
 
 `changeTracking` controls task tracking per workflow. New projects enable `feat` and `implement` and disable `fix` by default. When tracking is enabled, the agent creates or resumes a checklist in the current task directory and archives it on completion. `/f2s-req-plan` always creates a checklist.
 
@@ -166,7 +166,7 @@ To resume on a different computer, both machines must resolve the same `develope
 
 Alice changes the export retry limit. Bob documents permission errors. Their task directories are separate, but they are editing the same export topic.
 
-<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-11-team-collaboration.jpg" width="1600" height="1200" loading="lazy" alt="Concurrent edits diagram (Chinese)" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>Alice and Bob keep separate task directories and check revisions when updating a shared topic.</figcaption></figure>
+<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-11-team-collaboration-en.jpg" width="1448" height="1086" loading="lazy" alt="Concurrent edits diagram" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>Alice and Bob keep separate task directories and check revisions when updating a shared topic.</figcaption></figure>
 
 1. Both start with `revision: 7`. Each delta records revision 7 in `baseRevisions`.
 2. Alice applies her delta, bringing the topic to revision 8. Bob gets the update and runs `flow2spec kb plan <delta.json>` against his local delta.
@@ -177,7 +177,7 @@ The revision check uses the topic on local disk. Two developers on separate bran
 
 ## Document retrieval and RAG
 
-<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-11-vs-ordinary-kb.jpg" width="1600" height="1200" loading="lazy" alt="Retrieval workflows diagram (Chinese)" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>Document retrieval finds passages. A topic workflow also tracks dependencies and updates verified rules.</figcaption></figure>
+<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-11-vs-ordinary-kb-en.jpg" width="1451" height="1084" loading="lazy" alt="Retrieval workflows diagram" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>Document retrieval finds passages. A topic workflow also tracks dependencies and updates verified rules.</figcaption></figure>
 
 | Approach | How it answers a question about retries | What to maintain when the rule changes |
 | --- | --- | --- |
@@ -189,7 +189,7 @@ The approaches can coexist. A team might use full-text or vector search to find 
 
 ## Common questions
 
-<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-12-faq.jpg" width="1600" height="1200" loading="lazy" alt="Topic maintenance diagram (Chinese)" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>Review which rules a topic covers, identify missing details and split large topics when necessary.</figcaption></figure>
+<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-12-faq-en.jpg" width="1451" height="1084" loading="lazy" alt="Topic maintenance diagram" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>Review which rules a topic covers, identify missing details and split large topics when necessary.</figcaption></figure>
 
 ### Do we need to document the whole repository first?
 
@@ -207,7 +207,7 @@ A normal `flow2spec init` fills in missing templates and directories. If `projec
 
 Try Flow2Spec on a single module if your team often repeats the same business rules or hands tasks between sessions. A short README may be enough for a one-off script.
 
-<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-13-quick-start.jpg" width="1600" height="1200" loading="lazy" alt="Project setup diagram (Chinese)" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>Try a single module with recurring questions or frequent handoffs.</figcaption></figure>
+<figure style="max-width:640px;margin:2em auto;"><img src="../images/flow2spec-intro-13-quick-start-en.jpg" width="1448" height="1086" loading="lazy" alt="Project setup diagram" style="width:100%;max-width:640px;height:auto;margin-inline:auto;" /><figcaption>Try a single module with recurring questions or frequent handoffs.</figcaption></figure>
 
 Run these commands at the project root.
 
