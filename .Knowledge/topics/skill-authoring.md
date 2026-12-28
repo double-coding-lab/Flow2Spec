@@ -1,6 +1,6 @@
 ---
 id: skill-authoring
-revision: 0
+revision: 1
 summary: "本仓 f2s-* SKILL 的小标题命名与排列顺序规范"
 primary: policy
 confidence: inferred
@@ -72,7 +72,8 @@ description: <一句话 + 「；触发：<词1>、<词2>、<词3>」>
 ### `完成后自检`
 
 - 每条对应可校验的事实（agent 能用 `Read` / `Grep` 验证），避免"是否合理 / 是否充分"这类主观项。
-- 命中本技能特有风险点（例：`f2s-kb-addRules` 必检"是否在用户未确认前提前落盘"）。
+- 所有技能默认由 agent 核对文案、来源和输出目标后同轮交付。用户明确限定只看草稿时遵守范围。
+- 对照技能特有风险点，如 `f2s-kb-addRules` 检查是否按语义选择落点、避免重复。
 
 ## 不规定的事
 

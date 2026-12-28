@@ -25,16 +25,9 @@ The user provides **one argument** after this skill: the local path to the **PDF
 
 ---
 
-## Step 2: Ask the User for Flow Diagrams (Optional but Recommended)
+## Step 2: Check diagrams
 
-Embedded **flow diagrams** in the PDF cannot be parsed directly into steps and branches. If code will be implemented based on the diagram, the user needs to provide additional material.
-
-1. Tell the user: "The document may contain flow diagrams, and I cannot reliably parse the steps and branches inside those diagrams from the PDF. If you will later implement code from this technical design (see the `implement-tech-design` rule), I recommend completing the flow description:
-  - **Option 1**: send the relevant flow diagram images in this conversation; I will parse them and write a textual version into the MD file above.
-  - **Option 2**: describe each API/flow in text directly (for example: 1. Is the user logged in? 2. Query a table. 3. Check a field -> return the result); I will write it into the MD file as provided.
-   If the document has no flow diagram or you do not want to provide one now, reply `skip`, and I will finish this skill."
-2. **If the user replies `skip` or clearly says no flow description is needed**: tell the user, "Provide the MD path above in the conversation and say that you want to implement code from the technical design; I will follow the `implement-tech-design` rule." Then stop.
-3. **If the user provides a flow diagram image or text**: proceed to Step 3.
+Use available diagrams or descriptions in Step 3. Flag any relevant unreadable sections and deliver the Markdown. Request a missing diagram only when needed for explicitly requested full reconstruction.
 
 ---
 

@@ -15,7 +15,7 @@
 1. **本轮已进入 `f2s-kb-distill`**：`f2s-kb-distill` 本身就是把本轮知识入库的技能，再贴自己的入库提示既冗余又自指。
 2. **本轮进入过程编排型技能**：`f2s-req-clarify` / `f2s-req-tech` / `f2s-req-plan` / `f2s-doc-arch` / `f2s-doc-final` / `f2s-doc-milestone` / `f2s-doc-pdf`。这些技能的产物是**面向本次交付的 `.Knowledge/req-docs/*`、`docs/*` 或任务规划物**，读源码是为了产出这些产物本身，不是"顺手补一条通用知识"。哪怕读了源码并将事实写进了澄清 / 方案 / 规划文档，也**不追加** distill 提示（澄清 / 方案文档本身归 `req-docs`，不是 `topics` / `stock-docs` 的入库对象；规划物随任务归档；文档类技能已有各自的落盘目标）。
 
-其他 `f2s-kb-*` 技能（如 `f2s-kb-feat` / `f2s-kb-fix` / `f2s-kb-sync` 等）跑完之后**仍按四 case 正常判定**：若本轮回答里包含**主路径之外**、本次 SKILL **未入库**的可复用知识事实（典型场景：修 bug 时顺带读了另一模块源码、回答了与本次 SKILL 主体无关的衍生追问），照常输出收口块；agent 据本轮实际写入情况判断，不一刀切。
+代码变更由统一入口自动同步。已有交付流程只报告同步结果，跳过本条问答提示。
 
 ## 判断时机与依据
 
@@ -104,11 +104,9 @@
 
 这样能避免"已有 topic 还建议 add"的误判。
 
-## 路由 miss 反哺（强制）
+## 路由漏匹配
 
-- **判定**：本轮答案的核心事实由某 topic 提供，但该 topic **不是初筛主命中**（靠全量补检索、次高候选并读或用户点名才找到）→ 计为一次路由 miss。
-- **动作**：在四 case 收口之外，把本轮用户的原始问法回填该 topic 的召回锚——按 `f2s-topic-authoring`「初筛召回规范」补 frontmatter `summary` 的核心名词或 matcher `includeAny` 的单概念词，并跑 `flow2spec kb build` 同步 rule.summary。此项是直接落盘的最小修复，不依赖用户再跑 distill。
-- 即使收口走 case 4（知识库已覆盖），只要命中路径是 miss 后补救，仍须执行本反哺，并在收口块后追加一行：`已回填路由：<topicId> 的 summary/includeAny 补「<词>」`。
+普通问答保持只读。若补检索才找到正确主题，可在回答末尾建议补充的主题和关键词。禁止修改 summary、matcher、索引或执行 `kb build`。
 
 ## 输出格式
 

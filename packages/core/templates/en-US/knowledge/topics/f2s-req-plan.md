@@ -18,13 +18,13 @@ Before executing this topic, first read dependency topic **`f2s-task`** (`manife
 
 ## Purpose
 
-Starting from a technical spec or requirement description: **resume triage -> draft confirmation -> write to disk according to f2s-task -> implement -> archive**.
+From a design or requirement, check for resumed work, write the plan, implement, automatically sync the KB and archive.
 
 1. Step 0: `flow2spec.config.json` + the full **`f2s-task`** text
 2. `f2s-task` "task start": check `todo.json` / keywords for resume work
-3. Draft confirmation (main agent)
+3. The main agent checks the draft and writes it in the same turn.
 4. Write `task.md` / `context.md` / `user-todos.md` / `todo.json` to disk (`linkedSkill: f2s-req-plan`)
-5. Implement and check off steps as they complete; write user-side todos to `user-todos.md`
+5. Implement and check off steps as they complete; write user-side todos to `user-todos.md`. After verification, sync the KB automatically under the unified entry.
 6. After archive gates are satisfied, move into `completed/<YYYYMMDD>-<task-name>/`
 
 Does not depend on `changeTracking`, but **always** follows `f2s-task`.

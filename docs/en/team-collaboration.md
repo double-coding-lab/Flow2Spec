@@ -141,7 +141,7 @@ flow2spec kb status
 
 Knowledge-producing skills such as `f2s-kb-feat`, `f2s-kb-fix`, `f2s-kb-distill`, and `f2s-kb-sync` assemble evidence and write the delta. The CLI decides whether that delta can still merge into the current disk state.
 
-Developers do not need to memorize every command. During `f2s-git-commit`, the Agent runs `check + status` and, when exactly one current delta is unambiguous and mergeable, continues through `plan -> apply -> build -> check`. Direct commands remain useful for diagnosis and CI:
+After verifying code changes, the agent automatically runs `plan → apply → build → check`. The default commit flow uses local fingerprints to check only unsynced changes and pending deltas for the current task. On version drift, the agent rereads and replans. Unclear ownership or unresolved conflicts stop the affected writes. The following commands support diagnosis and CI.
 
 ```bash
 flow2spec kb plan .task/alice/active/add_payment_rule/kb-delta.json

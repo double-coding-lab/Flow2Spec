@@ -10,12 +10,7 @@ description: 根据用户指出的实现或规则错误修正代码，并默认�
 
 ## KB 自动合并协议（必须）
 
-本技能不得把“人工执行命令”作为用户流程。修复完成后，由 agent 自己完成知识候选生成、合并、构建与校验：
-
-1. 将本次修复后的正确规则/实现边界转换为 `kb-delta` 草稿，记录 `taskId`、`developerId`、`baseRevisions`、`changes` 与修复证据；若 `changeTracking.fix=true` 且已有任务目录，可把 delta 落在当前 `TASK_ROOT/active/<task-name>/kb-delta.json`，否则可在内存中形成等价对象。`changes` 可使用 `appendBody` / `replaceBody` / `updateFrontmatter`；确需新主题时使用 `createTopic`，并可携带 `taskRule` 与 `matcher` 让路由一并接入。
-2. 写入 `.Knowledge` 前，必须用 `flow2spec kb plan <delta>` 或等价内部能力预演；若 topic revision 不一致，停止自动写入，转入语义合并说明。
-3. 可自动合并时，由 agent 调用 `flow2spec kb apply <delta>` 或等价内部能力写入 topic，并随后执行 `flow2spec kb build` 与 `flow2spec kb check`。
-4. 用户只看到“修复与知识库已同步 / 有语义冲突需确认 / 已跳过入库及原因”，不要求用户手动执行 `kb plan/apply/build/check`。
+实现完成并验证后，归档前由主 agent 按 `f2s-flow2spec-unified-entry`「代码完成后的知识库自动同步」执行一次，直接报告结果。
 
 ## 编排（主 / 子 agent）
 
@@ -46,7 +41,7 @@ description: 根据用户指出的实现或规则错误修正代码，并默认�
 
 1. 明确违规点与影响范围（不清先追问）。
 2. 修复代码实现。
-3. 同步知识库（默认执行）：
+3. 按上述自动合并协议处理本次知识增量（独立于任务追踪开关）：
    - `.Knowledge/stock-docs/`：修订约定说明
    - `.Knowledge/topics/`：修订对应主题规则/流程
    - `.Knowledge/index.md`：更新主题索引

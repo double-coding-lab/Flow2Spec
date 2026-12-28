@@ -1,5 +1,5 @@
 {
-  "version": "3.8.1",
+  "version": "3.9.0",
   "knowledgeRoot": ".Knowledge",
   "matcherKey": "matcherId",
   "sourceOfTruth": ".Knowledge/manifest-routing.json",
@@ -36,7 +36,8 @@
     "flow2spec-core-package": ".Knowledge/topics/flow2spec-core-package.md",
     "flow2spec-qoder-plugin": ".Knowledge/topics/flow2spec-qoder-plugin.md",
     "kb-routing-summary": ".Knowledge/topics/kb-routing-summary.md",
-    "architecture-document-naming": ".Knowledge/topics/architecture-document-naming.md"
+    "architecture-document-naming": ".Knowledge/topics/architecture-document-naming.md",
+    "f2s-kb-sync": ".Knowledge/topics/f2s-kb-sync.md"
   },
   "taskToTopicRules": [
     {
@@ -219,6 +220,15 @@
         "architecture-document-naming"
       ],
       "summary": "架构文档固定命名与业务主题去项目名前缀"
+    },
+    {
+      "task": "kb-sync",
+      "matcherId": "m-f2s-kb-sync",
+      "matcherPath": ".Knowledge/matchers/m-f2s-kb-sync.json",
+      "topics": [
+        "f2s-kb-sync"
+      ],
+      "summary": "代码变更后自动同步知识库、文件指纹增量补录与问答只读"
     }
   ],
   "projectRev": 3,
@@ -323,6 +333,10 @@
       "confidence": "manual"
     },
     "architecture-document-naming": {
+      "primary": "policy",
+      "confidence": "inferred"
+    },
+    "f2s-kb-sync": {
       "primary": "policy",
       "confidence": "inferred"
     }

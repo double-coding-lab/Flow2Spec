@@ -112,9 +112,9 @@ graph LR
 
     C -->|"Fix Bug"| FIX["f2s-kb-fix"] --> K
     C -->|"New Capability"| FEAT["f2s-kb-feat"] --> K
-    C -->|"Session End"| SYNC["f2s-kb-sync"] --> K
+    C -->|"Implementation verified"| SYNC["Automatic sync"] --> K
     C -->|"Commit Code"| CMT["f2s-git-commit\nGate Check"]
-    CMT -->|"Not in KB, remind\n-> kb-sync/kb-feat"| K
+    CMT -->|"Backfill missing facts"| K
 
     D1["Architecture Docs"] -->|f2s-doc-arch| FIN["f2s-doc-final"]
     D2["PDF/draft"] -->|f2s-doc-final| FIN
@@ -456,22 +456,9 @@ Lifecycle is driven by skills  ·  keyword routing enables cross-session automat
 
 Two orthogonal dimensions  ·  independently configurable  ·  default is bottom-left
 
-#### 2. Confirmation authority cannot be delegated to sub-agents
+#### 2. The main agent handles sync
 
-```mermaid
-graph LR
-    S1[Step 1: Gather materials] -->|subAgent=true may parallelize| SUB[Sub-agent]
-    SUB -->|Read-only, no writes| S2
-
-    S2[Step 2: Output outline\nUser confirms] -->|Must be main agent| USER[User]
-    USER -->|Confirm| S3
-
-    S3[Step 3: Write] -->|subAgent=true may parallelize| SUB2[Sub-agent]
-```
-
-
-
-User dialogue only flows through the main agent  ·  confirmation decisions cannot bypass the user  ·  sub-agents only execute, never decide
+Delegates can gather evidence in parallel. The main agent checks sources, wording and destinations, then writes and verifies the changes in the same turn.
 
 #### 3. Skills can override global subAgent configuration
 
@@ -488,20 +475,9 @@ Rationale: requirement clarification depends heavily on continuous same-session 
 
 Global configuration is the upper bound for allowing splits  ·  each skill decides for itself whether splitting is appropriate  ·  config being true does not guarantee splitting
 
-#### 4. f2s-kb-sync: outline first, write after confirmation
+#### 4. Automatic sync after implementation
 
-```mermaid
-graph LR
-    T[Trigger f2s-kb-sync] --> O[Output update outline]
-    O --> U{User confirms}
-    U -->|Confirm| W[Write to .Knowledge/]
-    U -->|Modify| O
-    U -->|Cancel| STOP[No write]
-```
-
-
-
-Writing is a destructive operation  ·  the outline is the user's only chance to correct  ·  nothing is written before confirmation
+After verification or an explicit backfill request, the main agent checks topic content and routing, then merges new and changed facts via `plan → apply → build → check`. On revision conflicts, it rereads and replans. Ordinary Q&A stays read-only.
 
 #### 5. Zero-input inference
 

@@ -126,6 +126,8 @@ Trim the order according to the design and the actual project. Recommended seque
 
 Requirements: reuse existing dependencies and wrappers; match project naming, directory, and style; keep key branches readable and maintainable.
 
+After implementation and verification, the main agent follows “Automatic KB sync after implementation” in `f2s-flow2spec-unified-entry` once before archiving and reports the result.
+
 ### Step 5: Closing Output (Mandatory)
 
 1. **Pending list (mandatory)**: list every item still requiring user or platform completion.
@@ -138,9 +140,8 @@ Requirements: reuse existing dependencies and wrappers; match project naming, di
 
 ## 4. Optional Additions
 
-- If the design naming is unclear, suggest a name first and ask the user to confirm.
+- Use the document title or filename if the design name is unclear.
 - If the design scope is large, split delivery into "minimum viable version -> incremental iterations".
-- If the user wants to consolidate knowledge into the KB, remind them that `f2s-kb-build` can later sync topics and routing.
 
 ---
 

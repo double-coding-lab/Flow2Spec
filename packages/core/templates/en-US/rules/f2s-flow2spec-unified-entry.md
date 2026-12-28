@@ -82,6 +82,20 @@ Some environments create an **independent `git worktree`** or equivalent isolate
 - Facts such as **HTTP status, error body, and whether redirects happen** must **not** be answered from training data or experience with other repositories; use only the implementation actually read in the current repository during this turn.
 - When ordinary Q&A drills into source code and answers from it, first complete the initial read and gap gate according to **`f2s-knowledge-preflight`**, then complete final KB follow-up closing according to **`f2s-kb-feedback-closing`**. Only suggest; do not write automatically.
 
+## Automatic KB sync after implementation
+
+For every `f2s-*` skill, the agent checks sources, wording, format and destination and delivers in the same turn without requesting approval of copy, outlines, drafts or grouping. Honor explicit preview and read-only requests. Follow skill rules for missing business decisions, conflicting facts and destructive actions.
+
+After completing and verifying code changes, the main agent runs the following sync once before archiving or replying. This includes direct edits, implementation from a design and resumed tasks. This step belongs to the current workflow and runs independently of `intentRecognition` and `changeTracking.*`, without a user command.
+
+1. Read `flow2spec.config.json`. Compare the starting files with this task's actual changes, including additions and deletions. Exclude unrelated edits. Capture only implemented behavior, contracts, configuration and boundaries. Ordinary Q&A, investigation and explanations are read-only for the KB, including routing misses. Skip planning alone, docs-only work, incomplete changes, uninitialized KBs and explicit opt-outs. Explicit KB maintenance follows the requested scope.
+2. Before automatic sync, run `flow2spec kb pending --json -- <task files...>` with project-relative paths including deletions. Save `pending` and `token`. Analyze only `pending` and skip `covered`. Explicit backfills still use the requested scope. For mixed files with unrelated unverified edits, sync only task facts and leave the file unrecorded. Without Git, on older CLIs or on failure, inspect actual changes and leave them unrecorded.
+   The main agent compares consolidated facts against topic bodies and routing. If covered or no knowledge changed, go to step 6. KB writes never trigger another sync.
+3. Read `f2s-topic-authoring` before writing. Prefer in-place edits. Prepare a `kb-delta` with `taskId`, `developerId`, `baseRevisions`, `changes` and evidence using the current task’s `kb-delta.json` or a temporary file when no task directory exists. Use `appendBody`, `replaceBody`, `updateFrontmatter` or `createTopic` (with `taskRule` and `matcher`) as appropriate.
+4. The main agent runs `flow2spec kb plan <delta>`, then `flow2spec kb apply <delta>` only if mergeable. Update index, source documents and matcher terms as needed, then run `flow2spec kb build` and `flow2spec kb check`, or their built-in equivalents. On revision conflict, reread, preserve concurrent changes and replan the remaining differences. Check what already applied before retrying to avoid duplicate appends.
+5. For unresolved semantic conflicts, failed validation or unclear ownership, stop affected writes, report paths, cause and applied scope, and keep unfinished tasks active. Report a successful sync only after actual writes and successful validation. After successful validation, archive applied deltas or clean up temporary files.
+6. Run `flow2spec kb record <token> -- <pending paths...>` for the entire verified pending batch, including confirmed no-op coverage. Do not record empty, incomplete, conflicting or failed batches. On partial success, resnapshot and verify only the successful paths before recording. On stale tokens review changes again before using a new token. Report cache failures and leave files eligible for subsequent checks. Update `.Knowledge/.last-sync.json` (ISO `syncedAt`, `skill`, optional `developerId`) only after verified writes, for traceability.
+
 ## Knowledge-Base Writing Style (Global; Applies When Writing stock-docs / topics / index)
 
 **Prefer affirmative phrasing**: when stating correct information, directly say "what it is / where it is / how to do it". Do not communicate it through "not X / non-X / no longer X"; even if the old description is wrong, negating the old version anchors the wrong premise in the reader's mind.
@@ -94,6 +108,8 @@ Some environments create an **independent `git worktree`** or equivalent isolate
 ## Knowledge-Base Version Self-Check (Hook Auto-Triggered; First Time Each Day Only When updateCheck.enabled=true)
 
 Each initialized client uses its own startup/update mechanism when supported; the generated client entrypoint is authoritative. Clients without hooks continue to use the generated rules, skills, `AGENTS.md`, or topic mirrors. Version-check scripts compare versions and, when an upgrade is needed, inject an imperative upgrade notice through `additional_context` where the client supports it. Project-level skill discovery clients use `.dsh/skills/` and `.dsh/topics/` through `flow2spec init dsh`.
+
+During ordinary Q&A, display existing notices only. Defer checks, updates and initialization that write files.
 
 **Rule-layer fallback check** (backup for script cache):
 

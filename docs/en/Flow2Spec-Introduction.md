@@ -50,7 +50,7 @@ Flow2Spec doesn't ask you to do a massive documentation effort upfront. The reco
 
 3. When real requirements arrive, have the Agent route through existing knowledge first.
 
-4. After a capability ships, use `f2s-kb-sync` to sync confirmed facts back into the knowledge base.
+4. After verifying code changes, the agent automatically syncs implementation facts to the KB.
 
 5. The next time a similar requirement comes up, draw from this knowledge incrementally.
 
@@ -212,7 +212,7 @@ User submits requirement
   -> Agent reads knowledge base incrementally
   -> Implements code
   -> changeTracking records task progress
-  -> f2s-kb-sync syncs new knowledge
+  -> Automatically sync changed facts
   -> f2s-git-commit pre-commit check
 
 ```
@@ -232,7 +232,7 @@ flowchart TD
   F --> G
   G --> H[Code implementation / fix]
   H --> I[changeTracking<br/>Task progress persisted]
-  H --> J[f2s-kb-sync<br/>Sync confirmed facts]
+  H --> J[Automatically sync verified facts]
   J --> K[.Knowledge<br/>Knowledge graph incremental update]
   I --> L[f2s-git-commit<br/>Pre-commit check]
   K --> L
@@ -352,7 +352,7 @@ Flow2Spec raises coverage through five mechanisms:
 
 1. Routing layer: matcher finds the primary topic
 2. Dependency expansion: `topicDependencies` expands dependency topics
-3. Sync confirmation: `f2s-kb-sync` outputs an update outline for user confirmation
+3. Automatically sync new and changed implementation facts.
 4. Q&A closing: after a source code drill-down in normal Q&A, prompts a supplement if gaps are found
 5. Commit gate: `f2s-git-commit` checks knowledge coverage before commit
 
@@ -363,7 +363,7 @@ Flow2Spec raises coverage through five mechanisms:
 - Rules topic: restrictions on browsing tasks, purchase tasks, duplicate claims
 - Config topic: prize lists, switches, activity timing
 
-> Flow2Spec's goal isn't to have the Agent intuitively edit one file — it's to first list which topics this change might affect, confirm, then write to disk.
+> The agent checks the relevant topics, implementation and revisions, updates the KB and reports validation results.
 
 ---
 
@@ -379,7 +379,7 @@ Two sides.
 2. Config layer: read config switches before executing any skill
 3. Routing layer: read manifest first for all tasks — no direct full-codebase search
 4. Skill layer: each skill defines pre-checks, confirmation points, and closing steps
-5. Gate layer: gates at multiple nodes — checklist before task archival, outline confirmation before knowledge writes, mandatory closing self-check after Q&A source dives, diff and knowledge coverage check before commit
+5. Gate layer: gates at multiple nodes — checklist before task archival, delta preflight before knowledge writes, mandatory closing self-check after Q&A source dives, diff and knowledge coverage check before commit
 
 Two typical scenarios show how these layers work: preventing intent misfire (user still clarifying — Agent must not jump to implementation); and preventing knowledge from not being fed back after a source code answer (must determine whether `f2s-kb-distill` is needed to extract this round's Q&A into the knowledge base — silent skipping not allowed).
 
@@ -415,17 +415,7 @@ This avoids topics too large to read thoroughly, or trigger keywords so broad th
 
 **Q: What if the knowledge base doesn't cover the current module?**
 
-Flow2Spec offers three complementary commands, distinguished by who triggers them and at what granularity:
-
-`f2s-kb-distill` is **auto-suggested by the Agent**: after a single Q&A drills into source code, it extracts this round's Q&A into the KB; internally the skill decides whether to create a new topic or supplement an existing one based on drill-down depth and topic hits.
-
-`f2s-kb-add <path or capability>` is **user-initiated**: use it when you want to parse an **entire module / legacy capability** into the KB in one go — accepts a path or multi-file aggregation, ideal for never-indexed blocks of code.
-
-`f2s-kb-sync` is **user-initiated**: used for **global / batch sync** of shipped capabilities; supports zero-input inference and outputs an update outline before writing — ideal for periodic checkup-style reinforcement.
-
-In short: **single Q&A → distill (auto), new module bulk import → add, periodic batch sync of shipped capabilities → sync**.
-
-> Every time you "find an answer in source code," it can become a knowledge base improvement.
+Verified code changes sync automatically. Use `f2s-kb-sync` to backfill existing capabilities and `f2s-kb-add` to import whole modules. Ordinary Q&A stays read-only. Explicitly invoke `f2s-kb-distill` to capture an answer.
 
 ---
 

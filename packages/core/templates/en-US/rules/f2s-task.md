@@ -108,7 +108,7 @@ TASK_ROOT/                             <- `.task` or `.task/<developerId>`
    - Multiple matches -> ask user to choose
    - No match -> create a new task
 3. Create a new task (when there is no match):
-   a. Confirm snake_case task name
+   a. Choose a snake_case task name
    b. Create `TASK_ROOT/active/<task-name>/`
    c. Write steps into `task.md`
    d. Write paths into `context.md`

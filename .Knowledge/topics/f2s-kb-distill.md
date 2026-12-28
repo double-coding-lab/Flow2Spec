@@ -1,6 +1,6 @@
 ---
 id: f2s-kb-distill
-revision: 0
+revision: 1
 summary: "f2s-kb-distill：Q&A 驱动知识提取与入库"
 primary: policy
 confidence: manual
@@ -12,7 +12,7 @@ Q&A 驱动知识提取技能，从普通问答中自动萃取可复用知识事�
 ## 适用场景
 
 - 用户提问 → Agent 下钻源码回答 → 需要将发现的知识固化到知识库
-- 通常由 `f2s-kb-feedback-closing` 规则自动建议，也可用户手动调用
+- 普通问答只读，包括路由漏匹配。由 `f2s-kb-feedback-closing` 提示后，用户明确要求沉淀时才执行。
 - 与 `f2s-kb-sync` 区别：`sync` 用于批量同步多个能力；`distill` 专注单次 Q&A 知识提取
 
 ## 执行前依赖

@@ -94,11 +94,13 @@ Existing topics without revisions require a one-time migration with `flow2spec k
 f2s-req-clarify (one-line requirement or doc) → f2s-req-tech → implement <technical design> (strictly follows implement-tech-design rule)
 After implementation, new capability → f2s-kb-feat
 After implementation, bug fix → f2s-kb-fix
-After debugging → f2s-kb-sync
+Code verified → Agent automatically syncs changed facts
 Finally → f2s-git-commit
 ```
 
 When requirements are already clear, `f2s-req-clarify` can be skipped, starting directly from `f2s-req-tech`. After the technical design is written into `req-docs/`, the `implement-tech-design` rule drives coding.
+
+Direct edits, design implementations and resumed work sync before delivery. Ordinary Q&A is read-only and may flag gaps. The agent checks wording and delivers directly across all skills.
 
 ### Document Ingestion
 
@@ -116,7 +118,7 @@ f2s-kb-add      # Aggregate multiple files, extract from source code / documents
 f2s-kb-sync      # Infer already-implemented capabilities from current session
 ```
 
-Use these when code has already been shipped but the knowledge base has no record. `f2s-kb-add` is suitable for batch imports; `f2s-kb-sync` is suitable for real-time consolidation at the end of a session.
+For historical gaps, use `f2s-kb-add` for bulk imports or `f2s-kb-sync` for a scoped backfill.
 
 ### Routine Maintenance
 

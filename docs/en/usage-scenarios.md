@@ -61,7 +61,7 @@ The following examples revolve around the same e-commerce project, covering the 
 > - Payment callback idempotency mechanism (based on the `payment_callback_log` table)
 > - Message delivery retry strategy
 >
-> Confirm it looks good, then run `/f2s-doc-final` to normalize the format.
+> Use `/f2s-doc-final` to generate a standardized final document.
 
 **You**
 
@@ -119,7 +119,7 @@ The following examples revolve around the same e-commerce project, covering the 
 > - Consumer side for `point-rollback-events` (on the points service side)
 > - Dead letter monitoring and alerting rule configuration
 >
-> Recommend running `/f2s-kb-feat` to sync this new capability into the knowledge base.
+> Synced the implemented refund flow and verified the knowledge base.
 
 ---
 
@@ -127,11 +127,11 @@ The following examples revolve around the same e-commerce project, covering the 
 
 **You**
 
-> /f2s-kb-sync The refund feature has gone live. Help me record the payment failure retry queue naming, dead letter table fields, and monitoring alerting criteria into the knowledge base. Give me an outline first so I can confirm before you write.
+> /f2s-kb-sync The refund feature has gone live. Help me record the payment failure retry queue naming, dead letter table fields, and monitoring alerting criteria into the knowledge base.
 
 **Agent**
 
-> Knowledge base update outline (pending confirmation):
+> Backfill complete. KB checks passed.
 >
 > **Update topic**: `order-service` (already exists)
 >
@@ -139,20 +139,7 @@ The following examples revolve around the same e-commerce project, covering the 
 > - Add "Dead Letter Table": table name `payment_dead_letter`, fields `order_id / error_code / retry_count / created_at`
 > - Add "Monitoring Criteria": alert threshold `retry_count >= 3`, notification channel DingTalk
 >
-> Confirm to write, or let me know what needs to be changed.
-
-**You**
-
-> Confirm, go ahead and write.
-
-**Agent**
-
-> Created the current task's `kb-delta.json`:
-> - Target topic: `order-service`
-> - Base version: `revision: 6`
-> - Change type: `appendBody`
->
-> During commit, `f2s-git-commit` will run `plan -> apply -> build -> check`. If the disk revision changed, it will stop and report a conflict instead of overwriting a teammate's work.
+> Updated `order-service` from revision 6 to 7.
 
 ---
 
@@ -201,7 +188,7 @@ The following examples revolve around the same e-commerce project, covering the 
 
 **Alice**
 
-> Use f2s-kb-sync to add "return through the original payment method within three business days after approval" to the order-service knowledge. Generate the delta after I confirm the outline.
+> Use f2s-kb-sync to add "return through the original payment method within three business days after approval" to the order-service knowledge.
 
 **Agent (Alice)**
 

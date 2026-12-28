@@ -108,9 +108,9 @@ TASK_ROOT/                             ← `.task` 或 `.task/<developerId>`
 2. 将用户输入与**该文件内**各条目 `keywords` 匹配（**禁止**读取其他 `TASK_ROOT`）：
    - 命中一个 → 加载对应 `task.md`、`context.md`，**若存在** `user-todos.md` 则一并加载，展示剩余清单与未消用户代办
    - 命中多个 → 列出候选，让用户选择
-   - 无命中 → 确认任务名称后创建新任务
+   - 无命中 → 自动命名并创建新任务
 3. 创建新任务（无命中时）：
-   a. 确认任务名称（snake_case，简短描述变更内容）
+   a. 使用简述变更内容的 snake_case 任务名
    b. 在 `TASK_ROOT/active/<task-name>/` 创建文件夹
    c. 将本次工作步骤写入 `task.md`
    d. 将涉及文件路径和相关资料链接写入 `context.md`
