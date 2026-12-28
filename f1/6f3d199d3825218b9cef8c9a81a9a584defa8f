@@ -1,0 +1,76 @@
+docs/团队协作.md
+  s_9d02786f4cf3a7::t_37def365b7c33a 13,23,27
+docs/使用说明.md
+  s_9d02786f4cf3a7::t_b04fe3bc938cfc 15,21,25,27,29-33
+packages/cli/README.md
+  s_9d02786f4cf3a7::t_466dfb18694495 7,27-28,32,34,36,38,44-45,47
+README.md
+  s_9d02786f4cf3a7::t_466dfb18694495 7,27-28,32,34,36,38,44-45,47
+docs/en/design-principles.md
+  s_9d02786f4cf3a7::t_15a53391501d82 437,439,441-446
+  s_9d02786f4cf3a7::t_e2f36d81550ba8 65
+docs/en/team-collaboration.md
+  s_9d02786f4cf3a7::t_37def365b7c33a 13,25-26,36
+docs/en/architecture.md
+  s_9d02786f4cf3a7::t_15a53391501d82 122,134-136
+  s_9d02786f4cf3a7::t_032d71be22abb2 26,28,39-43,45,47,51-56,60,62,66,68,70,72-74,76,78,88,96,98,102,104,108-109,113,118
+docs/Flow2Spec基础介绍.md
+  s_9d02786f4cf3a7::t_15a53391501d82 5
+  s_9d02786f4cf3a7::t_466dfb18694495 17,68
+docs/设计说明.md
+  s_9d02786f4cf3a7::t_b04fe3bc938cfc 456,458,460-463
+website/src/layouts/Layout.astro
+  s_9d02786f4cf3a7::t_e2f36d81550ba8 10
+  s_9d02786f4cf3a7::t_15a53391501d82 40
+website/src/pages/index.astro
+  s_9d02786f4cf3a7::t_15a53391501d82 68
+  s_9d02786f4cf3a7::t_37def365b7c33a 23,35-36,61,63,66
+README.en.md
+  s_9d02786f4cf3a7::t_466dfb18694495 7,27-28,32,34,36,38,44,47,53-54,57,60
+docs/README.md
+  s_9d02786f4cf3a7::t_37def365b7c33a 9,13-14
+website/src/styles/global.css
+  s_9d02786f4cf3a7::t_37def365b7c33a 89,93,178-181,184-187
+docs/en/directory-conventions.md
+  s_9d02786f4cf3a7::t_37def365b7c33a 7-9,11,25,29,34,38,40,42,51,53
+docs/目录与路径约定.md
+  s_9d02786f4cf3a7::t_37def365b7c33a 7-9,11,25,29,34,38,42,48,51
+docs/体系与原理.md
+  s_9d02786f4cf3a7::t_15a53391501d82 135-137
+  s_9d02786f4cf3a7::t_37def365b7c33a 60
+  s_9d02786f4cf3a7::t_ac63b704331586 74
+  s_9d02786f4cf3a7::t_032d71be22abb2 26,28,39-43,45,47,56,62,66,70,72-73,78,89,97,99,103,105,109,114,123
+website/src/pages/en/index.astro
+  s_9d02786f4cf3a7::t_15a53391501d82 42
+  s_9d02786f4cf3a7::t_e2f36d81550ba8 16,19,37
+  s_9d02786f4cf3a7::t_37def365b7c33a 38,40
+docs/en/commands-reference.md
+  s_9d02786f4cf3a7::t_e2f36d81550ba8 386
+  s_9d02786f4cf3a7::t_466dfb18694495 143,190,192-197,282,378,382,394-395,401-402,406
+  s_9d02786f4cf3a7::t_ac63b704331586 446-450
+docs/en/Flow2Spec-Introduction.md
+  s_9d02786f4cf3a7::t_466dfb18694495 17,68
+  s_9d02786f4cf3a7::t_15a53391501d82 5
+docs/命令说明.md
+  s_9d02786f4cf3a7::t_e2f36d81550ba8 391
+  s_9d02786f4cf3a7::t_ac63b704331586 441,444-445,449,457
+  s_9d02786f4cf3a7::t_466dfb18694495 144,191,193-198,285,383,387,399-400,406-407,411,453-455
+docs/en/usage-guide.md
+  s_9d02786f4cf3a7::t_15a53391501d82 14,20,24,26,28-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.57-trip",
+  "base_commit_sha": "f16f3d199d3825218b9cef8c9a81a9a584defa8f",
+  "prompts": {},
+  "sessions": {
+    "s_9d02786f4cf3a7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ba94-472a-75c0-94dc-b2d08748f6a9",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "兰涛 <550947002@qq.com>"
+    }
+  }
+}
