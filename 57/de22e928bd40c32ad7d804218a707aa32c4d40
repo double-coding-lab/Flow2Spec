@@ -1,0 +1,19 @@
+docs/en/Flow2Spec-Introduction.md
+  s_9d02786f4cf3a7::t_4f1402de916c4e 9,15,19,54,83,101,111,125,143,151,159,169,180,192,210
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.57-trip",
+  "base_commit_sha": "57de22e928bd40c32ad7d804218a707aa32c4d40",
+  "prompts": {},
+  "sessions": {
+    "s_9d02786f4cf3a7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ba94-472a-75c0-94dc-b2d08748f6a9",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "兰涛 <550947002@qq.com>"
+    }
+  }
+}
