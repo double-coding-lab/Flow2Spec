@@ -48,6 +48,7 @@ description: Flow2Spec 统一知识库入口，按 .Knowledge 渐进式读取
 
 ## 任务分流
 
+- `f2s-doc-polish` 只处理对外展示、用户文档及相应页面的排版。保留原有信息，排除业务 UI、内部工作记录和知识库。
 - 技术方案实现：先读 `.Knowledge/topics/f2s-implement-tech-design.md`（摘要），再读 **`rules/f2s-implement-tech-design.*` 全文**；需求文档默认位于 `.Knowledge/req-docs/`。
 - 目录边界判断：先读 `.Knowledge/topics/f2s-stock-docs-vs-req-docs.md`（摘要），再读 **`rules/f2s-stock-docs-vs-req-docs.*` 全文**。
 
@@ -82,6 +83,8 @@ description: Flow2Spec 统一知识库入口，按 .Knowledge 渐进式读取
 - 普通问答下钻源码并据此补答时，先按 **`f2s-knowledge-preflight`** 完成首读与缺口闸门，再按 **`f2s-kb-feedback-closing`** 完成最终知识库补充建议收口；只提示，不自动落盘。
 
 ## 代码完成后的知识库自动同步
+
+单独执行 `f2s-doc-polish` 时，对外展示与用户文档的内容和排版改动跳过以下自动同步，知识库只读。其他实现任务仍按原流程核对事实。
 
 所有 `f2s-*` 技能由 agent 核对来源、措辞、格式与输出路径，同轮完成交付，无需用户复核文案、大纲、草稿或分组。用户明确要求预览或只读时尊重其范围。缺失关键业务输入、互斥事实及破坏性操作授权按各技能处理。
 
