@@ -35,3 +35,22 @@ dialog form { text-align: right; }
   .slide:last-child { break-after: auto; }
   .controls, dialog { display: none; }
 }
+
+.sync-cover { container-type: size; }
+.cover-sheet {
+  position: absolute; inset: 0; margin: auto;
+  width: min(100cqw, 177.7778cqh); aspect-ratio: 16 / 9;
+  padding: 5em 7em; font-size: min(1cqw, 1.77778cqh);
+  background: radial-gradient(circle at 88% 22%, #fbd979 0 11em, transparent 11.1em), #fffaf0;
+}
+.cover-sheet header, .cover-example { display: flex; align-items: center; justify-content: space-between; }
+.cover-sheet header { font-size: 1.45em; letter-spacing: .04em; }
+.cover-sheet header strong { font-size: 1.45em; }
+.cover-sheet h1 { font-size: 6.3em; line-height: 1.14; margin: .75em 0 .3em; letter-spacing: -.045em; }
+.cover-sheet em { color: #006c61; font-style: normal; }
+.cover-sheet p { font-size: 2em; margin: 0; }
+.cover-example { margin-top: 5em; border-top: .14em solid; padding-top: 2em; }
+.cover-example div { font-size: 1.95em; font-weight: 650; }
+.cover-example small { display: block; margin-bottom: .65em; color: #006c61; font-size: .74em; }
+.cover-example s { color: #a54c36; }
+@media print { .sync-cover { position: relative; } }

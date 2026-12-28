@@ -1,6 +1,6 @@
 ---
 id: f2s-req-plan
-revision: 0
+revision: 1
 summary: "需求/变更的任务规划拆解与并行实现流程"
 dependsOn: [f2s-task]
 primary: policy
@@ -18,13 +18,13 @@ confidence: manual
 
 ## 作用
 
-从技术方案或需求描述出发：**续作分诊 → 草稿确认 → 按 f2s-task 落盘 → 实现 → 归档**。
+从技术方案或需求描述出发：**续作分诊 → 规划自检 → 按 f2s-task 落盘 → 实现 → 自动同步 → 归档**。
 
 1. 步骤 0：`flow2spec.config.json` + **`f2s-task` 全文**
 2. `f2s-task`「任务开始」：检查 `todo.json` / keywords 续作
-3. 草稿确认（主 agent）
+3. 主 agent 核对清单，同轮展示与落盘
 4. 落盘 `task.md` / `context.md` / `user-todos.md` / `todo.json`（`linkedSkill: f2s-req-plan`）
-5. 实现并按步打钩；用户代办写 `user-todos.md`
+5. 实现并按步打钩，用户代办写 `user-todos.md`。代码验证完成后自动同步知识库。
 6. 满足归档门禁后移入 `completed/<YYYYMMDD>-<task-name>/`
 
 不依赖 `changeTracking`，但 **始终** 服从 `f2s-task`。

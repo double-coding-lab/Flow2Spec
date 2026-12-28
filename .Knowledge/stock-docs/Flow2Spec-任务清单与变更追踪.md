@@ -21,7 +21,7 @@
 | **配置** | `flow2spec.config.json` → `changeTracking.feat` / `fix` / `implement` 任一为 `true` | **不依赖** `changeTracking` |
 | **触发** | 执行 `f2s-kb-feat`、`f2s-kb-fix`、`f2s-implement-tech-design`（按各自子项）时，技能内按规则创建/续接任务 | 用户调用 **`f2s-req-plan`** |
 | **规则入口** | 配置根 **`rules/f2s-task.*`**（`alwaysApply`） | **`skills/f2s-req-plan/SKILL.md`** |
-| **典型场景** | 希望每次相关技能执行都自动留下清单并可关键词续作 | 有方案/需求文本，要先出**草稿清单**并经用户确认后再落盘与实现 |
+| **典型场景** | 希望每次相关技能执行都自动留下清单并可关键词续作 | 依据方案或需求生成清单并按步骤实现 |
 
 ---
 
@@ -97,9 +97,9 @@
 
 ## 6. 显式模式要点（f2s-req-plan）
 
-1. **步骤 2（草稿确认）**必须由主 agent 完成；**未确认前**禁止创建任务文件或写代码。
-2. 确认后：主 agent 写 **`todo.json`**；`task.md` / `context.md` 在 `subAgent=true` 时可由子 agent 起草，仍以技能正文为准。
-3. 实现阶段：子 agent 默认**不触碰** `.task/` 与 `.Knowledge/`；checkbox **逐项**勾选，禁止批量勾选。
+1. 步骤 2 由主 agent 自检清单，默认同轮展示和落盘。
+2. 主 agent 写 **`todo.json`**，`task.md` / `context.md` 在 `subAgent=true` 时可由子 agent 起草。
+3. 实现阶段由主 agent 逐项勾选，代码验证完成后自动同步知识库并按门禁归档。
 
 ---
 

@@ -10,12 +10,7 @@ description: Complete implementation and knowledge-base sync when adding a capab
 
 ## KB Auto-Merge Protocol (Required)
 
-This skill must not make manual command execution part of the user flow. After the implementation is completed or confirmed to already exist, the agent performs knowledge candidate generation, merge planning, build, and validation by itself:
-
-1. Convert this capability change into a `kb-delta` draft with `taskId`, `developerId`, `baseRevisions`, `changes`, and implementation evidence. If `changeTracking.feat=true` and a task directory already exists, the delta may be written to `TASK_ROOT/active/<task-name>/kb-delta.json`; otherwise an equivalent in-memory object is acceptable. `changes` may use `appendBody` / `replaceBody` / `updateFrontmatter`; when a new topic is needed, use `createTopic` and optionally include `taskRule` plus `matcher` so routing is connected in the same merge.
-2. Before writing `.Knowledge`, run `flow2spec kb plan <delta>` or the equivalent internal capability. If a topic revision differs, stop automatic writing and switch to semantic-merge reporting.
-3. When the change is auto-mergeable, run `flow2spec kb apply <delta>` or the equivalent internal capability, then run `flow2spec kb build` and `flow2spec kb check`.
-4. The user should only see "capability and knowledge base synced / semantic conflict needs confirmation / skipped with reason"; do not ask the user to manually run `kb plan/apply/build/check`.
+After implementation and verification, the main agent follows “Automatic KB sync after implementation” in `f2s-flow2spec-unified-entry` once before archiving and reports the result. For existing features, backfill verified gaps within the requested scope.
 
 ## Orchestration (main / sub-agent)
 
@@ -46,7 +41,7 @@ Before execution, read `flow2spec.config.json`. If `changeTracking.feat: true`:
 
 1. Determine capability status: not implemented / partially implemented / already implemented.
 2. Complete code implementation (skip this step if already implemented).
-3. Sync the knowledge base (default behavior):
+3. Use the auto-merge protocol above for this change, independently of task tracking.
    - `.Knowledge/stock-docs/`: capability description and usage.
    - `.Knowledge/topics/`: add or revise topic rules and workflows.
    - `.Knowledge/index.md`: topic index.
@@ -86,7 +81,7 @@ The user asks to "add a failure retry queue capability", and the code already co
 
 - When there is a conflict with an old convention: **rewrite to the current truth**; do not create additional historical-negation sentences such as "(no longer related to X)".
 - Prefer in-place updates for overlapping existing topics.
-- At least one knowledge-base update must be written, avoiding "code exists but cannot be retrieved".
+- Verify coverage in the topic body and routing. Skip writes when already covered.
 - Do not modify the configuration-root `rules/skills`.
 - Documentation subpackages are not split by default; when delegation is necessary, the sub-agent only outputs before/after diff snippets, and the main agent merges and writes them. `manifest-routing.json` / `.Knowledge/index.md` are always written by the main agent (write-authority hard rule).
 

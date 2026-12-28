@@ -1,7 +1,7 @@
 {
   "name": "@double-coding/flow2spec",
-  "version": "3.6.8",
-  "description": "在业务仓库初始化文档驱动、可写回知识库的 AI 协作骨架",
+  "version": "3.7.0",
+  "description": "让 AI 编程助手在验证代码变更后自动提炼摘要、同步知识库，提交时按文件指纹补录",
   "homepage": "https://github.com/double-coding-lab/Flow2Spec#readme",
   "repository": {
     "type": "git",
@@ -19,7 +19,7 @@
     "README.md"
   ],
   "dependencies": {
-    "@double-coding/flow2spec-core": "^3.8.5"
+    "@double-coding/flow2spec-core": "^3.9.0"
   },
   "publishConfig": {
     "access": "public",

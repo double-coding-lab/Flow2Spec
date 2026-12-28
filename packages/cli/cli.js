@@ -312,12 +312,37 @@ function formatDoctorReport(report) {
   return lines.join("\n");
 }
 
+async function runCoverage(knowledge, kbSub) {
+  const separator = args.indexOf("--", 2);
+  const files = separator < 0 ? undefined : args.slice(separator + 1);
+  const flags = args.slice(2, separator < 0 ? undefined : separator);
+  const token = kbSub === "record" ? flags.shift() : undefined;
+  if (files?.length === 0 || flags.some((flag) => !["--staged", "--json"].includes(flag))) {
+    throw new Error(`kb ${kbSub}: 请在 -- 后列出项目相对路径`);
+  }
+  const staged = flags.includes("--staged");
+  const result = kbSub === "record"
+    ? await knowledge.record({ token, files, staged })
+    : await knowledge.pending({ files, staged });
+  if (flags.includes("--json")) {
+    printJson(result);
+  } else if (kbSub === "record") {
+    console.log(`recorded: ${result.recorded.length}`);
+  } else {
+    console.log(`pending: ${result.pending.length}, covered: ${result.covered.length}, active deltas: ${result.hasDeltas}`);
+    for (const file of result.pending) console.log(`- ${file}`);
+    if (result.token) console.log(`token: ${result.token}`);
+  }
+}
+
 function printKnowledgeHelp() {
   console.log(`
 Flow2Spec KB - knowledge collaboration engine
 
 用法:
   flow2spec kb status [--json]
+  flow2spec kb pending [--staged] [--json] [-- <path> ...]
+  flow2spec kb record <token> [--staged] [--json] -- <path> ...
   flow2spec kb check [--strict] [--json]
   flow2spec kb plan <delta-file> [--json]
   flow2spec kb apply <delta-file> [--dry-run] [--json]
@@ -325,6 +350,8 @@ Flow2Spec KB - knowledge collaboration engine
 
 说明:
   status  - 汇总当前知识图、active task delta 与潜在漂移
+  pending - 按文件指纹列出待同步路径和快照 token，--staged 只比对暂存区
+  record  - 同步完成后核验 token 并记录本批 pending 路径，路径相对项目根
   check   - 校验 manifest/topic/frontmatter/revision
   plan    - 预演一个 kb-delta 是否可自动合并
   apply   - 应用 kb-delta 并同步 topic frontmatter / routing
@@ -342,7 +369,7 @@ Flow2Spec - 统一知识库工作流（AI 配置入口）  v${pkg.version}
   flow2spec init [agent ...] [--reset-knowledge] [--yes] [--locale zh-CN|en-US]    在当前项目初始化：写入 .Knowledge 与所选 agent 入口
   flow2spec config              打印项目根 ${CONFIG_FILENAME} 的解析结果（缺省值合并后）
   flow2spec doctor [--json]     只读检查运行环境、项目初始化、协作上下文与知识库健康
-  flow2spec kb                  知识库协作引擎：status / check / plan / apply / build
+  flow2spec kb                  知识库协作引擎：status / pending / record / check / plan / apply / build
   flow2spec version             显示 CLI / Core / Template / Protocol 版本
   flow2spec update --check      检查 CLI 与 Core 更新
   flow2spec update --cli        更新 CLI，并刷新其兼容范围内的 Core
@@ -538,6 +565,13 @@ if (sub === "kb") {
     if (!kbSub || kbSub === "--help" || kbSub === "-h") {
       printKnowledgeHelp();
       process.exit(0);
+    }
+
+    if (kbSub === "pending" || kbSub === "record") {
+      return runCoverage(flow2spec.knowledge, kbSub).catch((error) => {
+        console.error(error.message);
+        process.exitCode = 1;
+      });
     }
 
     if (kbSub === "status") {

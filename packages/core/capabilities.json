@@ -15,6 +15,8 @@
     { "id": "routing.verify", "api": "routing.verify", "since": "3.3.0" },
     { "id": "routing.load-context", "api": "routing.loadContext", "since": "3.3.0" },
     { "id": "knowledge.status", "api": "knowledge.status", "since": "3.3.0" },
+    { "id": "knowledge.pending", "api": "knowledge.pending", "since": "3.9.0" },
+    { "id": "knowledge.record", "api": "knowledge.record", "since": "3.9.0" },
     { "id": "knowledge.check", "api": "knowledge.check", "since": "3.3.0" },
     { "id": "knowledge.plan", "api": "knowledge.plan", "since": "3.3.0" },
     { "id": "knowledge.apply", "api": "knowledge.apply", "since": "3.3.0" },

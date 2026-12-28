@@ -8,7 +8,7 @@ description: Plan and implement tasks from a technical design, requirement descr
 
 # Requirement Task Planning and Implementation (f2s-req-plan)
 
-Start from a requirement or technical design and cover the full "plan -> implement" chain. This skill **does not depend on** `changeTracking.*`, but the full `.task/` lifecycle **must use `f2s-task` as the only source of truth** (directory structure, format, continuation, checkbox updates, archiving, and user-todos). Knowledge-base sync is invoked later by the user as needed through `f2s-kb-feat` / `f2s-kb-sync`.
+Start from a requirement or technical design and cover the full "plan -> implement" chain. This skill **does not depend on** `changeTracking.*`, but the full `.task/` lifecycle **must use `f2s-task` as the only source of truth** (directory structure, format, continuation, checkbox updates, archiving, and user-todos). Sync the KB automatically after implementation.
 
 ## Relationship with f2s-task (Hard Constraint)
 
@@ -91,7 +91,7 @@ Execute in the **same turn** right after Step 2 shows the draft (no user confirm
 
 | Sub-step | Action | Write authority |
 | --- | --- | --- |
-| 3.a | Confirm `<task-name>` (`snake_case`) | Main |
+| 3.a | Choose `<task-name>` (`snake_case`) | Main |
 | 3.b | Create `.task/active/<task-name>/` | Main or sub (draft) |
 | 3.c | Write **`task.md`**: `# Task Name` + `## Steps` + `- [ ]` list + empty `## Notes` | Main or sub |
 | 3.d | Write **`context.md`**: touched files, `.Knowledge` links; user todos point to `user-todos.md` | Main or sub |
@@ -108,6 +108,7 @@ Follow `f2s-task` "In Progress" and "Interruption and Session End":
 - For any required user action such as database changes, environment configuration, or approvals, append it to **`user-todos.md`** in the **same session** (group by date). Do not leave it only in the conversation or in `task.md` body.
 - When `subAgent=true`: sub agents modify only business source code; after they report back, the main agent checks off tasks and writes `user-todos.md`.
 - After merging sub-agent work, clean the **git worktree** (see unified entry).
+- After implementation and verification, the main agent follows “Automatic KB sync after implementation” in `f2s-flow2spec-unified-entry` once before archiving and reports the result.
 
 ### Step 5: Archive the Task (`f2s-task` "Task Completion")
 
@@ -133,8 +134,8 @@ After passing:
 ### Task List
 - Archived: `.task/completed/<YYYYMMDD>-<task-name>/` (or, if still active, show the path and remaining `[ ]`)
 
-### Todo (Knowledge Base)
-- You may later call f2s-kb-sync / f2s-kb-feat
+### Knowledge base
+- <updated topics, existing coverage or reason skipped>
 
 ### User Todos
 - See `user-todos.md` (after archiving, under the same completed path)

@@ -2,18 +2,7 @@
 
 # Team Collaboration
 
-Flow2Spec isolates task state by developer. Active tasks can travel with the code through Git for continuation on another computer, while confirmed team knowledge lives in `.Knowledge/`.
-
-- `.task/` holds personal working state. With `collaboration.syncActiveTasks=true` (default), active tasks and `todo.json` can be committed while completed archives are ignored; with `false`, the whole directory stays local.
-- `.Knowledge/` is team knowledge and is reviewed, committed, and pulled with the code.
-
-Cross-computer continuation requires both machines to resolve the same `developerId`. In a shared repository, prefer the same `git config user.email` on both machines instead of putting a personal id into the tracked `flow2spec.config.json`; an explicit `collaboration.developerId` is appropriate for a single-developer repository. `flow2spec doctor` prints the resolved source and `TASK_ROOT`.
-
-`developerId`, `kb-delta.json`, and topic revisions make this boundary executable.
-
----
-
-## 1. Three collaboration surfaces
+## 1. Shared and local files
 
 | Content | Typical path | Visibility | Collaboration model |
 | --- | --- | --- | --- |
@@ -33,11 +22,7 @@ personal process (isolated)                   team facts (shared)
 
 The two deltas do not merge inside `.task/`. Each developer works only within their own task root; the results meet in the Git diff for `.Knowledge/`.
 
----
-
 ## 2. Task isolation and TASK_ROOT
-
-The project root configuration controls collaboration mode:
 
 ```json
 {
@@ -73,11 +58,9 @@ The legacy layout is used when `collaboration.enabled` is false or no identity i
 
 Flow2Spec does not move old tasks automatically because it cannot infer ownership. A team should confirm the owner before moving those directories under `.task/<developerId>/`.
 
----
-
 ## 3. Knowledge changes as deltas
 
-Raw Markdown diffs do not tell a merge engine why text changed. `kb-delta.json` restricts a change to explicit actions and carries the version that the author read:
+`kb-delta.json` records each operation and the topic revision it was based on.
 
 ```json
 {
@@ -130,11 +113,7 @@ skill forms a knowledge change
 
 `plan` does not write files. `apply` plans again immediately before writing, so a stale preview cannot force an outdated change onto disk. The delta stays with the task and can be committed for continuation; the `.Knowledge/` diff holds the confirmed result.
 
----
-
-## 4. A normal collaboration cycle
-
-Start by pulling team state and checking local knowledge health:
+## 4. Workflow
 
 ```bash
 git pull
@@ -143,7 +122,7 @@ flow2spec kb status
 
 Knowledge-producing skills such as `f2s-kb-feat`, `f2s-kb-fix`, `f2s-kb-distill`, and `f2s-kb-sync` assemble evidence and write the delta. The CLI decides whether that delta can still merge into the current disk state.
 
-Developers do not need to memorize every command. During `f2s-git-commit`, the Agent runs `check + status` and, when exactly one current delta is unambiguous and mergeable, continues through `plan -> apply -> build -> check`. Direct commands remain useful for diagnosis and CI:
+After verifying code changes, the agent automatically runs `plan → apply → build → check`. The default commit flow uses local fingerprints to check only unsynced changes and pending deltas for the current task. On version drift, the agent rereads and replans. Unclear ownership or unresolved conflicts stop the affected writes. The following commands support diagnosis and CI.
 
 ```bash
 flow2spec kb plan .task/alice/active/add_payment_rule/kb-delta.json
@@ -154,11 +133,9 @@ flow2spec kb check --strict
 
 After apply, inspect the real `.Knowledge/` diff and commit it with the implementation. Include active tasks and `todo.json` when continuation on another computer is needed.
 
----
-
 ## 5. Two developers change the same topic
 
-A revision is an optimistic disk lock, not a remote lock service. It cannot see a teammate's push until the branch is updated.
+Revision checks read local files. Update your branch before committing.
 
 Suppose Alice and Bob both start from `payment-rules revision: 3`:
 
@@ -168,7 +145,7 @@ Suppose Alice and Bob both start from `payment-rules revision: 3`:
 4. Bob reads revision 4 and decides whether the two rules should coexist, be rewritten, or replace one another.
 5. Bob rewrites the change and its base revision. A successful apply advances the topic to revision 5.
 
-Step 4 cannot be replaced by concatenating text. The conflict exists to force a semantic decision.
+In step 4, reconcile the rules before merging the text.
 
 | Conflict | Appears when | Resolution |
 | --- | --- | --- |
@@ -177,9 +154,7 @@ Step 4 cannot be replaced by concatenating text. The conflict exists to force a 
 
 `f2s-kb-merge` does not update stale `baseRevisions`.
 
----
-
-## 6. Team conventions worth agreeing on
+## 6. Team conventions
 
 - Use the same Git identity on both machines (preferably the same `git config user.email`). Do not put a personal `developerId` into the tracked `flow2spec.config.json` in a shared repository; an explicit value is appropriate for a single-developer repository.
 - Pull before starting; keep a knowledge change and its implementation in the same PR or in traceable commits.
@@ -189,9 +164,7 @@ Step 4 cannot be replaced by concatenating text. The conflict exists to force a 
 - Review the `.Knowledge/` diff before merging. “Mergeable” means structurally safe, not necessarily correct business wording.
 - Keep the team on one Flow2Spec version so CLI schemas and templates agree.
 
----
-
-## 7. How managers see progress
+## 7. Progress tracking
 
 Committed active checklists provide task context. Formal team progress should come from durable commitments and outputs:
 
@@ -202,8 +175,6 @@ Committed active checklists provide task context. Formal team progress should co
 - the team's issue tracker, board, or status reports for owners and deadlines.
 
 Use `.task/active/` for resumable working state and the existing issue tracker for owners, deadlines, and blockers. Completed archives stay local. Archiving a previously committed active task produces deletions that should travel with the next commit.
-
----
 
 ## 8. Common questions
 
@@ -229,7 +200,7 @@ No. It scans only the current `TASK_ROOT/active/`. Use PRs, issues, or the team 
 
 ### Is a revision the same as a Git commit hash?
 
-No. A revision is an integer version for one topic and detects stale delta baselines. A commit hash describes a repository commit and remains the team history source of truth.
+The integer revision identifies a version of one topic. A Git hash identifies a repository commit.
 
 ### Why can Git still conflict after `kb plan` succeeds?
 
@@ -238,8 +209,6 @@ Plan checks only the local disk. It cannot see remote commits that have not been
 ### Can I edit `.Knowledge/topics/*.md` directly?
 
 Git allows it, but it bypasses the delta schema and revision preflight. For an emergency manual repair, update the revision consistently, then run `flow2spec kb build` and `flow2spec kb check --strict` and review routing changes.
-
----
 
 ## Related Documents
 

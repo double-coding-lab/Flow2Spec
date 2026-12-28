@@ -1,6 +1,6 @@
 ---
 id: implement-tech-design
-revision: 0
+revision: 1
 summary: "按技术方案/需求文档实现代码的流程与门禁"
 dependsOn: [f2s-doc-routing]
 primary: policy
@@ -20,6 +20,8 @@ confidence: manual
 
 - 技术方案输入：`.Knowledge/req-docs/*.md`（及 PDF 经 `f2s-doc-pdf` 落入同目录的 MD）。
 - 存量沉淀：`.Knowledge/stock-docs/` — **不**作为「按方案写代码」的直接输入。
+
+完成并验证代码变更后，主 agent 按统一入口自动同步知识增量，再按配置处理归档。
 
 ## changeTracking 集成
 

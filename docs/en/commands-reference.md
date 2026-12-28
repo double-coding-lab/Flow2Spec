@@ -1,11 +1,11 @@
 [中文](../命令说明.md) | [English](./commands-reference.md)
 
-# Workflow and Skill Reference
+# Command reference
 
 ## Command Quick Reference
 
 | Command | Purpose | Category |
-|---|---|---|
+| --- | --- | --- |
 | `/f2s-doc-arch` | Scan project, generate architecture draft | Doc Curation |
 | `/f2s-doc-final` | Convert PDF / draft to standardized final-draft format | Doc Curation |
 | `/f2s-kb-build` | Sync final drafts into knowledge base routing (topics / matchers / manifest) | Doc Curation |
@@ -23,80 +23,47 @@
 | `/f2s-kb-merge` | Resolve knowledge base conflicts after a Git merge | KB Maintenance |
 | `/f2s-kb-upgrade` | Upgrade knowledge base template, align manifest + matchers shards | KB Maintenance |
 
-The table above lists conversation-triggered `/f2s-*` skills. The repository also provides shell commands: `flow2spec kb status / check / plan / apply / build` handles collaborative knowledge merges (see [§ 7](#7-flow2spec-kb-cli-for-collaborative-merges)), while `flow2spec doctor` performs a read-only project health check (see [§ 8](#8-flow2spec-doctor-project-health-check)).
-
----
+The table above lists conversation-triggered `/f2s-*` skills. The repository also provides shell commands: `flow2spec kb status / pending / record / check / plan / apply / build` handles collaborative knowledge merges (see [§ 7](#7-flow2spec-kb-cli-for-collaborative-merges)), while `flow2spec doctor` performs a read-only project health check (see [§ 8](#8-flow2spec-doctor-project-health-check)).
 
 ## 1) Document Curation (stock-docs Pipeline)
 
 ### `f2s-doc-arch`
 
-**Purpose**: Generates an architecture overview draft based on user descriptions or code scanning. No fixed format required; it should clearly describe the system structure, module relationships, and key decisions.
+Scan the selected modules without modifying code. Draft the architecture, module dependencies and key decisions in any format.
 
-**How It Works**: Centered on inventory-driven scanning: the main agent first produces a module inventory and a scan contract (which entry points to read, which dimensions to focus on), then performs read-only code scanning according to that inventory, and finally aggregates the results into a human-readable architecture draft persisted under `stock-docs/`. The flow does not change code; it is one-way "code → document" extraction only.
-
-**Use Cases**:
-- A new project needs architecture documentation
-- An existing project needs architecture descriptions supplemented
-- Architecture descriptions need updating after a system refactor
-
-**Relationships**:
-- **Prerequisite**: None
 - **Next Step**: `f2s-doc-final` (normalized final draft) → `f2s-kb-build` (**final draft input only**; do not run build on `_draft` / `_初稿` files)
 - **Output**: `.Knowledge/stock-docs/<Architecture Overview>_draft.md`
 
-**Sub-Agent Invocation**:
-- `subAgent: false` (default): The main agent scans the code and generates the output
+- `subAgent: false`: The main agent scans the code and generates the output
 - `subAgent: true`: Defaults to **B Mode** (main agent produces inventory + scan contract, sub-agents do parallel read-only table scans, main agent merges and persists); upgraded to **C Mode** (multi-round correction) when any of the following conditions are met: multi-workspace / monorepo, more than 20 source paths, first-round sub-tables have conflicts or gaps, or multi-source narratives have severe contradictions
 
-**Responsibility Matrix**:
 | Role | Responsibilities |
-|------|-----------------|
+| --- | --- |
 | Main Agent | Produces inventory (entry points + core module names) and scan contract, aggregates sub-agent deliverables, persists stock-docs draft |
 | Sub-Agent (B/C Mode) | Performs parallel read-only scans per the main agent's written inventory, delivers in a unified YAML schema (`source / scope / cross_refs / pending`), must not self-crop the scope |
 
----
-
 ### `f2s-doc-final`
 
-**Purpose**: Converts PDF technical proposals or draft documents into the standardized "Final Draft Template" format, unifying the document structure for subsequent knowledge base ingestion.
+Format a PDF or draft using the final template. Extract terms, rules, flows, configuration and error handling. Flag missing sections.
 
-**How It Works**: Unstructured or heterogeneous documents (PDF/drafts) are normalized against the built-in final-draft template: core concept tables, business rules, key flows, configuration, error handling, and other standard sections are extracted; missing section markers are filled in; the output is a consistently structured `_final.md`. The final draft is the standard input for `f2s-kb-build`, keeping knowledge-base entry structure uniform.
-
-**Use Cases**:
-- PDF technical proposals need conversion to Markdown
-- Draft documents need normalization for long-term storage
-- External documents need to be incorporated into Flow2Spec management
-
-**Relationships**:
 - **Prerequisite**: PDF document or draft document
 - **Next Step**: `f2s-kb-build` (final draft imported into the knowledge base)
 - **Output**: `.Knowledge/stock-docs/<Document>_final.md`
 
-**Sub-Agent Invocation**:
-- `subAgent: false` (default): The main agent completes the full workflow
+- `subAgent: false`: The main agent completes the full workflow
 - `subAgent: true`: When the PDF exceeds 50 pages or 5MB, sub-agents may be used for template application and layout drafting; sub-agents must not ask the user questions, write process descriptions, or claim final-draft compliance; the main agent identifies format gaps and accepts the finalized draft
 
-**Responsibility Matrix**:
 | Role | Responsibilities |
-|------|-----------------|
+| --- | --- |
 | Main Agent | Identifies format gaps, accepts the finalized draft against the template and clarification document |
 | Sub-Agent | Applies templates and produces layout drafts; does not ask users questions or write process descriptions |
 
----
-
 ### `f2s-kb-build`
 
-**Purpose**: Synchronizes documents from `stock-docs/` (architecture, final drafts) into the knowledge base routing system, generating/updating topic files, the index, manifest-routing, and matchers.
+`topics/<topic>.md` · `matchers/<id>.json` · `manifest-routing.json` · `index.md`
 
-**How It Works**: Starting from a final-draft document, it runs a three-step "document → routing" mapping: (1) extract capability topics and keywords from the draft; (2) generate `topics/<topic>.md` (routing summary with execution boundaries and next-step pointers) and `matchers/<id>.json` (machine-readable `includeAny`/`includeAll`/`excludeAny`/`excludeAll` terms); (3) register task→topic rules in `manifest-routing.json` and update the human-readable `index.md`. After that, the task routing engine can hit the topic via keywords.
+Generate topics and matchers from finalized documents, register task routes and update the index. Matcher fields include `includeAny`, `includeAll`, `excludeAny` and `excludeAll`.
 
-**Use Cases**:
-- After a final draft is complete, the knowledge base needs to "know about" these documents
-- A new business domain needs routing mappings established
-- Document content has been updated and the knowledge base index needs to be synced
-
-**Relationships**:
 - **Prerequisite**: `f2s-doc-arch`, `f2s-doc-final`, or a directly authored final draft
 - **Next Step**: None (ready for use once imported into the knowledge base)
 - **Input**: `.Knowledge/stock-docs/*.md`
@@ -106,43 +73,29 @@ The table above lists conversation-triggered `/f2s-*` skills. The repository als
   - `.Knowledge/manifest-routing.json`
   - `.Knowledge/matchers/*.json`
 
-**Sub-Agent Invocation**:
-- `subAgent: false` (default): The main agent processes each document sequentially
+- `subAgent: false`: The main agent processes each document sequentially
 - `subAgent: true`: Enabled when changes exceed thresholds (more than 2 topics added/modified OR more than 1 matcher added OR cross-topic bulk reference adjustments); sub-agent A writes only to `topics/`, sub-agent B writes only to `matchers/`; the main agent handles single-point edits to `manifest-routing.json` and `index.md`; sub-agents must not cross boundaries
 
-**Responsibility Matrix**:
 | Role | Responsibilities |
-|------|-----------------|
+| --- | --- |
 | Main Agent | Single-point persist of `manifest-routing.json` and `index.md`, overall acceptance |
 | Sub-Agent (topics) | Writes only topic files under `topics/`, does not touch manifest or index |
 | Sub-Agent (matchers) | Writes only shard files under `matchers/`, does not touch manifest or index |
 
----
-
 ### `f2s-kb-add`
 
-**Purpose**: Parses already-implemented capabilities (aggregated from multiple files) into the knowledge base. Suitable when code already exists but lacks documentation, or when multiple documents need to be imported into the knowledge base in a unified manner.
+Import an existing feature from source, configuration and documents at the specified paths. For a finalized document, use `f2s-kb-build`.
 
-**How It Works**: Aggregates capability descriptions from multiple scattered sources (code, config, loose docs) and runs the full "draft → final draft → topics/index/manifest" pipeline. Unlike `f2s-kb-build`, the input differs: `ctx-build` is driven from a single existing final draft; `doc-add` aggregates many scattered sources first, then follows the same pipeline. It closes the gap of "implementation exists but documentation does not."
-
-**Use Cases**:
-- Existing code needs knowledge base documentation
-- Multiple related documents need aggregated import
-- Bulk import of third-party documents
-
-**Relationships**:
 - **Prerequisite**: None (can be triggered directly)
 - **Next Step**: None (ends once imported into the knowledge base)
 - **Flow**: Draft -> Final Draft -> topics/index/manifest
 
-**Sub-Agent Invocation**:
-- `subAgent: false` (default): The main agent processes sequentially
+- `subAgent: false`: The main agent processes sequentially
 - `subAgent: true`: Enabled when any of the following thresholds are met; defaults to **B Mode** (main agent produces inventory, sub-agents do parallel read-only schema-based table fills, main agent merges and persists); upgraded to **C Mode** (multi-round correction) for multi-workspace / monorepo, first-round sub-table conflicts or gaps, or severe multi-source contradictions
   - Thresholds: 5 or more input paths OR single source exceeds 3000 lines OR total across multiple paths exceeds 10000 lines
 
-**Responsibility Matrix**:
 | Role | Responsibilities |
-|------|-----------------|
+| --- | --- |
 | Main Agent | Produces inventory and scan contract, aggregates sub-tables, persists topics/index/manifest |
 | Sub-Agent (B/C Mode) | Performs read-only scans per the main agent's written inventory, delivers tables in schema format (`source / scope / capabilities / cross_refs / pending`); must not self-crop the scope, write manifest or index, or claim "already in the knowledge base" |
 
@@ -150,102 +103,58 @@ The table above lists conversation-triggered `/f2s-*` skills. The repository als
 - Topic files persisted by sub-agents -> Main agent verifies routing mapping completeness and keyword coverage
 - Only effective when `subAgent: true` and sub-tasks are actually dispatched; otherwise all verification happens within the main agent
 
----
-
 ### `f2s-kb-rm`
 
-**Purpose**: Deletes corresponding knowledge topics and index mappings based on `stock-docs` documents. Only removes reference relationships in the knowledge base, not the source documents themselves.
+Remove the routes, matchers and index entries for a document. Delete a topic only when no tasks reference it. Keep the source document.
 
-**How It Works**: The inverse of `f2s-kb-build` — given a `stock-docs` document path, locate its task→topic rules in `manifest-routing.json`, the corresponding `matchers/<id>.json` shard, `topics/<topic>.md`, and entries in `index.md`, and remove those references one by one. If a topic has no remaining task references after deletion, remove that topic file. Source documents are left in place; the user may delete them physically if desired.
-
-**Use Cases**:
-- A document is deprecated and needs removal from the knowledge routing
-- A document was imported by mistake and its routing mapping needs revocation
-- Cleaning up old mappings after document consolidation
-
-**Relationships**:
 - **Prerequisite**: A stock-docs document that has already been imported
 - **Next Step**: None
 - **Note**: Only deletes routing mappings, not source documents
 
-**Sub-Agent Invocation**:
-- `subAgent: false` (default): The main agent handles the full workflow (single-point deletion has low sub-agent ROI)
+- `subAgent: false`: The main agent handles the full workflow (single-point deletion has low sub-agent ROI)
 - `subAgent: true`: Sub-agents are used only for **batch deletion of 5 or more topics**; the main agent must control scope confirmation and `fallbackTopic` re-pointing; `manifest-routing.json` and `index.md` are always persisted by the main agent
-
----
 
 ### `f2s-doc-pdf`
 
-**Purpose**: Converts PDF technical proposals to Markdown format, saves to `req-docs/`, and can supplement the process description.
+Convert API definitions, data models and flows in a PDF to Markdown. Clarify requirements and confirm the design before coding. For reference material, use `f2s-doc-final`.
 
-**How It Works**: Extracts structured content from the PDF (API definitions, data models, sequence flows, etc.) into Markdown under `req-docs/` for editing and follow-up with `f2s-req-clarify` / `f2s-req-tech`. Unlike `f2s-doc-final`, `doc-pdf` writes to `req-docs/`; `doc-final` writes to `stock-docs/` for `ctx-build`. **Not recommended** as a shortcut for "PDF straight to coding" without clarification and a technical proposal.
-
-**Use Cases**:
-- Cross-team deliverables are in PDF format and need conversion to editable Markdown
-- Historical PDF proposals need to live under `req-docs/`
-- Provide a readable draft before `f2s-req-clarify` / `f2s-req-tech`
-
-**Relationships**:
 - **Prerequisite**: PDF document
 - **Output**: `.Knowledge/req-docs/<Proposal>.md`
 - **Next Step** (recommended): `f2s-req-clarify` → `f2s-req-tech` → implement from the technical proposal MD via `implement-tech-design`; for knowledge base archival use `f2s-doc-final` → `f2s-kb-build`
 
-**Sub-Agent Invocation**:
-- `subAgent: false` (default): The main agent completes the full workflow
+- `subAgent: false`: The main agent completes the full workflow
 - `subAgent: true`: When the PDF exceeds 50 pages or 5MB, sub-agents may be used for the PDF -> MD first draft and persist to `req-docs`; sub-agents must not ask the user questions or supplement process description sections; the main agent handles follow-up questions and process description supplementation
 
-**Responsibility Matrix**:
 | Role | Responsibilities |
-|------|-----------------|
+| --- | --- |
 | Main Agent | Asks the user for process description supplements, completes `req-docs` deposition acceptance |
 | Sub-Agent | Only performs PDF -> MD first draft and persists to `req-docs`, does not ask the user questions |
-
----
 
 ## 2) Requirements and Proposals
 
 ### `f2s-req-clarify`
 
-**Purpose**: Asks clarifying questions against PRDs/requirement documents, using multi-round Q&A to define requirement boundaries, non-goals, and key flows, until the requirements are clear enough for a technical proposal.
+Check roles, scenarios, flows, boundaries, exceptions and non-goals. Resolve gaps or contradictions and record the answers.
 
-**How It Works**: Uses a "structured questioning" strategy — decomposes the requirement document along six dimensions (roles, scenarios, flows, boundaries, exceptions, non-goals), checks each for vague wording, undefined concepts, or contradictions, and generates targeted questions for each gap. Dialogue continues until all dimensions are unambiguous, then outputs a clarification record as input for `f2s-req-tech`. It turns unstructured PRDs into structured, actionable requirement constraints.
-
-**Use Cases**:
-- First step after receiving a PRD, ensuring correct understanding
-- When requirement boundaries are fuzzy or acceptance criteria are missing
-- Cross-team collaboration requirements that need clear interface contracts
-
-**Relationships**:
 - **Prerequisite**: None (can be triggered directly)
 - **Next Step**: `f2s-req-tech` (generates a technical proposal after clarification)
 - **Output**: Requirement clarification record (optionally saved to `.Knowledge/req-docs/`)
 
-**Sub-Agent Invocation**: None (clarification relies on continuous dialogue and immediate user feedback throughout; no sub-agent splitting)
-
----
+ None (clarification relies on continuous dialogue and immediate user feedback throughout; no sub-agent splitting)
 
 ### `f2s-req-tech`
 
-**Purpose**: Based on clarified requirements and the project knowledge base, generates an implementation-ready technical proposal. The content is selected by scenario: APIs, pages/components, scripts/tools, data processing, configuration, events, or module changes.
+Write a technical design using clarified requirements and project constraints. Include APIs, database changes, error codes and queues only when relevant.
 
-**How It Works**: Centered on "knowledge base constraints + template-guided" authoring — first pull a constraint summary for the current project from `topics/stock-docs` (architecture conventions, contract style, data and module boundaries, etc.), then choose only the relevant blocks from the technical proposal template. Do not force API, database, error-code, or message-queue sections just to fit the template. Output is persisted under `req-docs/` as the coding contract for `implement-tech-design`.
-
-**Use Cases**:
-- After `f2s-req-clarify` completes, output a proposal based on clarification results
-- When clear requirement documents already exist, directly generate a technical proposal
-
-**Relationships**:
 - **Prerequisite**: `f2s-req-clarify` (recommended) or a clear requirement document
 - **Output**: `.Knowledge/req-docs/<Technical Proposal>.md`
 - **Next Step**: Provide the technical proposal path with instructions "implement according to the technical proposal", driven by the `implement-tech-design` rule
 
-**Sub-Agent Invocation**:
-- `subAgent: false` (default): The main agent completes the proposal within the session
+- `subAgent: false`: The main agent completes the proposal within the session
 - `subAgent: true`: The main agent must first extract a project convention summary (under 80 lines) from topics/stock-docs (covering architecture conventions, API style, data model standards, etc. across 6 categories) as the mandatory sub-agent context, then dispatch sub-agents to write the `req-docs` draft in parallel; the main agent handles contract finalization and acceptance
 
-**Responsibility Matrix**:
 | Role | Responsibilities |
-|------|-----------------|
+| --- | --- |
 | Main Agent | Extracts project convention summary, assigns writing tasks, finalizes the draft against the template, and writes to `req-docs` |
 | Sub-Agent | Read-only access to multiple sources (topics / stock-docs / clarified req-docs / templates), writes `req-docs` draft per template; must not expand the read scope on its own |
 
@@ -253,65 +162,51 @@ The table above lists conversation-triggered `/f2s-*` skills. The repository als
 - Draft proposals persisted by sub-agents -> Main agent verifies consistency across deliverables, data structures, processing flows, error handling, and project conventions
 - Only effective when `subAgent: true` and sub-tasks are actually dispatched; otherwise all verification happens within the main agent
 
----
-
 ### `f2s-req-plan`
 
-**Purpose**: Starting from a technical proposal or requirement description, **always creates a task checklist**, then implements the code accordingly. Does not depend on the `changeTracking` configuration; represents the user's explicit need for traceable task management.
+Create and execute a task list from requirements or a design. Maintain `.task/` regardless of `changeTracking`.
 
-> **About task checklists**: Task checklists are not exclusive to `/f2s-req-plan`. `/f2s-kb-feat`, `/f2s-kb-fix`, and `implement-tech-design` also create task checklists automatically when the corresponding `changeTracking.*` field is set to `true` in `flow2spec.config.json`. The distinction of `/f2s-req-plan` is that it **always creates a checklist regardless of any config** — suited for large features where the user explicitly wants to track progress across sessions.
+> `/f2s-kb-feat`, `/f2s-kb-fix` and `implement-tech-design` use their own `changeTracking.*` settings.
 
-**How It Works**: Runs a five-phase closed loop: parse → plan → confirm → implement → archive. (1) Parse the technical proposal for implementation points; (2) split into executable tasks at module/feature granularity and write to `.task/`; (3) show the draft to the user, lock the checklist after confirmation; (4) implement item by item, checking off `task.md` immediately when each item completes; (5) archive when all are done. Unlike the `implement-tech-design` rule, `req-plan` always carries task tracking and can parallelize implementation with sub-agents for large work; the rule path is lightweight, single-threaded coding.
+The agent parses the request, breaks down work, checks the plan and saves it in one turn. It checks off completed tasks, verifies the implementation, syncs the KB automatically and archives the task. Tracking is always on for `f2s-req-plan`.
 
-**Use Cases**:
-- A technical proposal document exists and needs to be broken down into a task list before implementation
-- The requirement description is complex and the user wants to confirm the checklist before starting work
-- The user wants to track implementation progress across sessions
-
-**Relationships**:
 - **Prerequisite**: Technical proposal document path (`.Knowledge/req-docs/*.md` or PDF) or requirement/change description
 - **Output**: `.task/active/<task-name>/task.md` + `context.md`; implementation code
-- **Next Step**: Optionally invoke `f2s-kb-sync` to supplement the knowledge base
+- Implementation automatically syncs to the KB.
 
-**Sub-Agent Invocation**:
-- `subAgent: false` (default): The main agent completes parsing, confirmation, and implementation in full
-- `subAgent: true`: Step 1 (document parsing) can dispatch sub-agents for parallel read-only; Step 2 (draft confirmation) must be done by the main agent; Step 4 (code implementation) can dispatch sub-agents per module; `todo.json` is always written by the main agent
+- `subAgent: false`: The main agent completes parsing, verification, and implementation in full
+- `subAgent: true`: Step 1 (document parsing) can dispatch sub-agents for parallel read-only; Step 2 (draft verification) must be done by the main agent; Step 4 (code implementation) can dispatch sub-agents per module; `todo.json` is always written by the main agent
 
-**Responsibility Matrix**:
 | Role | Responsibilities |
-|------|-----------------|
-| Main Agent | Outputs draft, gets user confirmation, writes `todo.json`, aggregates implementation summary |
+| --- | --- |
+| Main Agent | Verifies and saves the checklist, writes `todo.json`, aggregates implementation summary |
 | Sub-Agent (parsing) | Read-only document parsing, outputs parsing result summary, does not persist |
 | Sub-Agent (implementation) | Implements code per module, does not touch `.task/` or `.Knowledge/` |
-
----
 
 ## 3) Git Commit
 
 ### `f2s-git-commit`
 
-**Purpose**: Executes a Git commit after code is written. By default it checks changed files and knowledge base coverage, prompting the user about capabilities not yet imported. If the user explicitly asks for a "quick commit", it skips the knowledge base coverage check. Before committing, it displays the commit message subject and then runs `git commit`.
-
-**How It Works**: Layers a "knowledge base coverage gate" on top of `git commit` — infer touched capability areas from `git diff`, cross-check against `.Knowledge/topics/` and `stock-docs/`, and decide whether changed capabilities are documented in the knowledge base. If not covered, block and offer three choices (document first / skip / cancel) to avoid silent drift where "code exists but the knowledge base does not know." Quick commit mode only skips this coverage gate; it does not skip conflict checks, message display, precise `git add`, or git hooks. Commit messages use emoji + Conventional Commits for consistent, machine-friendly `git log`.
+Before committing, the agent checks only changes with unmatched fingerprints against KB content and automatically fills missing or outdated facts. Quick commit skips coverage checks. Both modes check conflicts, show the subject, stage precise changes and run Git hooks.
 
 **Use Cases**:
 - Committing code after each feature implementation or bug fix
-- Wanting reminders about knowledge base coverage at commit time
+- Automatically filling gaps in implementation knowledge at commit time
 - Explicitly wanting to skip this commit's coverage check with a quick commit
 - Needing AI help to generate meaningful commit messages
 
 **Relationships**:
 - **Prerequisite**: Code has been written (after `implement-tech-design`, `f2s-kb-fix`, `f2s-kb-feat`, etc.)
 - **Next Step**: None (ends when commit completes; does not auto-push)
-- **Bridging**: If the knowledge base is not yet covered, you can first run `f2s-kb-sync` or `f2s-kb-feat` to supplement before committing
+- Continue the commit directly after validating backfilled facts.
 
 **Execution Flow**:
 1. `git status --short` + `git diff HEAD` to classify files into staged / unstaged / untracked; immediately terminates if merge conflict markers are found
-2. By default, compare `.Knowledge/topics/` and `stock-docs/` to determine whether the changed capabilities have been imported; skips and notifies if `.Knowledge` does not exist; skips this step when the user asks for a quick commit
-3. If not covered, prompt the user to choose: A) Import first, then commit / B) Commit now, import later / C) Cancel
-4. Generate a commit message draft based on `git diff` content, wait for user confirmation or changes
+2. Run `kb pending`. If all paths match and no deltas need attention, proceed to step 4. Skip coverage checks for quick commits, docs-only changes and uninitialized projects.
+3. Automatically backfill, refresh the diff and include relevant KB files. Stop on unresolved conflicts or validation failures.
+4. Generate and display the subject from the actual diff.
 5. `git add <specific files>` + `git commit`; if a hook fails, prompt for fix, do not skip
-6. Output the commit hash; if option B was selected, include a reminder about capabilities not yet imported
+6. Report the commit hash and sync result.
 
 **Constraints**:
 - `git add -A` / `git add .` is forbidden; only add confirmed changed files
@@ -319,37 +214,25 @@ The table above lists conversation-triggered `/f2s-*` skills. The repository als
 - Auto-push is forbidden
 - The commit message subject must be displayed before committing; an extra user confirmation round is not required
 
-**Sub-Agent Invocation**: None (full interactive confirmation, handled within the main agent)
-
----
+The main agent handles the commit.
 
 ## 4) Knowledge Base Maintenance
 
 ### `f2s-kb-fix`
 
-**Purpose**: Fixes code based on implementation or rule errors reported by the user, and **by default automatically syncs** the knowledge base documents and index.
-
-**How It Works**: Three steps: locate → fix → sync. From the user's description, locate context and code via the knowledge routing path (manifest → topic → stock-docs) and confirm root cause; after fixing code, automatically check whether related descriptions in `topics/stock-docs/matchers` need updates and revise in place if so (current truth only, no stacked historical negation). "Fix code, sync docs" is the core principle to prevent knowledge drift.
-
-**Use Cases**:
-- Code implementation does not match the technical proposal
-- Rule understanding errors need correction
-- Documentation needs to be synced after bug fixes
+Fix an implementation or rule and update affected topics, source documents and matchers in place.
 
 **Change Tracking**: If `changeTracking.fix: true`, automatically checks `.task/todo.json` before execution, creates a task checklist, and automatically archives upon completion; cross-session continuation via keywords is supported (see `f2s-task` rules).
 
-**Relationships**:
 - **Prerequisite**: Problem discovered (code implementation error or rule deviation)
 - **Next Step**: None (ends when fixes and sync are complete)
 - **Feature**: No need for the user to explicitly request "please sync the knowledge base"; it is done automatically
 
-**Sub-Agent Invocation**:
-- `subAgent: false` (default): The main agent completes fixes and knowledge base sync
+- `subAgent: false`: The main agent completes fixes and knowledge base sync
 - `subAgent: true`: Code sub-packages (bug fixes) can be outsourced to sub-agents; documentation sub-packages (rules/skills/topics style-related) default to the main agent writing directly; if sub-agents are used, they only output before/after diff snippets, not full-file rewrites; manifest and index are always persisted by the main agent
 
-**Responsibility Matrix**:
 | Role | Responsibilities |
-|------|-----------------|
+| --- | --- |
 | Main Agent | Locates root cause, devises fix plan, persists style-compliant content, verifies knowledge base consistency |
 | Sub-Agent (code) | Responsible for bug fixes in designated modules, outputs changes and reports impact scope |
 | Sub-Agent (documentation, optional) | Only outputs before/after diff snippets, no full-file rewrites, does not touch manifest or index |
@@ -359,32 +242,21 @@ The table above lists conversation-triggered `/f2s-*` skills. The repository als
 - Knowledge base sync persisted by the main agent -> Sub-agent reviews topic/manifest consistency (requires `subAgent: true` and sub-tasks actually dispatched; otherwise self-verification within the main agent)
 - The reviewer and the persister must be different agent instances
 
----
-
 ### `f2s-kb-feat`
 
-**Purpose**: When adding a new capability, completes both the implementation and the knowledge base; if the capability is already implemented, only syncs the knowledge base.
-
-**How It Works**: Three phases: assess → implement → ingest. First assess whether the described capability is not implemented, partially implemented, or already implemented in code; if not or partial, complete the code first; then sync the knowledge base: write a capability description in `stock-docs`, generate or update `topics` summaries, register routing in `manifest-routing` and `matchers`. Unlike `f2s-kb-fix`, `kb-feat` targets **new** work; `kb-fix` targets **correcting existing** work.
-
-**Use Cases**:
-- New feature development
-- Adding knowledge base documentation for an existing feature
+Implement missing behavior and update the feature documentation, topics and routes. If the feature already exists, sync knowledge only.
 
 **Change Tracking**: If `changeTracking.feat: true`, automatically checks `.task/todo.json` before execution, creates a task checklist, and automatically archives upon completion; cross-session continuation via keywords is supported (see `f2s-task` rules).
 
-**Relationships**:
 - **Prerequisite**: None (can be triggered directly)
 - **Next Step**: None (ends when implementation + sync are complete)
 - **Feature**: Knowledge base sync is automatic; no additional user request needed
 
-**Sub-Agent Invocation**:
-- `subAgent: false` (default): The main agent completes everything
+- `subAgent: false`: The main agent completes everything
 - `subAgent: true`: Code sub-packages (new implementation) can be outsourced to sub-agents; documentation sub-packages (rules/skills/topics style-related) default to the main agent writing directly; if sub-agents are used, they only output before/after diff snippets; manifest and index are always persisted by the main agent
 
-**Responsibility Matrix**:
 | Role | Responsibilities |
-|------|-----------------|
+| --- | --- |
 | Main Agent | Defines capability boundaries and implementation scope, persists style-compliant content, performs final verification of knowledge base consistency |
 | Sub-Agent (code) | Responsible for code implementation (APIs, logic, data layer), outputs implementation checklist |
 | Sub-Agent (documentation, optional) | Only outputs before/after diff snippets, no full-file rewrites, does not touch manifest or index |
@@ -393,13 +265,9 @@ The table above lists conversation-triggered `/f2s-*` skills. The repository als
 - Topics persisted by documentation sub-agents -> Main agent verifies consistency between the capability description and the implementation code
 - Only effective when `subAgent: true` and sub-tasks are actually dispatched; otherwise all verification happens within the main agent
 
----
-
 ### `f2s-kb-distill`
 
-**Purpose**: Extracts reusable knowledge facts from a Q&A session and automatically commits them to the knowledge base; decides whether to create a new topic or supplement an existing one based on drill-down depth and matched topics.
-
-**How It Works**: After the Agent answers a user question by drilling into source code, this skill analyzes the current conversation for reusable knowledge facts (core mechanisms, state transitions, return-value contracts, config-switch effects, failure fallback strategies, module boundaries, etc.) and determines whether they are already covered in the knowledge base. Uncovered facts are written to a new or extended topic; covered facts that lack detail get supplemented. Distinction from `f2s-kb-sync`: `sync` is for batch syncing multiple capabilities; `distill` focuses on incremental knowledge extraction driven by a single Q&A.
+On explicit request, verify facts from the conversation and add or extend topics as needed. Ordinary questions are read-only.
 
 **Execution Tiers (agent auto-judges, no command parameter)**:
 
@@ -427,94 +295,42 @@ The table above lists conversation-triggered `/f2s-*` skills. The repository als
 
 **Steps 5 / 6 never skipped**: regardless of tier, **routing / matcher / index sync** and **write + self-check** always run in full — these are hard correctness constraints.
 
-**Use Cases**:
-- After a Q&A drills into source code and the topic doesn't cover it or lacks detail
-- Automatically suggested by the `f2s-kb-feedback-closing` rule
-- User wants to persist the conclusions of a Q&A session into the knowledge base
-
-**Relationships**:
 - **Prerequisite**: A Q&A session that included source code drill-down (context auto-extracted from conversation history)
 - **Next Step**: None (ends when ingestion is complete)
 - **Feature**: Only maintains `.Knowledge/`; does not touch `rules/skills` config root
 
-**Sub-Agent Invocation**: None (single-round focused task; completed by the main agent end-to-end)
-
----
+ None (single-round focused task; completed by the main agent end-to-end)
 
 ### `f2s-kb-sync`
 
-**Purpose**: Sinks already-implemented capabilities from the conversation back into the knowledge base. Can accept an explicit capability description or infer with zero input.
+After verifying code changes, the agent syncs once before archiving or replying. Use `f2s-kb-sync` for existing implementations, specifying capabilities or letting the agent infer them from the session and relevant diff. Ordinary Q&A stays read-only.
 
-**Use Cases**:
-- Implementation is complete within the conversation and needs knowledge base documentation
-- Reverse-documenting knowledge from code
-- Periodic knowledge base organization
-
-**Relationships**:
-- **Prerequisite**: None (can be triggered directly, or with zero-input inference)
-- **Next Step**: None
-- **Feature**: First outputs a knowledge base update outline, then writes only after user confirmation
-- **Difference from `f2s-kb-build`**: `ctx-build` is driven from `stock-docs`; `kb-sync` infers from the conversation/code
-
-**Sub-Agent Invocation**:
-- `subAgent: false` (default): The main agent completes inference and sync
-- `subAgent: true`: Steps are split -- **Step 1** (aggregation and inference) can dispatch sub-agents for parallel read-only access to conversation history; **Step 2** (user confirmation of the outline) must be done by the main agent; **Step 3** (persist sync) can dispatch sub-agents to write topic/matcher files, but sub-agents must read 2-3 neighboring topic summaries for style alignment before persisting; manifest and index are always persisted by the main agent
-
-**Responsibility Matrix**:
-| Role | Responsibilities |
-|------|-----------------|
-| Main Agent | Outputs outline and gets confirmation, single-point persists manifest and index, final acceptance |
-| Sub-Agent (aggregation) | Read-only access to conversation history, infers capability points, generates structured update outline fragments |
-| Sub-Agent (sync) | Writes topic/matcher per outline, loads neighboring topic summaries for style alignment before persisting, does not touch manifest or index |
-
-**Cross-Verification (when `switchAgentVerification: true`)**:
-- Topics/matchers persisted by sync sub-agents -> Main agent verifies cross-topic routing completeness and `includeAny` keyword coverage
-- Only effective when `subAgent: true` and sub-tasks are actually dispatched; otherwise all verification happens within the main agent
-
----
+The main agent compares topic content and routing, prepares the delta, runs `plan → apply → build → check` and reports the result. Covered facts require no writes. With `subAgent: true`, delegates can gather evidence read-only. The main agent merges and verifies.
 
 ### `f2s-kb-merge`
 
-**Purpose**: Resolves editor context conflicts after Git merges. An optional conflict file path can be provided.
+Merge unambiguous index, route and matcher changes. For code conflicts or incompatible rules, show both versions and wait for a decision.
 
-**How It Works**: Layered by file kind — split conflict files into "safe to auto-merge" (structured files such as index, manifest, matchers, using union or latest) vs "needs user judgment" (implementation code, business rules, and other semantic files). Auto-resolve the former; for the latter, produce a comparison table (ours/theirs summary + recommendation) and list differences for the user to decide item by item. Design idea: knowledge-base metadata can be automated; business semantics must not be decided unilaterally.
-
-**Use Cases**:
-- Context conflicts arise after a Git merge/rebase
-- Knowledge base file conflicts caused by multi-person collaboration
-- Need to unify knowledge base state after branch merging
-
-**Relationships**:
 - **Prerequisite**: Conflicts generated by a Git merge
 - **Next Step**: None (ends when conflicts are resolved)
 - **Feature**: Implementation-side conflicts are only listed for the user to confirm
 
-**Sub-Agent Invocation**:
-- `subAgent: false` (default): The main agent analyzes and resolves conflicts
+- `subAgent: false`: The main agent analyzes and resolves conflicts
 - `subAgent: true`: Sub-agents can be dispatched for conflict scanning and classification into a comparison table (`file / category / ours_summary / theirs_summary / recommendation`); sub-agents must not merge files on their own; the main agent persists per strategy, handles implementation-side decisions, and completes acceptance
 
-**Responsibility Matrix**:
 | Role | Responsibilities |
-|------|-----------------|
+| --- | --- |
 | Main Agent | Persists merge results per strategy, handles implementation-side conflict decisions, acceptance |
 | Sub-Agent | Only performs conflict scanning and classification, delivers comparison table in the five-field schema, does not merge files on its own |
 
----
-
 ### `f2s-kb-upgrade`
 
-**Purpose**: Knowledge base template upgrade. Aligns manifest-routing and matchers shards.
+- Use `flow2spec.config.json.locale`, defaulting to `zh-CN`.
+- Skip this skill for Core-only releases. A template update sets `templateUpdateAvailable=true`.
+- Cursor checks on `sessionStart` in `.cursor/hooks.json`. Codex checks on `SessionStart` in `.codex/hooks.json`. Trust new or changed Codex scripts in `/hooks`.
 
-**How It Works**: First use `flow2spec version` / `flow2spec update --check` to judge Core and Template independently, then detect whether the knowledge base is V1 (legacy) or V2+ (`.Knowledge`). Core-only updates refresh Core and the Hook; Template updates run init and use `projectRev` / `pkgRev` to choose the fast path or full flow. V1 no longer has built-in migration support.
+Use `flow2spec version` and `flow2spec update --check` to distinguish Core and template updates. Select the upgrade path by layout, `projectRev` and `pkgRev`.
 
-**Use Cases**:
-- After Template Version changes, align the project knowledge-base templates
-- Upgrade an old project to the latest structure
-- When the Hook reports `templateUpdateAvailable=true`, execute this skill in the Agent conversation; Core-only updates do not enter it
-- When Cursor detects an older knowledge-base version through `.cursor/hooks.json` on `sessionStart`, it prompts you to execute this skill
-- When Codex detects an older knowledge-base version through `.codex/hooks.json` on `SessionStart`, it prompts you to execute this skill (new or changed hooks must be trusted through `/hooks` first)
-
-**Relationships**:
 - **Prerequisite**: an existing `.Knowledge/` (legacy V1 structures no longer have automatic migration support)
 - **Includes**: Internally invokes `flow2spec init` for structural alignment
 - **Note**: A standalone `flow2spec init` is **not** an upgrade command
@@ -523,40 +339,32 @@ The table above lists conversation-triggered `/f2s-*` skills. The repository als
 - **V1**: Built-in migration is no longer available; the skill stops and tells the user how to proceed (one-time migration with a historical package version / manual move into `.Knowledge`)
 - **Current Knowledge Base (V2+)**: When `.Knowledge` + `manifest-routing` are already stable, runs `flow2spec init` to align manifest-routing + matchers shards (**includes Flow2Spec npm v3.x, etc.**; see `skills/f2s-kb-upgrade/SKILL.md` Step 0 for details)
 
-**Sub-Agent Invocation**:
-- `subAgent: false` (default): The main agent completes the upgrade
+- `subAgent: false`: The main agent completes the upgrade
 - `subAgent: true`: Sub-agents only handle shell command execution (running `flow2spec init`), not knowledge base content persistence; the following steps must not be delegated by the main agent: version routing (V1 / Current V2+), re-reading SKILL.md after init and determining a full skill re-run, Step 3b index.md consolidation, verification summary output
 
-**Responsibility Matrix**:
 | Role | Responsibilities |
-|------|-----------------|
+| --- | --- |
 | Main Agent | Version routing, re-reading and determining re-run after init, Step 3b index.md consolidation, verification summary; persists `manifest-routing.json` and `index.md` |
 | Sub-Agent | Only runs shell commands like `flow2spec init`, does not persist knowledge base content |
 
 **Cross-Verification**: This skill is not bound to cross-verification; self-verification by the persisting side.
 
----
-
 ## 5) Rule Descriptions
 
-The following are not skill commands but rules activated by trigger words to guide Agent behavior.
-
-
----
----
+Trigger words activate these rules.
 
 ### `f2s-task`
 
+This `alwaysApply` rule records progress with `[ ]` and `[x]` in `.task/active/<name>/task.md`.
+
 **Trigger Words**: changeTracking, change tracking, task tracking, continuation, continue last task
 
-**Purpose**: Change tracking rules (`alwaysApply`). When the corresponding skill's `changeTracking.*` is set to `true`, automatically creates, progressively updates, and finally archives task checklists under `.task/` before and after skill execution, supporting cross-session continuation.
-
-**How It Works**: Cross-session persistence via "disk checkpoints + keyword matching" — each active task records progress with checkboxes (`[ ]` / `[x]`) in `.task/active/<name>/task.md`, with `todo.json` as the active-task index. At the start of a new session, the rule fuzzy-matches the user's first message to each task's `keywords`; on a match, it loads the remaining steps in `task.md` and the skill file for `linkedSkill`, restoring full execution context. Completed tasks move to `completed/`. Design: the file system, not chat memory, is the source of truth so interrupted sessions do not lose progress.
+Track tasks according to `changeTracking`. Match the first message against `keywords` in `todo.json` and load unfinished steps in `task.md` and the `linkedSkill`. Archive completed tasks in `completed/`.
 
 **Scope**:
 
 | Config Item | Corresponding Skill |
-|-------------|-------------------|
+| --- | --- |
 | `changeTracking.feat` | `f2s-kb-feat` |
 | `changeTracking.fix` | `f2s-kb-fix` |
 | `changeTracking.implement` | `f2s-implement-tech-design` |
@@ -565,27 +373,14 @@ The following are not skill commands but rules activated by trigger words to gui
 
 **Rule Location**: `Config Root/rules/f2s-task.*`
 
----
-
-
----
----
-
 ### `implement-tech-design`
 
 **Trigger Words**: implement according to technical proposal, implement-tech-design, implement per proposal
 
-**Purpose**: Implements runnable code based on technical proposal documents in `req-docs/`.
-
-**How It Works**: "Proposal as contract" — the agent treats the technical proposal in `req-docs/` as the sole coding contract and must follow the mandatory six-step pipeline: understand proposal → output task list → ask clarifying questions before coding → implement step by step → output remaining work and post-implementation reminders. The task list and pre-implementation Q&A are non-skippable gates so coding does not start on a misunderstood spec. Unlike `f2s-req-plan`, this rule is lightweight single-threaded coding and does not force `.task/` tracking unless `changeTracking.implement: true`.
+Implement the design in `req-docs/`. List tasks and resolve open questions before editing code. Use `f2s-req-plan` for separate task planning.
 
 **Change Tracking**: If `changeTracking.implement: true`, after outputting the task list in Step 2.5, synchronously writes to `.task/active/<task-name>/task.md`; archives the task in Step 5 during wrap-up.
 
-**Use Cases**:
-- Technical proposal is ready and needs to be coded per the proposal
-- After a proposal change, code needs to be updated accordingly
-
-**Relationships**:
 - **Prerequisite**: `.Knowledge/req-docs/<Technical Proposal>.md` (via `f2s-req-tech` or manual placement)
 - **Rule Location**:
   - Cursor: `.cursor/rules/f2s-implement-tech-design.mdc`
@@ -600,9 +395,7 @@ The following are not skill commands but rules activated by trigger words to gui
 5. Implement per task list
 6. **Output the remaining checklist and post-implementation reminders** (required)
 
-**Sub-Agent Invocation**: None (rule-driven coding; the main agent completes the full workflow)
-
----
+ None (rule-driven coding; the main agent completes the full workflow)
 
 ## 6) Sub-Agent Configuration
 
@@ -615,14 +408,14 @@ Controlled via `flow2spec.config.json` at the project root. Defaults: `subAgent=
 ### `subAgent` Field
 
 | Value | Behavior |
-|-------|----------|
+| --- | --- |
 | `false` (default) | All `f2s-*` skills complete within the main agent |
 | `true` | Certain skills may use sub-agents per their documentation (large-scale parallel processing scenarios) |
 
 ### `switchAgentVerification` Field
 
 | Value | Behavior |
-|-------|----------|
+| --- | --- |
 | `false` (default) | Self-verification on the persisting side: whoever persists verifies |
 | `true` | When a skill explicitly states this step, enables cross-verification: sub-agent persists -> main agent verifies; main agent persists -> sub-agent verifies (requires `subAgent: true` and sub-tasks actually dispatched) |
 
@@ -641,7 +434,7 @@ A nested object, with each skill independently controlled:
 ```
 
 | Sub-field | Corresponding Skill | Effect |
-|-----------|---------------------|--------|
+| --- | --- | --- |
 | `feat` | `f2s-kb-feat` | Creates a task checklist before execution, archives on completion, supports cross-session continuation |
 | `fix` | `f2s-kb-fix` | Same as above |
 | `implement` | `f2s-implement-tech-design` | Same as above |
@@ -650,21 +443,29 @@ A nested object, with each skill independently controlled:
 
 For full principles and design intent, see [architecture.md Sec. 7. Agent Execution Model](./architecture.md).
 
----
-
 ## 7) `flow2spec kb` CLI for Collaborative Merges
 
-Unlike `/f2s-*` skills invoked in chat, `flow2spec kb *` runs in the shell. Skills describe the intended knowledge change in `.task/<id>/active/<task>/kb-delta.json`; the CLI validates and merges that change into `.Knowledge/`.
+Agents use `flow2spec kb` to compare fingerprints, plan and apply deltas and validate the shared KB.
 
 | Command | Purpose | Writes files |
 | --- | --- | --- |
 | `flow2spec kb status` | Report routing drift, topic health, and deltas under the current `TASK_ROOT` | No |
+| `flow2spec kb pending [--staged] [-- <paths...>]` | List pending and covered files, batch token and active delta indicator | No |
+| `flow2spec kb record <token> [--staged] -- <paths...>` | Validate the batch and the KB, then record local fingerprints | Local only |
 | `flow2spec kb check [--strict]` | Validate manifest, topics, frontmatter, and revisions; exit 1 on issues | No |
 | `flow2spec kb plan <delta.json>` | Dry-run a delta and report revision conflicts | No |
 | `flow2spec kb apply <delta.json>` | Re-plan, then write topics and routing when mergeable | Yes |
 | `flow2spec kb build [--fix-topics]` | Normalize routing metadata from topic frontmatter; optionally add revisions to legacy topics | Yes |
 
-All five support `--json`. `status` and `check` use exit codes `0` for healthy and `1` for issues, so they can run in CI.
+All commands support `--json`. `status` and `check` use exit codes `0` for healthy and `1` for issues.
+
+### File fingerprints and incremental sync
+
+After verifying the code, the agent runs `flow2spec kb pending --json -- src/a.js src/b.js`. The result lists paths to review in `pending` and previously verified ones in `covered`. If only B needs review, the agent checks B, updates and validates the KB if needed and runs `flow2spec kb record <token> -- src/b.js`. Core exposes these operations as `knowledge.pending` and `knowledge.record`.
+
+- The default view is the working tree. For index-only commits use `--staged` on both commands and stage the required KB edits. List project-relative paths after `--`. Renames use deletion and addition.
+- The token binds the pending paths, baseline, contents and modes. Changes during sync invalidate the batch. A restored or switched KB and missing or corrupt caches trigger a fresh comparison.
+- Fingerprints stay in the current worktree’s Git metadata directory. Timestamps serve as history only. When all paths match and the current developer has no active delta, the agent skips KB content analysis.
 
 ### `kb-delta.json`
 
@@ -685,8 +486,6 @@ All five support `--json`. `status` and `check` use exit codes `0` for healthy a
 Knowledge skills produce the delta; the CLI owns the merge boundary. `f2s-git-commit` can run the full sequence automatically when it finds one unambiguous, mergeable delta. A revision mismatch is resolved by pulling and rewriting the delta against the latest topic. `f2s-kb-merge` is for Git conflict markers such as `<<<<<<<`, not stale `baseRevisions`.
 
 See [Team Collaboration](./team-collaboration.md) for the operating model and [Architecture § 6](./architecture.md) for the design rationale.
-
----
 
 ## 8) `flow2spec doctor` (Project Health Check)
 
@@ -715,15 +514,11 @@ flow2spec kb build --fix-topics
 flow2spec kb check --strict
 ```
 
----
-
 ## 9) Quick Reference
 
 For typical work scenarios and full workflows, see [Usage Guide § 3. Typical Workflows](./usage-guide.md).
 
 For a complete directory description, see [Directory Conventions](./directory-conventions.md).
-
----
 
 Related Documents:
 - [Flow2Spec Introduction](./Flow2Spec-Introduction.md)

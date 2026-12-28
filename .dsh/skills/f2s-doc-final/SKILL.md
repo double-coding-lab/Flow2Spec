@@ -9,7 +9,7 @@ description: 将 PDF 或 MD 转为《终稿模版》规范格式，便于后续�
 
 - `subAgent` / `switchAgentVerification` 两字段语义以统一入口为唯一事实源：**Cursor/Claude** 读配置根 `rules/f2s-flow2spec-unified-entry.*`；**Codex** 读 `.codex/topics/f2s-flow2spec-unified-entry.md`（与上同源，`flow2spec init` 镜像）。本节不复述。
 - **默认不拆子**：MD / PDF → 终稿模版的连贯性最好，由主会话一气呵成完成理解、套模版与定稿。
-- **可选拆子**（仅当 `subAgent=true` 且大体量 / 多文件，阈值：PDF **> 50 页** 或 **> ~5MB 文本**）：子 agent 做「套模版、排版与结构搬运」**草稿**；主 agent 对照终稿模版、识别缺口并向用户追问、与用户对齐并**定稿 / 验收**；**子 agent 不得单独宣称终稿已合规**。
+- **可选拆子**（仅当 `subAgent=true` 且大体量 / 多文件，阈值：PDF **> 50 页** 或 **> ~5MB 文本**）：子 agent 做「套模版、排版与结构搬运」**草稿**；主 agent 对照终稿模版、核对原文并标注缺口，直接**定稿 / 验收**；**子 agent 不得单独宣称终稿已合规**。
 - 不为「格式转换可独立」默认拆子：终稿合规依赖模版语义 + 业务表述，主侧验收成本通常仍在。
 - 校验：落盘侧 agent 自验，本 SKILL 不绑定交叉校验。
 
@@ -58,27 +58,12 @@ description: 将 PDF 或 MD 转为《终稿模版》规范格式，便于后续�
 
 ## 流程二：用户传入的是 PDF（.pdf）
 
-分两步完成：**先 PDF → 初稿 MD，用户确认后再 初稿 MD → 模板格式 MD**。
-
-### 步骤 A：首次执行（传入 PDF 路径）
-
 1. **尝试读取 PDF**：按用户传入路径读取 PDF（可为绝对路径，或相对项目根；如 `.Knowledge/stock-docs/xxx.pdf`）。
   - 若当前环境可解析 PDF 文本：提取正文，转为 Markdown 初稿（保留标题层级、列表、段落，表格若可识别则保留）。
   - 若无法直接读取 PDF（如仅能拿到二进制）：回复用户可将 PDF 内容转存为 `.Knowledge/stock-docs/xxx.md` 后再执行。
 2. **生成初稿**：
   - 将提取出的内容保存为 `.Knowledge/stock-docs/<方案名>_初稿.md`（方案名可从 PDF 文件名或首标题推断）。
-  - 在回复中**展示初稿的全文或主要结构**，并明确说明：
-    - 「初稿已保存为 `.Knowledge/stock-docs/<方案名>_初稿.md`，请检查并修改。」
-    - 「确认无误后，请执行：`f2s-doc-final .Knowledge/stock-docs/<方案名>_初稿.md`。」
-3. **本轮不进行模板格式转换**，仅完成 PDF → 初稿 MD。
-
-### 步骤 B：用户确认后再次执行（传入初稿 .md 路径）
-
-当用户**再次执行本技能并传入初稿的 .md 路径**（如 `.Knowledge/stock-docs/技术方案设计_初稿.md`）时：
-
-- 按 **「流程一：用户传入的是 Markdown」** 的步骤 2～5 执行：读取格式规范 → 分析与转换 → 输出为模板格式。
-- **输出建议**：生成 `.Knowledge/stock-docs/<方案名>_终稿.md`。
-- **回复**：告知已生成规范版，并提示可按 `f2s-kb-build` 继续同步 `.Knowledge/topics` 与索引。
+3. 主 agent 核对原文、结构和表格，标明无法提取的内容。同轮直接按「流程一」的步骤 2–5 生成终稿，沿用原始方案名及指定输出路径。
 
 ---
 
@@ -87,8 +72,7 @@ description: 将 PDF 或 MD 转为《终稿模版》规范格式，便于后续�
 - 所有路径均相对于项目根；初稿/终稿统一放在 `.Knowledge/stock-docs/`。
 - **输入**：第一个参数为文件路径（必填），如 `.Knowledge/stock-docs/方案.pdf` 或 `.Knowledge/stock-docs/方案_初稿.md`；第二个参数可选。
 - **输出**：
-  - PDF 首次：`.Knowledge/stock-docs/<方案名>_初稿.md`
-  - MD 或初稿 MD：`.Knowledge/stock-docs/<方案名>_终稿.md`
+  - PDF 同轮生成初稿与终稿，MD 直接生成终稿。
 - 若 `.Knowledge/stock-docs/` 目录不存在，先创建再写入。
 
 ---

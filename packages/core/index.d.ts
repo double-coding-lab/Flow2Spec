@@ -295,6 +295,13 @@ export interface Flow2SpecApi {
     ): RoutingContext;
   };
   knowledge: {
+    pending(options?: { files?: string[]; staged?: boolean }): Promise<{
+      pending: string[];
+      covered: string[];
+      token: string | null;
+      hasDeltas: boolean;
+    }>;
+    record(options: { token: string; files: string[]; staged?: boolean }): Promise<{ recorded: string[] }>;
     status(options?: Record<string, unknown>): unknown;
     check(options?: { strict?: boolean; strictRevision?: boolean }): KnowledgeValidation;
     plan(options?: { delta?: KnowledgeDelta; deltaFile?: string }): KnowledgePlanResult;

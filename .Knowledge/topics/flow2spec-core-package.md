@@ -1,6 +1,6 @@
 ---
 id: flow2spec-core-package
-revision: 3
+revision: 4
 summary: "Core/CLI 所有权、公共 API、独立版本、独立发布与更新兼容契约"
 primary: module
 confidence: inferred
@@ -16,11 +16,12 @@ confidence: inferred
 - 根 private workspace 只负责开发编排，不作为 Core 运行时依赖声明位置。
 - `packages/core/lib/` 承载核心实现；`packages/core/templates/{zh-CN,en-US}/` 是受 Git 管理的唯一模板真源并随 Core tarball 发布。
 - 根 `lib/`、根 `templates/` 与 `scripts/sync-core-templates.js` 均不存在。
-- CLI 是薄壳，只通过 `@double-coding/flow2spec-core` 的公共 API 工作；当前运行时范围为 `^3.8.2`。
+- CLI 是薄壳，只通过 `@double-coding/flow2spec-core` 的公共 API 工作；当前运行时范围为 `^3.9.0`。
 
 ## 公共 API
 
 - `createFlow2Spec({ cwd })` 暴露项目初始化、配置、路由、知识库、协作、doctor、resources 与 update API。
+- `knowledge.pending` 和 `knowledge.record` 对应 CLI 的 `kb pending`、`kb record`，共享 `packages/core/lib/knowledgeCoverage.js`。
 - `getVersions()` 返回 `coreVersion`、`templateVersion`、`protocolVersion`。
 - `capabilities.json.protocolVersion` 表示公共协议兼容级别，不表示包版本或模板版本。
 - `legacy` 暂时保留 Core 包内的旧消费兼容面；CLI 和仓库测试不再依赖根 shim。

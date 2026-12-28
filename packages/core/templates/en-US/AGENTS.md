@@ -32,6 +32,12 @@ For the detailed config table and supplemental rules, see **`./.codex/topics/f2s
 - Cross-matcher full supplemental search is allowed only when there is no hit, the top candidates are too close, the gap check fails, or the user explicitly asks for a full check.
 - `fallbackTopic` is only a low-confidence fallback and is not final execution authority.
 
+## Automatic KB sync after implementation
+
+For every `f2s-*` skill, the agent checks sources, wording, format and destination and delivers in the same turn without requesting approval of copy, outlines, drafts or grouping. Honor explicit preview and read-only requests. Follow skill rules for missing business decisions, conflicting facts and destructive actions.
+
+After implementation and verification, the main agent follows “Automatic KB sync after implementation” in `f2s-flow2spec-unified-entry` once before archiving and reports the result. Read `./.codex/topics/f2s-flow2spec-unified-entry.md` for direct edits too, even with intent recognition or tracking disabled.Ordinary Q&A, investigation and explanations are read-only for the KB, including routing misses.
+
 ## Ordinary-Q&A Closing Gate
 
 - If ordinary Q&A / troubleshooting / explanation needs to drill into business source code, first follow **`./.codex/topics/f2s-knowledge-preflight.md`** for the initial read and gap note.

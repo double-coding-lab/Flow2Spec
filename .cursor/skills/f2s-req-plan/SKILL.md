@@ -8,7 +8,7 @@ description: 根据技术方案/需求描述/变更描述规划并实现任务�
 
 # 需求任务规划与实现（f2s-req-plan）
 
-从需求/技术方案出发，完整覆盖「规划 → 实现」链路。**不依赖** `changeTracking.*`，但 **`.task/` 全生命周期必须以 `f2s-task` 为唯一真值源**（目录、格式、续作、打钩、归档、user-todos）。知识库同步由用户后续按需调用 `f2s-kb-feat` / `f2s-kb-sync`。
+从需求/技术方案出发，完整覆盖「规划 → 实现」链路。**不依赖** `changeTracking.*`，但 **`.task/` 全生命周期必须以 `f2s-task` 为唯一真值源**（目录、格式、续作、打钩、归档、user-todos）。实现后自动同步知识库。
 
 ## 与 f2s-task 的关系（硬约束）
 
@@ -91,7 +91,7 @@ description: 根据技术方案/需求描述/变更描述规划并实现任务�
 
 | 子步 | 动作 | 写权 |
 | --- | --- | --- |
-| 3.a | 确认 `<task-name>`（snake_case） | 主 |
+| 3.a | 选取 `<task-name>`（snake_case） | 主 |
 | 3.b | 创建 `.task/active/<task-name>/` | 主或子（初稿） |
 | 3.c | 写入 **`task.md`**：`# 任务名` + `## 步骤` + `- [ ]` 列表 + 空 `## 备注` | 主或子 |
 | 3.d | 写入 **`context.md`**：涉及文件、`.Knowledge` 资料链接；用户代办指向 `user-todos.md` | 主或子 |
@@ -108,6 +108,7 @@ description: 根据技术方案/需求描述/变更描述规划并实现任务�
 - 凡须用户改库/配环境/审批等，**同会话**追加 **`user-todos.md`**（按日期分节）；禁止只写在对话或 `task.md` 正文。
 - `subAgent=true`：子 agent 只改业务源码；回报后由主 agent 打钩与写 `user-todos.md`。
 - 合并子 agent 后清理 **git worktree**（见统一入口）。
+- 实现完成并验证后，归档前由主 agent 按 `f2s-flow2spec-unified-entry`「代码完成后的知识库自动同步」执行一次，直接报告结果。
 
 ### 步骤 5：归档任务（`f2s-task`「任务完成」）
 
@@ -133,8 +134,8 @@ description: 根据技术方案/需求描述/变更描述规划并实现任务�
 ### 任务清单
 - 已归档：`.task/completed/<YYYYMMDD>-<task-name>/`（或仍 active 时写明路径与剩余 `[ ]`）
 
-### 待办（知识库）
-- 可后续调用 f2s-kb-sync / f2s-kb-feat
+### 知识库
+- <已同步的主题、已覆盖或跳过原因>
 
 ### 用户代办
 - 见 `user-todos.md`（归档后在 completed 同路径）

@@ -26,7 +26,7 @@ description: Capture user-spoken rules into the knowledge base, automatically de
 ## Input
 
 - One rule sentence or paragraph spoken by the user (free text; no fixed format).
-- The user **does not need** to specify a target topic, filename, `alwaysApply`, or similar parameters; this skill judges and proposes them.
+- The main agent selects the topic, section and filename automatically.
 
 ## Mandatory Prerequisite: Read Authoring-Side Guideline
 
@@ -38,7 +38,7 @@ Normalize the user's spoken text into a writeable "rule unit":
 
 - Extract **constraint phrasing** ("when doing X, must / must not / prefer Y") or **workflow description** ("the processing order of X is A -> B -> C").
 - Identify the rule's **applicable scenario** (trigger condition, file-path scope, lifecycle phase, etc.).
-- Do not infer boundaries the user did not state; write only what was spoken, and keep unclear parts for questions in step 3.
+- Preserve the intended meaning. Ask only for missing business conditions that change the rule.
 
 ## Step 2: Scan Existing Topics (Required)
 
@@ -47,25 +47,18 @@ Normalize the user's spoken text into a writeable "rule unit":
 - When necessary, Read the first 10-30 lines of candidate `topics/<id>.md` files by **keywords** in the rule body (do not load all topics in full).
 - Output a **candidate list** (highest to lowest overlap, at most 3) as input to step 3.
 
-## Step 3: Decide New vs Merge (Required, Confirm with User)
+## Step 3: Select the destination automatically
 
-Show the **candidates** to the user and propose one branch:
+- Merge into the relevant section when overlap is high. Skip equivalent rules.
+- If no topic fits, create a kebab-case topic per `f2s-topic-authoring`.
+- For multiple topics, merge independent constraints separately. Record a shared constraint once in the primary topic and cross-reference it elsewhere.
 
-- **High overlap** (the spoken rule is clearly a refinement / supplement / exception of an existing topic) -> propose "**merge into** `topics/<existing>.md`", and identify the intended insertion point (section name / paragraph anchor).
-- **No overlap / low overlap** (no suitable host found) -> propose "**create** `topics/<new-id>.md`"; generate the new id from the rule body in **kebab-case**, following `f2s-topic-authoring` naming constraints (no version suffix, no personal nickname, no conflict with existing `index.md` titles).
-- **Crosses multiple topics** (one spoken rule constrains >= 2 topics) -> **pause** and present split options:
-  - Option A: split into >= 2 rule units and merge each into the corresponding topic.
-  - Option B: choose one primary topic to merge into, and add one-line cross-references in the other topics.
-  - Option C: create a **general** topic to govern them, and add references from old topics; use only when the rule truly cuts across multiple domains.
-
-> Before the user confirms, writing `topics/` / `manifest-routing.json` / `index.md` is **forbidden**.
-
-## Step 4: Write to Disk (After User Confirmation)
+## Step 4: Check and write directly
 
 ### 4a. Write `topics/<id>.md`
 
 - **Create**: write the five skeleton items from `f2s-topic-authoring` section 2 "topic body skeleton" one by one (title and one-sentence intent / applicable scenario / core rules / dependency declaration / boundaries and forbidden items).
-- **Merge**: perform **surgical insertion** at the confirmed section / paragraph: only add sentences or paragraphs directly related to this rule; do not rewrite the whole file or restate background opportunistically.
+- **Merge**: perform **surgical insertion** at the selected section / paragraph: only add sentences or paragraphs directly related to this rule; do not rewrite the whole file or restate background opportunistically.
 - Writing style follows `f2s-flow2spec-unified-entry` "knowledge-base writing style": **affirmative wording first**; mutually exclusive choices are exceptions.
 
 ### 4b. Judge `topicDependencies` (Required)
@@ -119,7 +112,7 @@ When merging into an existing topic, if the change only refines an existing rule
 ## Constraints
 
 - Do not write code, do not touch the configuration-root `rules/skills`, and do not create `.task/`.
-- Before the user confirms "create / merge / cross-topic split", writing is forbidden.
+- The main agent checks meaning and placement and writes in the same turn.
 - Prefer merging into the same topic to avoid creating near-duplicate topics (see the "do not" naming items in `f2s-topic-authoring`).
 - `manifest-routing.json` and `.Knowledge/index.md` are always written by the main agent (write-authority hard rule).
 - The routing manifest receives only minimal changes; unrelated fields are not rewritten.
@@ -131,7 +124,7 @@ When merging into an existing topic, if the change only refines an existing rule
 
 User says: "When writing commit messages, the first line must start with a Chinese emoji."
 The scan finds existing `topics/f2s-git-commit.md` (describes the git commit flow).
-- Step 3 proposes: **merge into** the "commit style" section of `topics/f2s-git-commit.md`.
+- Step 3 selects: **merge into** the "commit style" section of `topics/f2s-git-commit.md`.
 - Step 4a appends a rule paragraph to that section and does not change other sections.
 - Step 4b adds no dependency.
 - Step 4c leaves manifest unchanged, only adding 1-2 keywords to the topic's matcher if one exists.
@@ -141,7 +134,7 @@ The scan finds existing `topics/f2s-git-commit.md` (describes the git commit flo
 
 User says: "All user-facing error messages must start with a verb, such as 'Retry' or 'Check X', instead of 'Error: X failed'."
 The scan finds no suitable host.
-- Step 3 proposes: **create** `topics/error-message-style.md`.
+- Step 3 selects: **create** `topics/error-message-style.md`.
 - Step 4a writes it using the skeleton.
 - Step 4b evaluates whether it depends on existing i18n / copywriting convention topics, and declares the dependency if hit.
 - Step 4c judges whether daily user conversations will trigger "error-message copy" task routing. If yes, add `taskToTopicRules` + create matcher; if it is only an internal convention referenced by other SKILLs, **do not add** `taskToTopicRules`.
@@ -151,14 +144,13 @@ The scan finds no suitable host.
 
 User says: "When implementing from a design, do not edit docs while coding; before submitting a PR, tests must be run first."
 This clearly involves two topics: `f2s-implement-tech-design` (implementation discipline) and `f2s-git-commit` (submission flow).
-- Step 3 pauses and presents options A / B / C.
-- User chooses A -> split into two rule units and merge them into the two topics separately.
+- Step 3 splits the two independent rules and assigns each to its topic.
 - Step 4 writes to both topics, and the output summary lists both changes.
 
 ## Completion Self-Check
 
 1. The full `rules/f2s-topic-authoring.*` was Read before writing.
-2. No files were written before the user confirmed "create / merge / cross-topic split" (must be false).
+2. Check that placement follows meaning and avoids duplicates.
 3. New topic: `topicPaths` is complete; the body contains the five skeleton items; `taskToTopicRules` and matcher `includeAny` satisfy the criteria for whether a rule needs topic routing.
 4. If `topicMetadata` was written: the key exists in `topicPaths`; `primary` / `tags` / `confidence` are valid; no topicId / filename was changed for classification.
 5. Merged topic: only surgical insertion was performed; unrelated sections were not rewritten opportunistically.

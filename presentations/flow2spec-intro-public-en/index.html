@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Flow2Spec · Keep Your AI Always in Context</title>
+    <title>Flow2Spec · Knowledge that keeps up with your code</title>
     <link
       rel="stylesheet"
       href="../../.claude/skills/html-ppt/assets/fonts.css" />
@@ -36,27 +36,27 @@
             class="fx-hero"
             data-anim="fade-up"
             style="animation-delay: 0.15s">
-            Has Your <span class="c2">AI</span><br />
-            <span class="c1">Lost Its Memory</span>?<span class="fx-cursor"></span>
+            Code <span class="c2">changes.</span><br />
+            <span class="c1">Docs keep up.</span><span class="fx-cursor"></span>
           </h1>
           <p class="fx-sub" data-anim="fade-up" style="animation-delay: 0.35s">
-            <span class="brand">Flow2Spec</span> · Keep Your AI Always in Context
+            <span class="brand">Flow2Spec</span> · Knowledge that keeps up with your code
           </p>
           <p class="fx-desc-lead" data-anim="fade-up" style="animation-delay: 0.45s">
-            An AI collaboration framework · <span class="hl">Memory Coding</span>
+            <span class="hl">Automatic knowledge sync</span> after verification
           </p>
           <ul
             class="fx-desc-points"
             data-anim="fade-up"
             style="animation-delay: 0.52s">
             <li>
-              <span class="hl">Cross-device sessions</span> remember project context
+              <span class="hl">Code change</span> · Reduce the retry limit from 5 to 3.
             </li>
             <li>
-              Internal <span class="hl">routing manifest</span> — AI fetches only what it needs
+              <span class="hl">Automatic summary</span> · “Retry failed jobs up to 3 times.”
             </li>
             <li>
-              <span class="hl">f2s-* skills</span> update knowledge as you code, always fresh
+              <span class="hl">At commit</span> · Check only unsynced changes.
             </li>
           </ul>
           <div
@@ -330,7 +330,7 @@
             <div>Wiped when model swaps</div>
             <div class="f">
               <span><code>kb-feat/fix</code> ties code to the knowledge base</span>
-              <span><code>kb-sync</code> manual full resync anytime</span>
+              <span>Verified changes update topics automatically</span>
               <span><code>kb-add</code> ingest any module on demand</span>
             </div>
           </div>
@@ -388,7 +388,7 @@
 
         <div class="fx-honest" data-anim="fade-up" style="animation-delay: 0.5s">
           <span class="lbl">// where Flow2Spec falls short</span>
-          <b>Skip syncing the KB · it still decays</b> — tools can't replace discipline; the gap gate just lets you hear the crack.
+          <b>Commit with Flow2Spec</b> to catch any changes made after the last automatic sync.
         </div>
 
         <div class="fx-footer">
@@ -1216,7 +1216,7 @@
             <div class="fx-stage-title">Health Check · Alignment</div>
             <pre
               class="fx-stage-cmd"><span class="cm"># Code got ahead / merge conflict</span>
-<span class="kw">/</span>f2s-kb-sync   <span class="cm"># Sync capabilities to KB — outline first, then persist</span>
+<span class="kw">/</span>f2s-kb-sync   <span class="cm"># Backfill verified knowledge from existing code</span>
 <span class="kw">/</span>f2s-kb-merge  <span class="cm"># Handle context conflicts after rebase/merge</span></pre>
             <div class="fx-stage-out">
               kb-sync: backfill KB after implementation lands<br />kb-merge: resolve knowledge conflicts after branch merges
@@ -1420,10 +1420,9 @@
             </div>
             <div class="tcard t3">
               <div class="tname">f2s-kb-sync</div>
-              <div class="tsub">Global sync · catch-all safety net</div>
+              <div class="tsub">Sync verified project facts</div>
               <div class="tdesc">
-                <b>Forgot to run kb-feat/fix? No problem</b> — scans shipped capabilities,
-                proposes a KB update outline; you confirm before write. Last-line-of-defense.
+                <b>Backfill existing code.</b> The agent verifies the behavior and updates topic summaries and routing in one pass.
               </div>
               <div class="ttrigger">"sync the KB globally"</div>
             </div>

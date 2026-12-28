@@ -11,6 +11,7 @@ const developerId = require("./lib/developerId");
 const doctor = require("./lib/doctor");
 const dshAgentsAdapter = require("./lib/dshAgentsAdapter");
 const knowledgeEngine = require("./lib/knowledgeEngine");
+const knowledgeCoverage = require("./lib/knowledgeCoverage");
 const init = require("./lib/init");
 const routing = require("./lib/routing");
 const hostResources = require("./lib/resources");
@@ -133,6 +134,8 @@ function createFlow2Spec(options = {}) {
         routing.loadContext(cwd, result, contextOptions),
     },
     knowledge: {
+      pending: (options) => knowledgeCoverage.pending(cwd, options),
+      record: (options) => knowledgeCoverage.record(cwd, options),
       status: (statusOptions = {}) => knowledgeEngine.summarizeKnowledgeState(cwd, statusOptions),
       check: (checkOptions = {}) => {
         const graph = knowledgeEngine.loadKnowledgeGraph(cwd);

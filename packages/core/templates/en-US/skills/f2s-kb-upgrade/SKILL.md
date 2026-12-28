@@ -227,7 +227,7 @@ After this skill's step 2 `flow2spec init` succeeds, first perform "old file cle
 
 1. Read `.Knowledge/manifest-routing.json`, using `topicPaths` as the complete topic set.
 2. Validate `topicMetadata`: keys must exist in `topicPaths`; `primary` may only be `feature` / `module` / `config` / `policy`; `tags`, if present, must be an array, elements must use the same allowed values as `primary`, and must not duplicate `primary`; `confidence` may only be `manual` / `inferred`.
-3. For topics in `topicPaths` that lack metadata, perform classification analysis: **must Read the corresponding `.Knowledge/topics/<id>.md` body**; do not infer only from the topicId name. If evidence is clear, write `inferred`; if evidence is insufficient, **do not write metadata**, but list the inferred direction and basis in the summary (for example, "recommend policy because the body contains multiple mandatory constraints") for user confirmation before manual `manual` fill-in.
+3. For topics in `topicPaths` that lack metadata, perform classification analysis: **must Read the corresponding `.Knowledge/topics/<id>.md` body**; do not infer only from the topicId name. If evidence is clear, write `inferred`; if evidence is insufficient, **do not write metadata**, but list the inferred direction and basis in the summary (for example, "recommend policy because the body contains multiple mandatory constraints"). Reserve `manual` for classifications explicitly supplied by the user.
 4. Classification follows `f2s-topic-authoring` guideline section 3. Agent judges the primary nature from the topic body and writes `primary`; when it covers multiple natures, write the rest to optional `tags`.
 5. Do not create, rename, or split topics because of classification.
 6. **Topic-granularity audit** (does not block upgrade; list in step 5 summary): check each item and list as "recommended split" if any signal is hit:
@@ -266,7 +266,7 @@ After this skill's step 2 `flow2spec init` succeeds, first perform "old file cle
    - Include the **diff** conclusion and whether it changed in step 5 summary.
 
 5. **Relationship to `--reset-knowledge`**
-   - If the user used `reset`, `.Knowledge/index.md` may have been overwritten by the template whole-file. Still, this step must restore the "Topic Overview" block from backup or version control before performing merge rule **3**. If the repository has no backup, rebuild the topic table from `topicPaths` + snapshot and ask the user to confirm.
+   - If the user used `reset`, `.Knowledge/index.md` may have been overwritten by the template whole-file. Still, this step must restore the "Topic Overview" block from backup or version control before performing merge rule **3**. If the repository has no backup, rebuild the topic table from `topicPaths` + snapshot and verify paths and summaries.
 
 #### End of full flow: write back `projectRev` (Required)
 
@@ -323,7 +323,7 @@ Output:
 - Old topic files: `cleaned` / `no cleanup needed` / `not executed on fast path`
 - Reference fixes: `updated` / `already consistent` / `not executed on fast path`
 - **index (snapshot + merge)**: `snapshot copied` / `index.md merged` / `not executed on fast path` / `pending (see notes)`
-- **topicMetadata (existing audit)**: `filled` / `pending user confirmation` / `not executed on fast path`; list added / fixed / deleted topicIds
+- **topicMetadata (existing audit)**: `filled` / `insufficient evidence` / `not executed on fast path`; list added / fixed / deleted topicIds
 - **topic frontmatter**: `auto-filled N topics` / `already complete` / `strict validation failed` / `not executed on fast path`
 - **summary first-pass anchor**: `rewrote N summaries (synced into rule.summary via kb build)` / `already compliant` / `not executed on fast path`
 - **f2s-kb-upgrade SKILL**: `unchanged after init` / `reran N rounds from step 2c per new SKILL (no second init)` / `loop skipped on fast path` / `pending confirmation`

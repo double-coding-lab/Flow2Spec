@@ -81,6 +81,20 @@ description: Flow2Spec 统一知识库入口，按 .Knowledge 渐进式读取
 - **HTTP 状态、错误正文、重定向与否**等事实，**不得以训练数据或他库经验代答**；须以当前仓库内**本次已读到的实现**为准。
 - 普通问答下钻源码并据此补答时，先按 **`f2s-knowledge-preflight`** 完成首读与缺口闸门，再按 **`f2s-kb-feedback-closing`** 完成最终知识库补充建议收口；只提示，不自动落盘。
 
+## 代码完成后的知识库自动同步
+
+所有 `f2s-*` 技能由 agent 核对来源、措辞、格式与输出路径，同轮完成交付，无需用户复核文案、大纲、草稿或分组。用户明确要求预览或只读时尊重其范围。缺失关键业务输入、互斥事实及破坏性操作授权按各技能处理。
+
+代码变更完成并验证后，主 agent 在归档或答复前执行一次下述同步，包括直接改代码、按方案实现及任务续作。此步骤属于当前流程，独立于 `intentRecognition` 和 `changeTracking.*`，无需用户发出同步指令。
+
+1. 读 `flow2spec.config.json`。以任务开始时的文件内容和本次实际改动（含新增、删除）为界，排除无关改动。仅记录实现证实的行为、契约、配置和边界。普通问答、排查、解释对知识库只读，路由漏匹配也只提示。只做规划或文档、实现未完成、知识库未初始化或用户明确要求跳过时，结束自动同步。显式知识维护依用户指定范围执行。
+2. 自动同步前执行 `flow2spec kb pending --json -- <本次文件...>`（项目相对路径，含删除路径），保留 `pending` 和 `token`。只分析 `pending`，已记录的 `covered` 跳过。显式补录存量能力仍按指定范围执行。文件若混有未核实的他人改动，只同步本任务事实，勿将整个文件标记为已覆盖。无 Git、旧 CLI 或命令失败时按实际差异核对，保留未记录状态。
+   主 agent 汇总后对照主题正文和路由。事实已覆盖或没有知识增量时跳到步骤 6。知识库写入本身不触发同步。
+3. 写前读 `f2s-topic-authoring`，优先原位修订。生成含 `taskId`、`developerId`、`baseRevisions`、`changes` 与证据的 `kb-delta`，复用当前任务的 `kb-delta.json`，无任务目录时使用临时文件。按需使用 `appendBody`、`replaceBody`、`updateFrontmatter` 或 `createTopic`（含 `taskRule`、`matcher`）。
+4. 主 agent 执行 `flow2spec kb plan <delta>`，可合并才执行 `flow2spec kb apply <delta>`，按需同步索引、来源文档与匹配词，再执行 `flow2spec kb build` 和 `flow2spec kb check`，也可用等价内置能力。revision 冲突先重读，保留并发改动，重新计算剩余差异再预演。重试前核对已应用内容，避免重复追加。
+5. 语义冲突、校验失败或无法确定归属时停止相关写入，报告路径、原因及已应用范围，保留未完成任务。仅实际写入且校验通过才报告已同步。 通过校验后归档已应用的 delta 或清理临时文件。
+6. 对整批已核实的 `pending` 执行 `flow2spec kb record <token> -- <pending 路径...>`，包括核实后无需写知识的情况。空批次、未完成、冲突、校验失败均不记录。部分成功时仅对成功文件重新取快照并核对后记录。快照失效时重新比对变动，禁止直接用新 token 覆盖。指纹失败只影响后续复用，报告原因。仅实际写入并验证后更新 `.Knowledge/.last-sync.json`（ISO `syncedAt`、`skill`、可选 `developerId`），仅供追溯。
+
 ## 知识库落盘文风（全局，写 stock-docs / topics / index 时适用）
 
 **肯定式优先**：表述正确信息时，直接说"是什么 / 在哪里 / 怎么做"，禁止用"不是 X / 非 X / 不再是 X"来传达——即使旧描述是错的，否定旧版也会让读者在脑中锚定错误前提。
@@ -93,6 +107,8 @@ description: Flow2Spec 统一知识库入口，按 .Knowledge 渐进式读取
 ## 知识库版本自检（hook 自动触发；每日首次，仅 updateCheck.enabled=true 时）
 
 各已初始化客户端在支持时使用自身的启动 / 更新机制，具体以生成的客户端入口为准。不提供 hooks 的客户端继续通过生成的 rules、skills、`AGENTS.md` 或 topics 镜像工作。版本检查脚本在客户端支持时完成版本比对并注入升级提示；项目级技能发现客户端通过 `flow2spec init dsh` 使用 `.dsh/skills/` 与 `.dsh/topics/`。
+
+普通问答期间只展示已有更新提示，延后会写文件的检测、更新与初始化。
 
 **规则层双保险**（与脚本缓存互为备份）：
 

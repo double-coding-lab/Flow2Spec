@@ -11,7 +11,7 @@ description: Parse already implemented capabilities into the knowledge base duri
 - Do not split by default: the main session completes the full workflow; below the threshold, sub-agent benefit is lower than context-switching cost.
 - Split threshold (only when `subAgent=true` and any condition is met): (1) input paths >= 5; (2) a single source file > ~3000 lines; (3) total across paths > ~10000 lines.
 - **Split strategy (enabled only when the split threshold is reached and `subAgent=true`)**:
-  - **Mode B (default, single-round parallel)**: main first produces an "inventory" (source document path list to parse + core capability names, handwritten by main; sub-agents may not add/remove paths) + "scan contract" (which sections/line ranges to read for each source, forbidden scan directories, unified output fields and table headers) -> sub-agents read only and fill the table in parallel -> main merges + dedupes in one round -> writes `.Knowledge/stock-docs/<design-name>_draft.md` -> main performs user confirmation and acceptance. Suitable when source boundaries are clear, scale is medium, and a first version is needed quickly.
+  - **Mode B (default, single-round parallel)**: main first produces an "inventory" (source document path list to parse + core capability names, handwritten by main; sub-agents may not add/remove paths) + "scan contract" (which sections/line ranges to read for each source, forbidden scan directories, unified output fields and table headers) -> sub-agents read only and fill the table in parallel -> main merges + dedupes in one round -> writes `.Knowledge/stock-docs/<design-name>_draft.md` -> main verifies the result. Suitable when source boundaries are clear, scale is medium, and a first version is needed quickly.
   - **Mode C (large repository / high risk, multi-round correction)**: before B or replacing B's first round, main creates the inventory -> sub-agents submit tables -> main performs one dedicated **table comparison** round (mark overlaps / conflicts / missing dependencies / cross-source boundaries) -> if needed, assign small follow-up tasks for conflicts or main reads key points directly -> main writes / finalizes. Suitable for multi-workspace / monorepo, very deep directories, source paths > 20, first-round sub-agent tables with obvious conflicts or holes, or severe overlap/conflict among sources.
   - **Switch criteria** (switch to C if any is true): multi-workspace / monorepo; very deep directories or source paths > 20; first-round sub-agent tables have obvious conflicts / holes; source narratives overlap / conflict severely.
 - **Sub-agent delivery hard rule**: sub-agents may not trim the source path scope on their own; they must follow the handwritten main inventory. Delivery must use the "sub-agent YAML schema" (fields: `source` / `scope` / `capabilities` / `cross_refs` / `pending`); prose replies are forbidden. Sub-agents must not write `manifest-routing.json` / `.Knowledge/index.md`, and must not independently announce "added to knowledge base".
@@ -54,11 +54,8 @@ If the same topic has already been captured, update it in place first to avoid d
    - The user explicitly mentions "multiple features / different modules / handle separately" or similar.
    - Filename prefixes are clearly different and have no common parent directory.
 3. **Single module (no trigger)**: do not interrupt; continue to step 1 and generate `<design-name>_draft.md` using the existing single-output logic.
-4. **Multi-module (triggered)**: **pause**, show the grouping result to the user, and ask:
-   - **Option A (recommended)**: generate knowledge files by module -> each group independently runs steps 1 -> 2 -> 3 -> 4 and outputs `<module-name>_draft.md` / `<module-name>_final.md`.
-   - **Option B (merge)**: ignore module boundaries and generate one `<design-name>_draft.md` (original behavior).
-   - It is **forbidden** to default to option B and continue before the user explicitly chooses.
-5. **Single module but large stock-doc**: if one input document or aggregated source exceeds **300-500 lines**, or covers **more than 3 unrelated responsibility domains**, suggest to the user that it can be split into multiple focused stock-docs, each corresponding to an independent topic. If the user confirms continuing, do not block, but record "recommended later split" in the output summary.
+4. **Multiple modules**: group by module and run steps 1–4 per group to produce drafts and finals. Combine only when requested.
+5. **Large module**: above 300–500 lines or more than three unrelated responsibilities, decide based on independent retrieval needs and summarize the grouping.
 
 ## Step 1: Moderate-Depth Analysis
 
@@ -82,7 +79,7 @@ If the same topic has already been captured, update it in place first to avoid d
 - Reference `.Knowledge/template/final-overview-template.md`
 - Output: `.Knowledge/stock-docs/<design-name>_final.md`
 - **Must fill the `## 来源文件` section**, listing the original source file paths actually read in step 1.
-- If the user asks to "review the draft first", stop at the draft and wait for confirmation.
+- Generate the final after self-checking. If explicitly limited to a draft, deliver it at Step 2.
 
 ## Step 4: Sync Knowledge Routing
 
@@ -107,14 +104,12 @@ The user provides 6 files (mixed code, config, old docs), and 2 paths are unread
 
 - Continue processing readable files first, and explicitly list unreadable paths and gaps in the draft. Do not abort the whole flow because of partial failure.
 - If an existing `.Knowledge/stock-docs/<capability-name>_final.md` is found, revise that final draft first instead of creating a duplicate final draft.
-- If the user asks to "review the draft first", stop at the draft, wait for confirmation, then generate the final draft and enter `f2s-kb-build` sync.
+- Deliver only the draft if explicitly requested.
 
 The user provides 3 files: `src/auth/login.ts`, `src/payment/checkout.ts`, `src/notification/email.ts`.
 
 - Step 0.5 detects that the files belong to `auth/`, `payment/`, and `notification/`, three different top-level functional directories, and classifies this as "multi-module".
-- Show the grouping to the user: `auth` group 1 file, `payment` group 1 file, `notification` group 1 file; ask for option A (separate generation) or option B (merge).
-- User chooses option A: run steps 1 -> 2 -> 3 -> 4 for the `auth`, `payment`, and `notification` groups separately, outputting `auth_draft.md`, `payment_draft.md`, and `notification_draft.md`.
-- It is **forbidden** to directly merge the three modules into `综合_draft.md` before the user chooses.
+- By default, produce drafts and finals for each module, sync routing and report the grouping.
 
 ## Constraints
 
@@ -129,4 +124,4 @@ The user provides 3 files: `src/auth/login.ts`, `src/payment/checkout.ts`, `src/
 2. Duplicate creation for the same topic was avoided.
 3. topic/index/manifest semantics are consistent with the final draft.
 4. If `topicMetadata` was written: it only covers topicIds that already existed or were created in this run; `primary` / `tags` / `confidence` are valid; type-prefix naming and renaming were avoided.
-5. When input paths >= 2, step 0.5 multi-module detection was performed; if classified as multi-module, grouping was shown to the user and an explicit choice was awaited, with no default merged output.
+5. Check grouping by module and any explicit request to combine.

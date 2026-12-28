@@ -2,15 +2,7 @@
 
 [English docs](./en/README.md) · [项目首页（中文）](../README.md) · [Project home (EN)](../README.en.md)
 
-## 从这里开始
-
-| 文档 | 说明 |
-| --- | --- |
-| [Flow2Spec 基础介绍](./Flow2Spec基础介绍.md) | **推荐首读**：产品叙事、配图与流程图——为什么做 Flow2Spec、与普通「项目记忆」有何不同 |
-| [在线产品介绍](https://double-coding-lab.github.io/Flow2Spec) | 网站式产品导览，快速了解核心能力与使用路径 |
-| [产品演示 PPT](https://double-coding-lab.github.io/Flow2Spec/presentations/flow2spec-intro-public/) | 面向对外分享的 14 页幻灯片，覆盖问题、模型、示例与团队协作叙事 |
-
-## 上手与参考
+[Flow2Spec 基础介绍](./Flow2Spec基础介绍.md) · [在线产品介绍](https://double-coding-lab.github.io/Flow2Spec) · [产品演示 PPT](https://double-coding-lab.github.io/Flow2Spec/presentations/flow2spec-intro-public/)
 
 | 文档 | 说明 |
 | --- | --- |

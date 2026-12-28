@@ -62,9 +62,10 @@ function hashDeveloperId(raw) {
 
 /**
  * @param {string} [cwd]
+ * @param {{nameFallbackOnly?: boolean}} [options]
  * @returns {{ email: string|null, name: string|null }}
  */
-function readGitIdentity(cwd) {
+function readGitIdentity(cwd, { nameFallbackOnly = false } = {}) {
   const opts = {
     encoding: "utf8",
     timeout: 3000,
@@ -78,6 +79,7 @@ function readGitIdentity(cwd) {
   } catch {
     email = null;
   }
+  if (email && nameFallbackOnly) return { email, name: null };
   try {
     name = execFileSync("git", ["config", "user.name"], opts).trim() || null;
   } catch {
@@ -147,7 +149,7 @@ function resolveDeveloperContext(config, options = {}) {
   // 2) git identity：先直接 sanitize，失败则 hash 兜底并 warn
   const git =
     options.gitIdentity ||
-    (options.skipGit ? { email: null, name: null } : readGitIdentity(cwd));
+    (options.skipGit ? { email: null, name: null } : readGitIdentity(cwd, { nameFallbackOnly: true }));
 
   if (git.email) {
     const fromEmail = sanitizeDeveloperId(git.email);

@@ -1,0 +1,19 @@
+{
+  "id": "m-f2s-kb-sync",
+  "version": "1.0.0",
+  "schema": "flow2spec.matcher.v1",
+  "includeAny": [
+    "f2s-kb-sync",
+    "知识库同步",
+    "同步知识库",
+    "自动同步",
+    "文件指纹",
+    "未同步",
+    "全局同步",
+    "文案复核",
+    "二次复核",
+    "普通问答只读",
+    "auto sync",
+    "knowledge base sync"
+  ]
+}

@@ -9,7 +9,7 @@ description: Convert a PDF or MD document into the `final-overview-template` sta
 
 - The semantics of `subAgent` / `switchAgentVerification` use the unified entry as the only source of truth: **Cursor/Claude** read the config-root `rules/f2s-flow2spec-unified-entry.*`; **Codex** reads `.codex/topics/f2s-flow2spec-unified-entry.md` (same source, mirrored by `flow2spec init`). This section does not restate those semantics.
 - **Do not split by default**: MD / PDF -> `final-overview-template` conversion is most coherent when the main session completes understanding, template mapping, and finalization in one pass.
-- **Optional split** (only when `subAgent=true` and the input is large / multi-file; threshold: PDF **> 50 pages** or **> ~5MB of text**): a sub agent may produce a **draft** for template mapping, formatting, and structural transfer; the main agent compares it against the `final-overview-template`, identifies gaps, asks the user follow-up questions, aligns with the user, and **finalizes / accepts** the document. **A sub agent must not claim the final document is compliant on its own**.
+- **Optional split** (only when `subAgent=true` and the input is large / multi-file; threshold: PDF **> 50 pages** or **> ~5MB of text**): a sub agent may produce a **draft** for template mapping, formatting, and structural transfer; the main agent compares it against the `final-overview-template`, checks the source, records gaps, and **finalizes / accepts** the document. **A sub agent must not claim the final document is compliant on its own**.
 - Do not split by default just because "format conversion can be isolated": final compliance depends on template semantics plus business wording, and the main-side acceptance cost usually remains.
 - Verification is performed by the writing agent. This skill does not bind to cross-agent verification.
 
@@ -58,27 +58,12 @@ Standard requirements:
 
 ## Flow 2: The User Provides a PDF (`.pdf`)
 
-Complete this in two stages: **first PDF -> draft MD, then after user confirmation draft MD -> template-format MD**.
-
-### Step A: First Execution (PDF Path Provided)
-
 1. **Try to read the PDF**: read the PDF from the user-provided path (absolute or relative to the project root, for example `.Knowledge/stock-docs/xxx.pdf`).
   - If the current environment can parse PDF text: extract the body and convert it to a Markdown draft (preserve heading hierarchy, lists, paragraphs, and tables if recognizable).
   - If the PDF cannot be read directly (for example only binary data is available): ask the user to export the PDF content to `.Knowledge/stock-docs/xxx.md` and then run the skill again.
 2. **Generate the draft**:
   - Save the extracted content as `.Knowledge/stock-docs/<design-name>_draft.md` (infer the design name from the PDF filename or first heading).
-  - In the reply, **show the full draft or its main structure**, and clearly state:
-    - "The draft has been saved as `.Knowledge/stock-docs/<design-name>_draft.md`; please review and edit it."
-    - "After confirming it is correct, run: `f2s-doc-final .Knowledge/stock-docs/<design-name>_draft.md`."
-3. **Do not perform template-format conversion in this round**. This round only completes PDF -> draft MD.
-
-### Step B: Second Execution After User Confirmation (Draft `.md` Path Provided)
-
-When the user **runs this skill again with the draft `.md` path** (for example `.Knowledge/stock-docs/技术方案设计_draft.md`):
-
-- Execute Steps 2-5 from **"Flow 1: The User Provides Markdown"**: read the format guidance -> analyze and convert -> output template-format content.
-- **Output suggestion**: generate `.Knowledge/stock-docs/<design-name>_final.md`.
-- **Reply**: tell the user the standardized version has been generated, and say they may continue with `f2s-kb-build` to sync `.Knowledge/topics` and the index.
+3. The main agent checks the source, structure and tables, flags unreadable content and directly completes Flow 1 steps 2–5 in the same turn. Retain the original design name and requested destination.
 
 ---
 
@@ -87,8 +72,7 @@ When the user **runs this skill again with the draft `.md` path** (for example `
 - All paths are relative to the project root. Drafts and final documents are both placed under `.Knowledge/stock-docs/`.
 - **Input**: the first argument is a required file path, such as `.Knowledge/stock-docs/方案.pdf` or `.Knowledge/stock-docs/方案_draft.md`; the second argument is optional.
 - **Output**:
-  - First PDF run: `.Knowledge/stock-docs/<design-name>_draft.md`
-  - MD or draft MD: `.Knowledge/stock-docs/<design-name>_final.md`
+  - For PDF, produce draft and final together. For MD, produce the final directly.
 - If `.Knowledge/stock-docs/` does not exist, create it before writing.
 
 ---
