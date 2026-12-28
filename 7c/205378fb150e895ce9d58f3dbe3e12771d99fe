@@ -1,0 +1,43 @@
+docs/Flow2Spec基础介绍.md
+  s_9d02786f4cf3a7::t_88fc0991f45445 5-15
+website/src/pages/index.astro
+  s_9d02786f4cf3a7::t_8add77ab55ee74 79-83
+packages/cli/package.json
+  s_9d02786f4cf3a7::t_88fc0991f45445 4
+presentations/flow2spec-intro-public-en/index.html
+  s_9d02786f4cf3a7::t_d943ab5bf50833 6,39-40,43,46,53,56,59,333,391,1219,1423,1425
+presentations/flow2spec-intro-public/演讲稿.md
+  s_9d02786f4cf3a7::t_d943ab5bf50833 3,5,7-9,149,157,171,321
+presentations/flow2spec-intro-public/slides.js
+  s_9d02786f4cf3a7::t_d943ab5bf50833 24
+packages/core/README.md
+  s_9d02786f4cf3a7::t_88fc0991f45445 7-10
+README.en.md
+  s_9d02786f4cf3a7::t_88fc0991f45445 4,23-31,48,50,52-54,102,112,143
+README.md
+  s_9d02786f4cf3a7::t_88fc0991f45445 4,23-31,47,49,51-53,101,111,142
+presentations/flow2spec-intro-public/style.css
+  s_9d02786f4cf3a7::t_d943ab5bf50833 38-56
+packages/cli/README.md
+  s_9d02786f4cf3a7::t_88fc0991f45445 4,23-31,47,49,51-53,101,111,142
+presentations/flow2spec-intro-public/index.html
+  s_9d02786f4cf3a7::t_d943ab5bf50833 4,8-19,63,117
+docs/en/Flow2Spec-Introduction.md
+  s_9d02786f4cf3a7::t_88fc0991f45445 5-15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.57-trip",
+  "base_commit_sha": "7c205378fb150e895ce9d58f3dbe3e12771d99fe",
+  "prompts": {},
+  "sessions": {
+    "s_9d02786f4cf3a7": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ba94-472a-75c0-94dc-b2d08748f6a9",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "兰涛 <550947002@qq.com>"
+    }
+  }
+}
