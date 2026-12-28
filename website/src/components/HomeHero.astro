@@ -1,0 +1,72 @@
+---
+interface Props {
+  english?: boolean;
+}
+
+const { english = false } = Astro.props;
+---
+<section class="hero" id="top">
+  <div class="hero-inner">
+    <div class="hero-copy">
+      {english ? (
+        <h1>Keep your<br />knowledge base<br /><em>in sync with code.</em></h1>
+      ) : (
+        <h1>让项目知识库<br />随代码<em>自动更新</em>。</h1>
+      )}
+      <p class="hero-lead">
+        {english
+          ? 'With Flow2Spec, your AI Agent automatically records a summary in your local knowledge base once the code passes verification. Push the summary and code together so your teammates can see what changed when they pull.'
+          : '用 Flow2Spec 开发时，AI Agent 会在代码通过验证后自动把变更摘要写入本地知识库。你把摘要和代码一起推送到 Git 仓库，同事拉取代码时就能看到这次改了什么。'}
+      </p>
+      <div class="hero-actions">
+        <a class="button button-primary" href="#quick-start">{english ? 'Get started' : '开始使用'} <span aria-hidden="true">↓</span></a>
+        <a class="button button-outline" href="https://github.com/double-coding-lab/Flow2Spec" target="_blank" rel="noreferrer">{english ? 'View on GitHub' : '查看 GitHub'} <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <div id="why" class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 480 380" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+        <circle cx="321" cy="154" r="143" fill="var(--coral)" />
+        <circle cx="321" cy="154" r="119" />
+        <circle cx="321" cy="154" r="95" fill="var(--yellow)" />
+
+        <g transform="rotate(-5 184 162)">
+          <rect x="26" y="65" width="330" height="214" rx="12" fill="currentColor" />
+          <rect x="18" y="55" width="330" height="214" rx="12" fill="var(--paper)" />
+          <path d="M18 91V67Q18 55 30 55H336Q348 55 348 67V91Z" fill="var(--cream)" />
+          <circle cx="38" cy="73" r="4.5" fill="var(--coral)" />
+          <circle cx="55" cy="73" r="4.5" fill="var(--yellow)" />
+          <circle cx="72" cy="73" r="4.5" fill="var(--green)" />
+          <path d="M294 67l-7 6 7 6m12-14-6 16m12-14 7 6-7 6" />
+          <g stroke-width="10">
+            <path class="changed-lines" d="M46 122h55m-29 54h104m-130 54h50" stroke="var(--coral)" />
+            <path d="M119 122h143M72 149h81m18 0h43m-20 27h43M72 203h119M114 230h42" stroke="#cbbfb5" />
+          </g>
+        </g>
+
+        <path d="M92 302c28 53 105 60 163 19m-25-6 27 5-8 26" stroke-width="5" />
+        <g transform="rotate(8 364 260)">
+          <rect x="295" y="178" width="151" height="185" rx="14" fill="currentColor" />
+          <rect x="287" y="169" width="151" height="185" rx="14" fill="var(--green)" />
+          <path d="M433 329v22H299a11 11 0 0 1 0-22Z" fill="var(--paper)" />
+          <path d="M301 340h131" stroke="#cbbfb5" />
+          <path d="M308 170v158" />
+          <path d="M391 339v29l10-7 10 7v-29Z" fill="var(--coral)" />
+          <path d="M373 232v20m-32 21v-21h64v21" stroke-width="4" />
+          <circle cx="373" cy="222" r="12" fill="var(--yellow)" />
+          <circle cx="341" cy="279" r="10" fill="var(--paper)" />
+          <circle cx="405" cy="279" r="10" fill="var(--paper)" />
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    .changed-lines { animation: highlight 5s ease-in-out infinite; }
+  }
+  @keyframes highlight {
+    0%, 100% { opacity: .55; }
+    40%, 65% { opacity: 1; }
+  }
+</style>
