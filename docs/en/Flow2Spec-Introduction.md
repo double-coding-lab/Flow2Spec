@@ -2,7 +2,17 @@
 
 > Prefer a shorter version? Open the public intro deck: [Product deck (EN)](https://double-coding-lab.github.io/Flow2Spec/presentations/flow2spec-intro-public-en/) · [产品演示 PPT (中文)](https://double-coding-lab.github.io/Flow2Spec/presentations/flow2spec-intro-public/)
 
-# Flow2Spec: Let Projects Naturally Grow a Knowledge Graph During Development
+# Flow2Spec · Your knowledge base keeps up with your code.
+
+Once your coding agent verifies a change, Flow2Spec helps it **summarize the new behavior and update the project knowledge base in the same session**. The next session can read the new rule immediately. No separate sync request or draft approval is needed.
+
+## What happens when the retry limit changes?
+
+| When | What the agent does |
+| --- | --- |
+| You change the limit from 5 to 3 | After verification, the agent updates the relevant topic in `.Knowledge/` and its index. |
+| You start a new session | The agent reads the updated summary, “Retry a failed job up to 3 times.” Ordinary questions leave the knowledge base unchanged. |
+| You commit with Flow2Spec | File fingerprints identify changes that still need a review. If only one file changed again, the agent checks that file for missing knowledge. |
 
 <p><img src="../images/flow2spec-intro-cover.jpg" alt="Flow2Spec cover" style="max-width:720px;width:100%;" /></p>
 

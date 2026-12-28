@@ -4,6 +4,10 @@ Flow2Spec 的程序化核心能力包，供 CLI 和原生开发工具插件共�
 
 普通用户通常不需要单独安装此包；安装 `@double-coding/flow2spec` 或 Flow2Spec 原生插件时会自动带上对应版本的 Core。
 
+## 知识库自动同步
+
+Agent 在验证代码变更后，提炼可复用的规则摘要，更新相关主题和索引。插件可以用 `await knowledge.pending({ files })` 获取待核对路径，在同步成功或核实已有覆盖后调用 `await knowledge.record({ token, files: pending })`。提交时用 `await knowledge.pending({ staged: true })` 比对暂存区，只检查未同步的变更。普通问答保持只读。
+
 ## 原生插件 API
 
 ```js

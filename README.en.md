@@ -1,11 +1,7 @@
 # Flow2Spec
 
 <p align="center">
-  <img src="./assets/readme/hero.svg" width="100%" alt="Flow2Spec routes a natural language coding request into compact project facts before code edits">
-</p>
-
-<p align="center">
-  <strong>Give each initialized AI coding client the project facts it needs before editing.</strong>
+  <strong>Your knowledge base keeps up with your code.</strong>
 </p>
 
 <p align="center">
@@ -24,7 +20,15 @@
   <img alt="license" src="https://img.shields.io/npm/l/@double-coding/flow2spec">
 </p>
 
-Flow2Spec adds a spec-driven workflow layer to AI coding agents. It creates a small, routable `.Knowledge/` knowledge base, installs agent-specific `f2s-*` skills, and keeps optional local task state separate from product knowledge. A new session can load the facts relevant to a request instead of rediscovering the repository.
+Once your coding agent verifies a change, Flow2Spec helps it **summarize the new behavior and update the project knowledge base in the same session**. The next session can read the new rule immediately. No separate sync request or draft approval is needed.
+
+### What happens when the retry limit changes?
+
+| When | What the agent does |
+| --- | --- |
+| You change the limit from 5 to 3 | After verification, the agent updates the relevant topic in `.Knowledge/` and its index. |
+| You start a new session | The agent reads the updated summary, “Retry a failed job up to 3 times.” Ordinary questions leave the knowledge base unchanged. |
+| You commit with Flow2Spec | File fingerprints identify changes that still need a review. If only one file changed again, the agent checks that file for missing knowledge. |
 
 ```bash
 # Recommended: install globally, then initialize
@@ -41,18 +45,13 @@ flow2spec init
 flow2spec init dsh
 ```
 
-## Why it exists
+## How a new session finds the right rule
 
-Without a maintained, routable project memory, an agent has to rediscover the same constraints on every request. Flow2Spec keeps those facts in compact topic shards and routes each request to the topics it needs.
+Flow2Spec matches your request to a small set of topics, then reads the relevant rules and their dependencies before editing code.
 
-| Without Flow2Spec | With Flow2Spec |
-| --- | --- |
-| “Which module owns this table?” | `[matcher hit] m-product-review-template-library` |
-| “Is batchReScore sync or async?” | `[loading deps] 4 topics · ~300 lines` |
-| “Is there a lock? What is the idempotency key?” | `Redis lock ... TTL 10 min` |
-| Agent searches 416 APIs, 796 files, and 4.7 MB of source before editing. | Agent reads the verified constraints first and opens the relevant files. |
-
-Flow2Spec does not add documentation for its own sake. It keeps a small, machine-readable knowledge layer alongside the code, and lets the same skills update it when verified facts change.
+<p align="center">
+  <img src="./assets/readme/hero.svg" width="100%" alt="Flow2Spec routes a natural language coding request into compact project facts before code edits">
+</p>
 
 ## What you get
 
@@ -100,7 +99,7 @@ Most of the time, describe the task in natural language:
 Add batch recalculation. It should retry failed items and avoid running the same batch twice.
 ```
 
-The agent should look for relevant project knowledge first. If something is missing, it should explain the gap, then read the necessary code or ask you a follow-up question. Confirmed facts such as APIs, limits, locks, data rules, and workflows can be synced back into `.Knowledge`.
+The agent should look for relevant project knowledge first. If something is missing, it should explain the gap, then read the necessary code or ask you a follow-up question. Confirmed facts such as APIs, limits, locks, data rules, and workflows are automatically synced after verification to `.Knowledge`.
 
 A larger change usually follows this path:
 
@@ -110,7 +109,7 @@ describe the requirement
   → generate or review the technical spec
   → implement / fix
   → sync verified project facts
-  → check knowledge coverage before commit
+  → check only unsynced changes before commit
 ```
 
 If you already know which workflow you want, use one of the explicit entrypoints below.
@@ -141,7 +140,7 @@ Natural-language requests can select these workflows automatically when intent r
 | `/f2s-req-tech` | Turn confirmed requirements into an implementation-ready technical proposal. |
 | `/f2s-kb-feat` | Add a capability and update project knowledge. |
 | `/f2s-kb-fix` | Fix behavior and correct the matching knowledge. |
-| `/f2s-kb-sync` | Sync already implemented facts into `.Knowledge/`. |
+| `/f2s-kb-sync` | Backfill existing functionality in `.Knowledge/`. |
 | `/f2s-kb-add <path>` | Import an existing module or document set. |
 | `/f2s-git-commit` | Check changed files and knowledge coverage before committing. |
 

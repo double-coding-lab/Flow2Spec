@@ -2,7 +2,17 @@
 
 > 想要更精炼的版本？打开对外演示幻灯片：[产品演示 PPT (中文)](https://double-coding-lab.github.io/Flow2Spec/presentations/flow2spec-intro-public/) · [Product deck (EN)](https://double-coding-lab.github.io/Flow2Spec/presentations/flow2spec-intro-public-en/)
 
-# Flow2Spec：让项目在开发中自然长出知识图谱
+# Flow2Spec · 代码改完，知识库自动跟上。
+
+用 Flow2Spec 开发时，Agent 完成代码变更并验证通过后，会在同一轮**自动提炼变更摘要、同步项目知识库**。下次会话就能读到新规则，无需再喊一次“同步”，也不用逐条复核文案。
+
+## 把失败重试上限从 5 次改到 3 次，会发生什么？
+
+| 时机 | Agent 自动完成的工作 |
+| --- | --- |
+| 开发验证通过 | 将“任务失败后最多重试 3 次”写入 `.Knowledge/` 的相关主题，并更新索引。 |
+| 新会话问“最多重试几次？” | 直接读取最新摘要，回答“3 次”。普通问答保持只读。 |
+| 用 Flow2Spec 提交 | 按文件指纹找出尚未同步的变更。如果同步后只改了一个文件，就只核对这个文件的知识缺口。 |
 
 <p><img src="./images/flow2spec-intro-cover.jpg" alt="Flow2Spec 封面" style="max-width:720px;width:100%;" /></p>
 

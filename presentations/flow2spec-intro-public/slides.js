@@ -21,7 +21,7 @@
     chapter.value = '';
     previous.disabled = current === 0;
     next.disabled = current === slides.length - 1;
-    const title = slides[current].querySelector('img').alt;
+    const title = slides[current].dataset.title || slides[current].querySelector('img').alt;
     document.title = `${current + 1} / ${slides.length} · ${title} · Flow2Spec`;
     document.querySelector('#status').textContent = `第 ${current + 1} 页，共 ${slides.length} 页：${title}`;
     document.querySelector('#notes-title').textContent = title;
